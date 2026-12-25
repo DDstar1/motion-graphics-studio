@@ -96,7 +96,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-worker
+          images: ${{ env.REGISTRY }}/ddstar1/clipweave-motion-vast
           tags: |
             type=raw,value=latest
             type=sha
