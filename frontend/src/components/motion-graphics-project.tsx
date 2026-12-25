@@ -458,8 +458,8 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           {stale && <p role="status">This plan uses your previous settings. Update it above before creating a video.</p>}
           <MotionSceneReview key={JSON.stringify(state.plan)} plan={state.plan} narrated={Boolean(state.narration)} />
           <div className="motion-options">
-          <label className="motion-graphics-toggle"><input type="checkbox" checked={backgroundAudio} onChange={event => setBackgroundAudio(event.target.checked)} /><Music size={15} /> Music &amp; effects</label>
-          <label className="motion-graphics-toggle"><input type="checkbox" checked={animateScenes} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds</label>
+          <label className="motion-graphics-toggle"><input type="checkbox" checked={backgroundAudio} disabled={busy === "render" || busy === "revise"} onChange={event => setBackgroundAudio(event.target.checked)} /><Music size={15} /> Music &amp; effects</label>
+          <label className="motion-graphics-toggle"><input type="checkbox" checked={animateScenes} disabled={busy === "render" || busy === "revise"} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds</label>
 
           </div>
           {pipelineStep || active ? <PipelineProgress step={pipelineStep ?? "done"} animateScenes={animateScenes} backgroundAudio={backgroundAudio} active={active} progress={state.versions.find(v => v.status === "queued" || v.status === "rendering")?.progress} /> : (
