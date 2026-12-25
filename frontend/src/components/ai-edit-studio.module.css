@@ -1,0 +1,936 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 0;
+  background: #FBFBF9;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.headerText {
+  flex: 1;
+  min-width: 0;
+}
+.headerEyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  color: #78716c;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.headerTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  color: #1c1917;
+}
+.titleInput {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1px solid #2D4739;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  color: #1c1917;
+  background: #fff;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(45, 71, 57, .1);
+}
+
+/* ── Upload area ── */
+.uploadArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  border: 2px dashed #d6d3d1;
+  border-radius: 16px;
+  background: #fff;
+  color: #78716c;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 200ms, background 200ms;
+}
+.uploadArea:hover {
+  border-color: #2D4739;
+  background: rgba(45, 71, 57, .03);
+}
+.uploadAreaIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #eaeee1;
+  color: #2D4739;
+}
+.uploadAreaTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1c1917;
+}
+.uploadAreaHint {
+  font-size: 12px;
+  color: #a8a29e;
+}
+
+/* ── Video list ── */
+.videoList {
+  display: grid;
+  gap: 12px;
+}
+.videoCard {
+  display: flex;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid #e7e5e4;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 200ms;
+}
+.videoCard:hover {
+  border-color: #d6d3d1;
+}
+.videoCardSelected {
+  border-color: #2D4739;
+  box-shadow: 0 0 0 1px #2D4739;
+}
+.videoThumb {
+  position: relative;
+  width: 140px;
+  height: 80px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f5f5f4;
+}
+.videoThumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.videoDuration {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .7);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.videoInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+}
+.videoName {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1c1917;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.videoMeta {
+  font-size: 12px;
+  color: #78716c;
+  font-variant-numeric: tabular-nums;
+}
+.videoActions {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.addVideoBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1.5px dashed #d6d3d1;
+  border-radius: 8px;
+  background: transparent;
+  color: #78716c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 150ms;
+  justify-self: start;
+}
+.addVideoBtn:hover {
+  border-color: #2D4739;
+  color: #2D4739;
+}
+
+/* ── Player stage ── */
+.playerStage {
+  border: 1px solid #e7e5e4;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+}
+.playerWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 310px;
+  overflow: hidden;
+  background: #0a0a0a;
+}
+.playerVideo {
+  width: 100%;
+  max-height: 310px;
+  object-fit: contain;
+  display: block;
+  cursor: pointer;
+}
+.playerPlayOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, .25);
+  border: 0;
+  cursor: pointer;
+  color: #fff;
+  transition: background 150ms;
+}
+.playerPlayOverlay:hover {
+  background: rgba(0, 0, 0, .35);
+}
+.playerControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #1c1917;
+}
+.playerBtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  cursor: pointer;
+  transition: background 150ms;
+}
+.playerBtn:hover {
+  background: rgba(255, 255, 255, .2);
+}
+.playerTime {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.playerFrameInfo {
+  font-size: 11px;
+  color: rgba(255, 255, 255, .5);
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+
+/* ── Compare toggle ── */
+.compareToggle {
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .15);
+}
+.compareBtn {
+  padding: 4px 10px;
+  border: 0;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, .6);
+  background: transparent;
+  cursor: pointer;
+  transition: all 150ms;
+}
+.compareBtn:hover {
+  color: #fff;
+}
+.compareBtnActive {
+  background: #2D4739;
+  color: #fff;
+}
+
+/* ── Interactive timeline ── */
+.timelineWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.timeline {
+  position: relative;
+  height: 56px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  overflow: visible;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+}
+
+/* Time ticks */
+.timelineTick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #e7e5e4;
+  pointer-events: none;
+}
+.timelineTickLabel {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 9px;
+  color: #a8a29e;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Section blocks on timeline */
+.timelineSection {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 6px;
+  background: rgba(45, 71, 57, .12);
+  border: 2px solid #2D4739;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  min-width: 20px;
+  z-index: 1;
+  transition: background 150ms;
+}
+.timelineSection:hover {
+  background: rgba(45, 71, 57, .22);
+}
+.timelineSectionLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: #2D4739;
+  pointer-events: none;
+}
+
+/* Drag handles — 24px touch target on mobile */
+.timelineHandle {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 14px;
+  cursor: ew-resize;
+  z-index: 2;
+  border-radius: 3px;
+  transition: background 150ms;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+}
+.timelineHandle::after {
+  content: "";
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: #2D4739;
+  opacity: .5;
+  transition: opacity 150ms;
+}
+.timelineHandle:hover::after,
+.timelineHandle:active::after {
+  opacity: 1;
+}
+.timelineHandle:hover,
+.timelineHandle:active {
+  background: rgba(45, 71, 57, .2);
+}
+
+/* Playhead needle */
+.playhead {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: #be123c;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 1px;
+}
+.playhead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  background: #be123c;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+}
+
+/* Mark section button */
+.markSectionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #d6d3d1;
+  border-radius: 7px;
+  background: #fff;
+  color: #2D4739;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 150ms;
+}
+.markSectionBtn:hover:not(:disabled) {
+  border-color: #2D4739;
+  background: rgba(45, 71, 57, .04);
+}
+.markSectionBtn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* ── Section editor ── */
+.sections {
+  display: grid;
+  gap: 12px;
+}
+.sectionCard {
+  padding: 16px;
+  border: 1px solid #e7e5e4;
+  border-radius: 12px;
+  background: #fff;
+  display: grid;
+  gap: 12px;
+}
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sectionBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: #eaeee1;
+  color: #2D4739;
+  font-size: 12px;
+  font-weight: 700;
+}
+.sectionRange {
+  font-size: 12px;
+  color: #78716c;
+  font-variant-numeric: tabular-nums;
+  flex: 1;
+}
+.invalidLen {
+  color: #be123c;
+  font-weight: 600;
+}
+
+/* Anchor frame previews */
+.anchorFrames {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.anchorFrame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.framePreview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #f5f5f4;
+  border: 1px solid #e7e5e4;
+}
+.anchorLabel {
+  font-size: 10px;
+  font-weight: 600;
+  color: #a8a29e;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.anchorAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: #2D4739;
+  background: #eaeee1;
+  border: 1px solid #d4dec8;
+  border-radius: 5px;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: all 150ms;
+}
+.anchorAction:hover:not(:disabled) {
+  background: #dde5d0;
+  border-color: #2D4739;
+}
+.anchorAction:disabled {
+  color: #a8a29e;
+  background: #f5f5f4;
+  border-color: #e7e5e4;
+  cursor: not-allowed;
+}
+.fl2vaBridge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #2D4739;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+  padding: 0 4px;
+  opacity: .6;
+}
+
+/* Snapped pill */
+.snappedPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  background: #eaeee1;
+  color: #2D4739;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: snappedIn 200ms ease-out;
+}
+@keyframes snappedIn {
+  from { opacity: 0; transform: scale(.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Prompt */
+.sectionPrompt {
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 12px;
+  border: 1px solid #e7e5e4;
+  border-radius: 8px;
+  background: #FBFBF9;
+  font: inherit;
+  font-size: 13px;
+  color: #1c1917;
+  resize: vertical;
+  line-height: 1.5;
+}
+.sectionPrompt:focus {
+  outline: none;
+  border-color: #2D4739;
+  box-shadow: 0 0 0 3px rgba(45, 71, 57, .1);
+}
+.sectionPrompt::placeholder {
+  color: #a8a29e;
+}
+.sectionPrompt:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* ── Batch controls ── */
+.batchBar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  padding-right: 4.5rem;
+  border-radius: 12px;
+  background: #2D4739;
+  color: #fff;
+  z-index: 10;
+}
+.batchBarReview {
+  background: #1c1917;
+}
+.batchInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.batchLabel {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: .7;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.batchValue {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.generateBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #2D4739;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms;
+  flex-shrink: 0;
+}
+.generateBtn:hover:not(:disabled) {
+  background: #f0f5ec;
+}
+.generateBtn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* Progress bar */
+.progressTrack {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .15);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.progressFill {
+  height: 100%;
+  border-radius: 3px;
+  background: #fff;
+  transition: width 400ms ease-out;
+}
+
+/* Review actions */
+.reviewActions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.discardBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 150ms;
+}
+.discardBtn:hover {
+  background: rgba(255, 255, 255, .08);
+  border-color: rgba(255, 255, 255, .3);
+}
+.acceptBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #2D4739;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms;
+}
+.acceptBtn:hover {
+  background: #3a5a49;
+}
+
+/* ── Empty state ── */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+  color: #a8a29e;
+  font-size: 14px;
+  text-align: center;
+}
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #f5f5f4;
+  color: #d6d3d1;
+  margin-bottom: 4px;
+}
+
+/* ── Icon button (reused) ── */
+.iconBtn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e7e5e4;
+  border-radius: 8px;
+  background: transparent;
+  color: #78716c;
+  cursor: pointer;
+  transition: all 150ms;
+  flex-shrink: 0;
+}
+.iconBtn:hover {
+  border-color: #a8a29e;
+  color: #1c1917;
+  background: #fff;
+}
+.iconBtnDanger:hover {
+  border-color: #fecdd3;
+  color: #be123c;
+  background: #fff1f2;
+}
+.iconBtn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* ── Add section button ── */
+.addSectionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1.5px dashed #d6d3d1;
+  border-radius: 8px;
+  background: transparent;
+  color: #78716c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 150ms;
+  justify-self: start;
+}
+.addSectionBtn:hover {
+  border-color: #2D4739;
+  color: #2D4739;
+}
+
+/* ── Nudge buttons ── */
+.nudgeRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nudgeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0 6px;
+  border: 1px solid #d6d3d1;
+  border-radius: 5px;
+  background: #fff;
+  color: #2D4739;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all 150ms;
+}
+.nudgeBtn:hover:not(:disabled) {
+  border-color: #2D4739;
+  background: #eaeee1;
+}
+.nudgeBtn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* ── Responsive ── */
+@media (max-width: 639px) {
+  .page {
+    gap: 16px;
+    padding: 16px 0;
+  }
+  .videoCard {
+    flex-direction: column;
+  }
+  .videoThumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .videoMeta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .playerStage {
+    max-width: none !important;
+  }
+  .playerControls {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 10px;
+  }
+  .playerFrameInfo {
+    width: 100%;
+    text-align: center;
+    margin-left: 0;
+  }
+
+  /* Timeline handles: 24px on mobile */
+  .timelineHandle {
+    width: 24px;
+  }
+
+  /* Full-width mark button */
+  .markSectionBtn {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  /* Anchor bridge: 2-col grid, bridge hidden */
+  .anchorFrames {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .fl2vaBridge {
+    display: none;
+  }
+  .anchorFrame {
+    gap: 6px;
+  }
+  .anchorAction {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Section header tighter on mobile */
+  .sectionHeader {
+    gap: 6px;
+  }
+  .sectionRange {
+    width: 100%;
+    flex: none;
+  }
+
+  /* Sticky bottom bar stacking */
+  .batchBar {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding: 12px 16px;
+    border-radius: 10px;
+    gap: 10px;
+  }
+  .generateBtn {
+    justify-content: center;
+  }
+  .reviewActions {
+    flex-direction: column;
+  }
+  .discardBtn,
+  .acceptBtn {
+    justify-content: center;
+  }
+}
+
+.progressIndeterminate .progressFill {
+  width: 35% !important;
+  animation: progressSlide 1.4s ease-in-out infinite;
+}
+@keyframes progressSlide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(290%); }
+}
+.progressStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.progressStats dt {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: .7;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.progressStats dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .progressIndeterminate .progressFill { animation: none; }
+}

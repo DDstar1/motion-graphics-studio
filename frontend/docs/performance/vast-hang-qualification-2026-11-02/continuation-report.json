@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "workflow_sha256": "fe0438836a5d3c0f1594053ba4dd553ec0adb19532ab62d17412bfa2cd038444",
+  "source_revision": "5c52f069f7c5e39895306eab4d78632d6abc602c",
+  "trials": [
+    {
+      "index": 0,
+      "validated_predecessor": false,
+      "execution_seconds": 13.575399489142,
+      "segments": 1,
+      "output": {
+        "bytes": 150221,
+        "duration_seconds": 1.625
+      }
+    },
+    {
+      "index": 1,
+      "validated_predecessor": true,
+      "execution_seconds": 18.779464330058545,
+      "segments": 2,
+      "output": {
+        "bytes": 221959,
+        "duration_seconds": 2.334
+      }
+    }
+  ],
+  "peaks": {
+    "vram_used_mib": 23973.0,
+    "gpu_percent": 100.0,
+    "power_watts": 147.56,
+    "comfy_rss_mib": 52639.7578125
+  },
+  "actual_comfy_args": [
+    "/opt/venv/bin/python",
+    "-u",
+    "/comfyui/main.py",
+    "--disable-auto-launch",
+    "--disable-metadata",
+    "--verbose",
+    "INFO",
+    "--log-stdout",
+    "--debug-hang"
+  ],
+  "elapsed_seconds": 32.393361812923104,
+  "ffmpeg_backend_override": "/opt/venv/lib/python3.12/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2",
+  "backend_scope": "isolated qualification only"
+}

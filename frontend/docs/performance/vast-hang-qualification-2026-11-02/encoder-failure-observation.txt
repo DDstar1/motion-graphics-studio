@@ -1,0 +1,8 @@
+Original decoder SHA256: 70b48120d223f6aefcbbb2019db79e417b154aed3fd21a66f9e0e65532b9c3f0
+Automatic H.264 re-entry sampled successfully, then failed at motion_context_disk.py:2424 (_encode_final_segment_video) -> :1435 (_write_image_frames), BrokenPipeError [Errno 32].
+Explicit CPU final codec still failed on intermediate automatic-H.264 preview at :2352 (_encode_corrected_segment_video_mp4) -> :1435.
+Both original finally blocks deleted the FFmpeg log before its stderr could be read; exact FFmpeg cause remains unconfirmed.
+A standalone 39-frame /usr/bin/ffmpeg NVENC probe passed afterward. This is not blanket NVENC incompatibility.
+Patched decoder SHA256: 154bc12716adec715e6c8fd208b5d0a55515d4ec92c26110ed4d31e2875a2da1
+Patched cold ordinary-H.264 execution succeeded in 27.87s; actual current autosave independently ffprobed143669bytes1.625s with352x352video+audio.
+Strict warm/continuation retest was interrupted by old idle cleanup deleting the pilot at20:27UTC.

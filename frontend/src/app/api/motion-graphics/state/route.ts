@@ -1,0 +1,116 @@
+import "server-only";
+import { abandonedMotionRender, MOTION_WORKER_FAILURE, MOTION_WORKER_RETRY } from "@/lib/motion-render-recovery";
+import { previewImages } from "../references/storage";
+import { z } from "zod";
+import { apiError, authorizedProject } from "../shared";
+import { adminClient } from "@/lib/server/admin";
+import { pollWorker, submitMotionRender } from "@/lib/server/motion-graphics-worker";
+import { generateRemotionFiles } from "@/lib/server/motion-graphics";
+import { signedMediaUrl } from "@/lib/server/video-storage";
+
+export const runtime = "nodejs";
+export const maxDuration = 240;
+
+export async function GET(request: Request) {
+  try {
+    const projectId = z.uuid().parse(new URL(request.url).searchParams.get("projectId"));
+    const { user, project, references, store } = await authorizedProject(request, projectId, true);
+    const db = adminClient();
+    const [state, versions] = await Promise.all([
+      db.from("comfyTR_motion_graphics_projects").select("narration_text,voice_id,narration_manifest,creative_plan,current_revision,narration_sound_id,background_audio_enabled")
+        .eq("project_id", projectId).eq("owner_id", user.id).maybeSingle(),
+      db.from("comfyTR_motion_graphics_versions").select("id,revision,instruction,status,progress,repair_attempt,repair_started_at,error,output_path,source_path,source_files,source_sha256,worker_job_id,worker_url,created_at")
+        .eq("project_id", projectId).eq("owner_id", user.id).order("revision", { ascending: false }).limit(20),
+    ]);
+    if (state.error) throw state.error;
+    if (versions.error) throw versions.error;
+    const rows = versions.data ?? [];
+    async function expire(row: typeof rows[number], failure: string) {
+      let update = db.from("comfyTR_motion_graphics_versions").update({ status: "failed", error: failure, progress: 0 })
+        .eq("id", row.id).eq("owner_id", user.id).eq("status", row.status);
+      update = row.worker_job_id ? update.eq("worker_job_id", row.worker_job_id) : update.is("worker_job_id", null);
+      const changed = await update.select("id").maybeSingle();
+      if (changed.error) throw changed.error;
+      if (changed.data) { row.status = "failed"; row.error = failure; row.progress = 0; }
+    }
+    for (const row of rows) {
+      const abandoned = abandonedMotionRender(row);
+      if (abandoned) { await expire(row, abandoned); continue; }
+      if (!row.worker_job_id || !["queued", "rendering"].includes(row.status)) continue;
+      try {
+        const job = await pollWorker(row.worker_job_id, row.worker_url);
+        if (job.status === "completed") {
+          const path = row.output_path;
+          if (!path) throw new Error("The worker completed without a registered output path.");
+          await db.from("comfyTR_motion_graphics_versions").update({ status: "completed", progress: 100,
+            output_path: path, completed_at: new Date().toISOString(), error: null }).eq("id", row.id).eq("owner_id", user.id);
+          row.status = "completed"; row.progress = 100; row.output_path = path;
+        } else if (job.status === "failed") {
+          const failure = String(job.error ?? "Renderer failed without a diagnostic.").slice(0, 12000);
+          await db.from("comfyTR_motion_graphics_versions").update({ status: "failed", progress: 100, error: failure }).eq("id", row.id).eq("owner_id", user.id);
+          row.status = "failed"; row.progress = 100; row.error = failure;
+        } else {
+          row.status = job.status === "queued" ? "queued" : "rendering";
+          row.progress = Math.max(0, Math.min(99, Number(job.progress) || 5));
+          await db.from("comfyTR_motion_graphics_versions").update({ status: row.status, progress: row.progress }).eq("id", row.id).eq("owner_id", user.id);
+        }
+      } catch {
+        const abandoned = abandonedMotionRender(row, Date.now(), true);
+        if (abandoned) await expire(row, abandoned);
+      }
+    }
+
+    // A worker failure is returned to OpenAI with the previous generated files.
+    // Each repair is an immutable next version; a single failed source gets at most two repairs.
+    const latest = rows[0];
+    const failed = latest?.status === "failed" && !latest.error?.startsWith(MOTION_WORKER_FAILURE) && latest.worker_job_id && latest.repair_attempt < 2
+      && (!latest.repair_started_at || Date.now() - new Date(latest.repair_started_at).getTime() > 300_000) ? latest : undefined;
+    if (failed) {
+      const claimAt = new Date().toISOString();
+      let claim = db.from("comfyTR_motion_graphics_versions").update({ repair_started_at: claimAt,
+        repair_attempt: failed.repair_attempt + 1 }).eq("id", failed.id).eq("owner_id", user.id);
+      claim = failed.repair_started_at ? claim.eq("repair_started_at", failed.repair_started_at) : claim.is("repair_started_at", null);
+      const claimed = await claim.select("id").maybeSingle();
+      if (claimed.data) {
+        try {
+          const session = state.data;
+          if (!session) throw new Error("Motion project state is missing.");
+          const source = failed.source_files as Array<{ path: string; content: string }>;
+          const words = (session.narration_manifest as { words: Array<{ text: string; start: number; end: number }> }).words;
+          const repairInstruction = `Automatic render repair. The worker reported this compiler/render error:\n${failed.error ?? "Unknown render error"}\nFix the generated project while preserving its intent, exact voiceover words, timestamps, assets, duration, and style.`;
+          const files = await generateRemotionFiles({ prompt: project.story, narration: session.narration_text, duration: Number(session.narration_manifest.duration), words,
+            plan: session.creative_plan, instruction: repairInstruction,
+            previousFiles: source, references }, { distinctId: user.id, sessionId: projectId, traceId: crypto.randomUUID() });
+          const sound = session.narration_sound_id ? await db.from("comfyTR_background_sounds").select("storage_path").eq("id", session.narration_sound_id)
+            .eq("owner_id", user.id).eq("status", "ready").single() : null;
+          if (sound && (sound.error || !sound.data?.storage_path)) throw new Error("The prepared narration audio is unavailable.");
+          const revision = Number(session.current_revision) + 1;
+          await submitMotionRender({ owner: user.id, projectId, revision, repairAttempt: failed.repair_attempt + 1,
+            files, narrationPath: sound?.data?.storage_path ?? null, references: references.slice(0, 8).map(ref => ({ id: ref.id, storagePath: ref.storagePath })),
+            words, plan: session.creative_plan, instruction: "Automatic repair" });
+        } catch (error) {
+          await db.from("comfyTR_motion_graphics_versions").update({ error: `${failed.error ?? "Render failed"}\nRepair attempt failed: ${error instanceof Error ? error.message : "Unknown error"}`.slice(0, 12000) }).eq("id", failed.id);
+        }
+      }
+    }
+
+    const resultVersions = await db.from("comfyTR_motion_graphics_versions").select("id,revision,instruction,status,progress,repair_attempt,error,output_path,source_path,created_at")
+      .eq("project_id", projectId).eq("owner_id", user.id).order("revision", { ascending: false }).limit(20);
+    if (resultVersions.error) throw resultVersions.error;
+    const output = await Promise.all((resultVersions.data ?? []).map(async row => ({
+      id: row.id, revision: row.revision, instruction: row.instruction, status: row.status,
+      progress: row.progress, repairAttempt: row.repair_attempt,
+      error: row.status === "failed" ? (row.error?.startsWith(MOTION_WORKER_FAILURE) ? MOTION_WORKER_RETRY : row.repair_attempt >= 2
+        ? "This version could not render after two automatic source repairs. You can request another version with a prompt update."
+        : "This version could not render. ClipWeave is preparing an automatic source repair.") : null,
+      createdAt: row.created_at,
+      videoUrl: row.status === "completed" && row.output_path ? await signedMediaUrl(row.output_path) : null,
+    })));
+    const { count: freeMotionUsed } = await db.from("comfyTR_free_motion_claims")
+      .select("id", { count: "exact", head: true }).eq("owner_id", user.id);
+    return Response.json({ images: await previewImages(store), duration: state.data?.narration_manifest?.duration, prepared: Boolean(state.data), narration: state.data?.narration_text ?? null, voiceId: state.data?.voice_id ?? null,
+      backgroundAudioEnabled: state.data?.background_audio_enabled ?? true,
+      freeMotionRendersRemaining: Math.max(0, 3 - (freeMotionUsed ?? 0)),
+      plan: state.data?.creative_plan ?? null, versions: output }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) { return apiError(error); }
+}

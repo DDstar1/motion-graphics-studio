@@ -1,0 +1,410 @@
+{
+  "origin": "https://www.clipweave.xyz",
+  "measurements": [
+    {
+      "path": "/",
+      "run": 1,
+      "status": 200,
+      "headerMs": 4505,
+      "totalMs": 4746,
+      "bytes": 70022,
+      "cache": "MISS"
+    },
+    {
+      "path": "/studio",
+      "run": 1,
+      "status": 200,
+      "headerMs": 644,
+      "totalMs": 650,
+      "bytes": 21955,
+      "cache": "PRERENDER"
+    },
+    {
+      "path": "/studio/projects/8c61f0f1-60fa-42c1-876e-87ab4259408c?tab=clips",
+      "run": 1,
+      "status": 200,
+      "headerMs": 716,
+      "totalMs": 727,
+      "bytes": 18853,
+      "cache": "MISS"
+    },
+    {
+      "path": "/studio/library",
+      "run": 1,
+      "status": 200,
+      "headerMs": 666,
+      "totalMs": 676,
+      "bytes": 24990,
+      "cache": "PRERENDER"
+    },
+    {
+      "path": "/studio/voices",
+      "run": 1,
+      "status": 200,
+      "headerMs": 614,
+      "totalMs": 624,
+      "bytes": 20540,
+      "cache": "PRERENDER"
+    },
+    {
+      "path": "/admin",
+      "run": 1,
+      "status": 200,
+      "headerMs": 607,
+      "totalMs": 608,
+      "bytes": 9990,
+      "cache": "PRERENDER"
+    },
+    {
+      "path": "/admin/voices",
+      "run": 1,
+      "status": 200,
+      "headerMs": 733,
+      "totalMs": 742,
+      "bytes": 10478,
+      "cache": "PRERENDER"
+    },
+    {
+      "path": "/referrals",
+      "run": 1,
+      "status": 200,
+      "headerMs": 405,
+      "totalMs": 432,
+      "bytes": 16790,
+      "cache": "MISS"
+    },
+    {
+      "path": "/contact",
+      "run": 1,
+      "status": 200,
+      "headerMs": 685,
+      "totalMs": 863,
+      "bytes": 22527,
+      "cache": "PRERENDER"
+    },
+    {
+      "path": "/privacy",
+      "run": 1,
+      "status": 200,
+      "headerMs": 868,
+      "totalMs": 878,
+      "bytes": 26024,
+      "cache": "PRERENDER"
+    },
+    {
+      "path": "/api/wallet",
+      "run": 1,
+      "status": 200,
+      "headerMs": 1336,
+      "totalMs": 1338,
+      "bytes": 55,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/platform-voices",
+      "run": 1,
+      "status": 200,
+      "headerMs": 543,
+      "totalMs": 554,
+      "bytes": 14791,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/admin/voices",
+      "run": 1,
+      "status": 200,
+      "headerMs": 1022,
+      "totalMs": 1058,
+      "bytes": 23032,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/admin/analytics?days=30",
+      "run": 1,
+      "status": 200,
+      "headerMs": 2824,
+      "totalMs": 3297,
+      "bytes": 187977,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/admin/payment-mode",
+      "run": 1,
+      "status": 200,
+      "headerMs": 573,
+      "totalMs": 574,
+      "bytes": 15,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/",
+      "run": 2,
+      "status": 200,
+      "headerMs": 466,
+      "totalMs": 716,
+      "bytes": 70022,
+      "cache": "MISS"
+    },
+    {
+      "path": "/studio",
+      "run": 2,
+      "status": 200,
+      "headerMs": 208,
+      "totalMs": 226,
+      "bytes": 21955,
+      "cache": "HIT"
+    },
+    {
+      "path": "/studio/projects/8c61f0f1-60fa-42c1-876e-87ab4259408c?tab=clips",
+      "run": 2,
+      "status": 200,
+      "headerMs": 376,
+      "totalMs": 386,
+      "bytes": 18853,
+      "cache": "MISS"
+    },
+    {
+      "path": "/studio/library",
+      "run": 2,
+      "status": 200,
+      "headerMs": 169,
+      "totalMs": 375,
+      "bytes": 24990,
+      "cache": "HIT"
+    },
+    {
+      "path": "/studio/voices",
+      "run": 2,
+      "status": 200,
+      "headerMs": 386,
+      "totalMs": 399,
+      "bytes": 20540,
+      "cache": "HIT"
+    },
+    {
+      "path": "/admin",
+      "run": 2,
+      "status": 200,
+      "headerMs": 113,
+      "totalMs": 116,
+      "bytes": 9990,
+      "cache": "HIT"
+    },
+    {
+      "path": "/admin/voices",
+      "run": 2,
+      "status": 200,
+      "headerMs": 341,
+      "totalMs": 343,
+      "bytes": 10478,
+      "cache": "HIT"
+    },
+    {
+      "path": "/referrals",
+      "run": 2,
+      "status": 200,
+      "headerMs": 436,
+      "totalMs": 451,
+      "bytes": 16790,
+      "cache": "MISS"
+    },
+    {
+      "path": "/contact",
+      "run": 2,
+      "status": 200,
+      "headerMs": 107,
+      "totalMs": 108,
+      "bytes": 22527,
+      "cache": "HIT"
+    },
+    {
+      "path": "/privacy",
+      "run": 2,
+      "status": 200,
+      "headerMs": 145,
+      "totalMs": 163,
+      "bytes": 26024,
+      "cache": "HIT"
+    },
+    {
+      "path": "/api/wallet",
+      "run": 2,
+      "status": 200,
+      "headerMs": 1615,
+      "totalMs": 1619,
+      "bytes": 55,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/platform-voices",
+      "run": 2,
+      "status": 200,
+      "headerMs": 523,
+      "totalMs": 525,
+      "bytes": 14791,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/admin/voices",
+      "run": 2,
+      "status": 200,
+      "headerMs": 775,
+      "totalMs": 798,
+      "bytes": 23032,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/admin/analytics?days=30",
+      "run": 2,
+      "status": 200,
+      "headerMs": 2496,
+      "totalMs": 2539,
+      "bytes": 187977,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/admin/payment-mode",
+      "run": 2,
+      "status": 200,
+      "headerMs": 530,
+      "totalMs": 531,
+      "bytes": 15,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/",
+      "run": 3,
+      "status": 200,
+      "headerMs": 592,
+      "totalMs": 822,
+      "bytes": 70022,
+      "cache": "MISS"
+    },
+    {
+      "path": "/studio",
+      "run": 3,
+      "status": 200,
+      "headerMs": 110,
+      "totalMs": 122,
+      "bytes": 21955,
+      "cache": "HIT"
+    },
+    {
+      "path": "/studio/projects/8c61f0f1-60fa-42c1-876e-87ab4259408c?tab=clips",
+      "run": 3,
+      "status": 200,
+      "headerMs": 387,
+      "totalMs": 403,
+      "bytes": 18853,
+      "cache": "MISS"
+    },
+    {
+      "path": "/studio/library",
+      "run": 3,
+      "status": 200,
+      "headerMs": 168,
+      "totalMs": 177,
+      "bytes": 24990,
+      "cache": "HIT"
+    },
+    {
+      "path": "/studio/voices",
+      "run": 3,
+      "status": 200,
+      "headerMs": 120,
+      "totalMs": 131,
+      "bytes": 20540,
+      "cache": "HIT"
+    },
+    {
+      "path": "/admin",
+      "run": 3,
+      "status": 200,
+      "headerMs": 104,
+      "totalMs": 132,
+      "bytes": 9990,
+      "cache": "HIT"
+    },
+    {
+      "path": "/admin/voices",
+      "run": 3,
+      "status": 200,
+      "headerMs": 114,
+      "totalMs": 134,
+      "bytes": 10478,
+      "cache": "HIT"
+    },
+    {
+      "path": "/referrals",
+      "run": 3,
+      "status": 200,
+      "headerMs": 377,
+      "totalMs": 383,
+      "bytes": 16790,
+      "cache": "MISS"
+    },
+    {
+      "path": "/contact",
+      "run": 3,
+      "status": 200,
+      "headerMs": 132,
+      "totalMs": 134,
+      "bytes": 22527,
+      "cache": "HIT"
+    },
+    {
+      "path": "/privacy",
+      "run": 3,
+      "status": 200,
+      "headerMs": 143,
+      "totalMs": 145,
+      "bytes": 26024,
+      "cache": "HIT"
+    },
+    {
+      "path": "/api/wallet",
+      "run": 3,
+      "status": 200,
+      "headerMs": 772,
+      "totalMs": 776,
+      "bytes": 55,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/platform-voices",
+      "run": 3,
+      "status": 200,
+      "headerMs": 730,
+      "totalMs": 829,
+      "bytes": 14791,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/admin/voices",
+      "run": 3,
+      "status": 200,
+      "headerMs": 707,
+      "totalMs": 849,
+      "bytes": 23032,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/admin/analytics?days=30",
+      "run": 3,
+      "status": 200,
+      "headerMs": 2545,
+      "totalMs": 2862,
+      "bytes": 187977,
+      "cache": "BYPASS"
+    },
+    {
+      "path": "/api/admin/payment-mode",
+      "run": 3,
+      "status": 200,
+      "headerMs": 552,
+      "totalMs": 556,
+      "bytes": 15,
+      "cache": "BYPASS"
+    }
+  ]
+}

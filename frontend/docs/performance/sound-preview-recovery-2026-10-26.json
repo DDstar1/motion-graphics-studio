@@ -1,0 +1,52 @@
+{
+  "date": "2026-10-26",
+  "scope": "Video editor sound preview retry and error feedback",
+  "reportedFailure": {
+    "message": "A background sound could not play. Refresh your sounds and press Preview edits again.",
+    "exactBrowserFailureKnown": false,
+    "note": "The previous generic message did not capture a browser error name. Repeated timing/volume changes alone worked with local media both before and after the fix. Tests below reproduce failed loads and cancelled playback attempts; they do not identify the phone's exact historical failure."
+  },
+  "changes": [
+    "Reset failed media elements before retrying the same playback URL.",
+    "Scope audio unlock and playback callbacks to their current attempt; stopping or changing settings invalidates the old attempt.",
+    "Start only one pending play per element and report current priming failures.",
+    "Ignore intentional AbortError interruptions, including errors identified by name across realms.",
+    "Ignore queued video play events after a failed preview has already paused the video.",
+    "Distinguish browser blocking, media loading failures and interrupted previews without exposing raw playback URLs.",
+    "Render editor errors in red with the existing 0.4-second shake, restarting on repeated errors and honoring reduced motion.",
+    "Render the Remove sound icon and label in red."
+  ],
+  "automatedChecks": {
+    "soundUnitApiAndExportTests": { "passed": 54, "failed": 0 },
+    "newPlaybackLifecycleTests": { "passed": 6, "failed": 0 },
+    "typescript": "passed",
+    "focusedLint": "passed",
+    "productionBuild": "passed"
+  },
+  "browserChecks": {
+    "browser": "Chromium, phone-sized viewport with touch and document user activation required",
+    "viewport": { "width": 375, "height": 812 },
+    "fixture": "Actual ClipVideoEditor component, local AAC/MP4 media, intercepted account APIs; no production data changed",
+    "passed": [
+      "Six timing, source offset and volume changes still preview with real media.",
+      "A delayed failure from the cancelled attempt cannot stop a new preview.",
+      "Blocked playback displays an actionable red error with shake-text at 0.4 seconds; repeating the failure remounts the error and restarts its animation.",
+      "Reduced motion disables shaking.",
+      "Tapping Preview edits again recovers after a simulated browser blocking failure.",
+      "A real HTTP 503 audio response is reset and retries successfully using the same URL after the server recovers.",
+      "The Remove sound icon and label are red.",
+      "The original video retains volume 1 and remains unmuted."
+    ],
+    "pageErrors": [],
+    "screenshots": [
+      "/workspace/sound-preview-verification/blocked-preview-mobile.png",
+      "/workspace/sound-preview-verification/red-remove-sound-mobile.png"
+    ]
+  },
+  "limitations": [
+    "Phone layout and touch capability were emulated; this is not a physical Android or iOS device test.",
+    "No worker image or production rendering configuration was changed.",
+    "Retrying a transient load does not renew an expired signed URL; Refresh background sounds remains available to request new playback URLs.",
+    "The local fixture route and media were removed before the production build and commit."
+  ]
+}

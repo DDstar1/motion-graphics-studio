@@ -1,0 +1,24 @@
+{
+  "checks": [
+    "saved sounds start collapsed and numbers match timeline/card controls",
+    "mouse start-edge drag trims audio without opening settings",
+    "edge sliders support keyboard precision",
+    "touch start-edge drag works on a phone",
+    "dragging the sound body changes placement while preserving source trim",
+    "375/360px phones, landscape and desktop preserve preview/actions without horizontal overflow",
+    "saved edit includes edge trims and moved placements",
+    "reopening and adding sounds keeps every dropdown closed by default"
+  ],
+  "errors": [],
+  "passed": true,
+  "date": "2026-10-26",
+  "scope": "Actual ClipVideoEditor with local video and mocked sound/save APIs; no production data changed.",
+  "skill": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "viewports": [
+    "375x812",
+    "360x740",
+    "812x375",
+    "1280x900"
+  ],
+  "unit_tests": "7 timeline manipulation tests and 4 existing background sound tests passed."
+}

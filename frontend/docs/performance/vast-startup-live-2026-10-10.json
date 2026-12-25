@@ -1,0 +1,13 @@
+{
+  "instance": 55175946,
+  "progress": {
+    "updated_at": "2026-10-10T09:49:49.102Z",
+    "started_at": "2026-10-10T09:49:49.102Z",
+    "stage": "downloading",
+    "model_index": 1,
+    "model_total": 5
+  },
+  "structuredStartupEvents": true,
+  "environment": "Live Vast container logs, no generation submitted",
+  "validation": "First image attempt reported startup but failed on the legacy Hub callback argument; rolled back. Corrected image build passed and was configured on both groups; no paid generation submitted."
+}

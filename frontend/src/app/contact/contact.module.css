@@ -1,0 +1,154 @@
+.page {
+  min-height: 100vh;
+  background: #f7f3e8;
+  color: #172019;
+}
+
+.content {
+  max-width: 1010px;
+  margin: 0 auto;
+  padding: clamp(64px, 11vw, 142px) 32px clamp(72px, 13vw, 150px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  align-items: start;
+  gap: clamp(40px, 9vw, 122px);
+}
+
+.label {
+  margin: 0 0 17px;
+  color: #64705e;
+  font-size: 12px;
+  font-weight: 780;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.copy h1 {
+  max-width: 610px;
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(44px, 6.1vw, 76px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+.copy > p:not(.label) {
+  max-width: 590px;
+  margin: 25px 0 0;
+  color: #526052;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.primaryAction {
+  min-height: 48px;
+  margin-top: 31px;
+  padding: 12px 17px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #294f3b;
+  border-radius: 8px;
+  background: #294f3b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 760;
+}
+
+.contactPanel {
+  padding: 25px;
+  border: 1px solid #cdd9c6;
+  border-radius: 12px;
+  background: #edf3e6;
+}
+
+.contactPanel h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+
+.contactPanel > p {
+  margin: 9px 0 22px;
+  color: #586655;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.contactAction {
+  min-height: 68px;
+  margin-top: 10px;
+  padding: 12px 13px;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid #c7d4c0;
+  border-radius: 8px;
+  background: #fffdf7;
+  color: #294f3b;
+}
+
+.contactAction span {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 730;
+}
+
+.contactAction small {
+  color: #637160;
+  font-size: 11px;
+  font-weight: 690;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .primaryAction:hover {
+    background: #173927;
+  }
+
+  .contactAction:hover {
+    border-color: #8eaa7f;
+    background: #fff;
+  }
+}
+
+.primaryAction:active,
+.contactAction:active {
+  transform: scale(0.98);
+}
+
+.primaryAction:focus-visible,
+.contactAction:focus-visible {
+  outline: 3px solid #8eaa73;
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 0;
+  }
+
+  .content {
+    grid-template-columns: 1fr;
+    padding: 64px 20px 72px;
+    gap: 42px;
+  }
+
+  .copy h1 {
+    font-size: clamp(43px, 15vw, 63px);
+  }
+
+  .copy > p:not(.label) {
+    font-size: 16px;
+  }
+
+  .contactPanel {
+    padding: 21px;
+  }
+
+}

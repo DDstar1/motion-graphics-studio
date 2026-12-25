@@ -1,0 +1,102 @@
+.compare {
+  width: 100%;
+  max-width: 640px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.option {
+  padding: 14px 16px;
+  border: 1px solid #cdd9c6;
+  border-radius: 10px;
+  background: #fffdf7;
+}
+
+.reward {
+  border-color: #294f3b;
+  background: #edf3e6;
+}
+
+.option h3 {
+  margin: 0 0 10px;
+  color: #294f3b;
+  font-size: 12px;
+  font-weight: 780;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.option dl {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.option dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.option dt {
+  color: #566057;
+  font-size: 14px;
+}
+
+.option dd {
+  margin: 0;
+  color: #172019;
+  font-size: 18px;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: #6b7568;
+  font-size: 12.5px;
+}
+
+@media (max-width: 480px) {
+  .compare {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .option {
+    padding: 12px 6px;
+    min-width: 0;
+  }
+
+  .option h3 {
+    margin-bottom: 8px;
+    font-size: clamp(8px, 2.2vw, 10px);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .option dl {
+    gap: 5px;
+  }
+
+  .option dl > div {
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .option dt {
+    font-size: 11px;
+  }
+
+  .option dd {
+    font-size: 16px;
+  }
+
+  .note {
+    text-shadow: 0 1px 10px rgb(255 255 255 / 82%);
+  }
+}

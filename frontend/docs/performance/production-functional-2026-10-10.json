@@ -1,0 +1,165 @@
+{
+  "origin": "https://www.clipweave.xyz",
+  "release": "e7fa75f",
+  "measuredAt": "2026-10-10T04:28:16.841Z",
+  "results": [
+    {
+      "name": "Mobile signed-out auth buttons share an equal-width row",
+      "passed": true,
+      "ms": 6571,
+      "detail": {
+        "widths": [
+          184.96741914749146,
+          184.98899841308594
+        ]
+      }
+    },
+    {
+      "name": "Sign-in modal uses its own spinner without extra feedback",
+      "passed": true,
+      "ms": 197,
+      "detail": {
+        "submitFound": true
+      }
+    },
+    {
+      "name": "Desktop actions have separate rows and logout is last",
+      "passed": true,
+      "ms": 60691,
+      "detail": {
+        "studioWidth": 226,
+        "logoutWidth": 226
+      }
+    },
+    {
+      "name": "Mobile studio is wider than logout and both stay on one row",
+      "passed": true,
+      "ms": 219,
+      "detail": {
+        "widths": [
+          246.65625,
+          123.34375
+        ]
+      }
+    },
+    {
+      "name": "Native Open studio link navigates and loads project cards",
+      "passed": true,
+      "ms": 8807,
+      "detail": {
+        "projectCards": 7
+      }
+    },
+    {
+      "name": "Wallet reused across studio navigation",
+      "passed": true,
+      "ms": 1516,
+      "detail": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    {
+      "name": "Platform catalogue reused when reopening voices; manual refresh refetches",
+      "passed": true,
+      "ms": 3732,
+      "detail": {
+        "before": 1,
+        "reused": 1,
+        "afterManual": 2
+      }
+    },
+    {
+      "name": "Returning to page refreshes wallet",
+      "passed": true,
+      "ms": 1146,
+      "detail": {
+        "before": 1,
+        "after": 2
+      }
+    },
+    {
+      "name": "Project opens and saved clips/media remain readable",
+      "passed": true,
+      "ms": 30136,
+      "detail": {
+        "videos": 7,
+        "signingCalls": 0
+      }
+    },
+    {
+      "name": "Admin, referrals and public pages respond",
+      "passed": true,
+      "ms": 32979,
+      "detail": [
+        {
+          "path": "/admin",
+          "status": 200
+        },
+        {
+          "path": "/admin/voices",
+          "status": 200
+        },
+        {
+          "path": "/referrals",
+          "status": 200
+        },
+        {
+          "path": "/contact",
+          "status": 200
+        },
+        {
+          "path": "/privacy",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Protected APIs reject unauthenticated requests",
+      "passed": true,
+      "ms": 2246,
+      "detail": [
+        {
+          "path": "/api/wallet",
+          "status": 401
+        },
+        {
+          "path": "/api/admin/analytics?days=30",
+          "status": 401
+        },
+        {
+          "path": "/api/admin/voices",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "name": "Showcase pauses inactive videos",
+      "passed": true,
+      "ms": 37275,
+      "detail": {
+        "previousPaused": true,
+        "rerun": "Waited for hydrated navigation before interacting with showcase",
+        "firstAttempt": "Network-idle wait timed out; early pre-hydration click was ignored"
+      }
+    },
+    {
+      "name": "Personal voice polling does not reload platform catalogue (mocked pending voice)",
+      "passed": true,
+      "ms": 12616,
+      "detail": {
+        "mocked": true,
+        "platformBefore": 4,
+        "platformAfter": 4,
+        "personalBefore": 4,
+        "personalAfter": 5
+      }
+    }
+  ],
+  "browserErrors": [],
+  "limits": [
+    "No paid generations, payments or prompt edits",
+    "Pending voice polling used a mocked response",
+    "Timing includes automation overhead; not Core Web Vitals"
+  ]
+}

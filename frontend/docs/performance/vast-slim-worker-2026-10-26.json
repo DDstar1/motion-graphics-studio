@@ -1,0 +1,117 @@
+{
+  "date": "2026-10-26",
+  "image": "ghcr.io/ddstar1/comfyui_minimax_h3_extender:vast-slim-8ea672a64f0a",
+  "image_digest": "sha256:e265391da590deff668f6be8126294bb7f22a71929e8df2f0965381648654858",
+  "compressed_image_bytes": 3070507695,
+  "previous_compressed_image_bytes": 14740580581,
+  "image_reduction_percent": 79.17,
+  "runtime_archive_bytes": 5023523284,
+  "runtime_installed_file_bytes": 8691221256,
+  "runtime_package_count": 187,
+  "runtime_reference": "ghcr.io/ddstar1/comfyui_minimax_h3_extender@sha256:64abe376e003057ea049e02418972883f05a81e386d2d195099185d1012a99a9",
+  "source_image": "ghcr.io/ddstar1/comfyui_minimax_h3_extender@sha256:8e363f6202dcf8347109f971ba76f256c78d34fec1a4017ffb19061436d84cbd",
+  "python": "3.12.3",
+  "torch": "2.11.0+cu128",
+  "bootstrap_tests_passed": 11,
+  "worker_tests_passed": 24,
+  "cold_runtime_preparation_seconds": 256.11,
+  "cold_runtime_download_seconds": 163.4,
+  "cold_runtime_extract_and_validate_seconds": 92.71,
+  "cold_runtime_passed": true,
+  "fresh_container_offline_cache_reuse_passed": true,
+  "gpu_render_tested": false,
+  "production_vast_templates_updated": false,
+  "workflow_run": "https://github.com/DDstar1/Comfy__Video_Creator/actions/runs/40258842836",
+  "workflow_steps": [
+    {
+      "conclusion": "success",
+      "name": "Set up job"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/checkout@v4"
+    },
+    {
+      "conclusion": "success",
+      "name": "Test bootstrap integrity and cache recovery"
+    },
+    {
+      "conclusion": "success",
+      "name": "Check for an exported source runtime"
+    },
+    {
+      "conclusion": "success",
+      "name": "Free runner disk"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run docker/setup-buildx-action@v3"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run docker/login-action@v3"
+    },
+    {
+      "conclusion": "success",
+      "name": "Install the pinned ORAS CLI"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Install the pinned streaming image exporter"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Export the working image's exact runtime"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Publish the pinned runtime bundle"
+    },
+    {
+      "conclusion": "success",
+      "name": "Build the candidate image"
+    },
+    {
+      "conclusion": "success",
+      "name": "Test cold runtime download"
+    },
+    {
+      "conclusion": "success",
+      "name": "Test cached startup without network access"
+    },
+    {
+      "conclusion": "failure",
+      "name": "Publish tested candidate and size report"
+    },
+    {
+      "conclusion": "success",
+      "name": "Save runtime versions and test evidence"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Build the candidate image"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run docker/login-action@v3"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run docker/setup-buildx-action@v3"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run actions/checkout@v4"
+    },
+    {
+      "conclusion": "success",
+      "name": "Complete job"
+    }
+  ],
+  "report_recovery": "The image was pushed after all cold/offline CPU checks passed. The final jq JSON report used an undeclared variable and failed. The filter was corrected and locally verified; this report was recovered from the published registry manifest, runtime artifact metadata and CI job results.",
+  "limits": [
+    "These timings measure dependency preparation in GitHub CI, not a complete Vast GPU startup.",
+    "The GPU has not loaded model weights or generated a clip with this candidate.",
+    "Model weights remain on the existing Hugging Face download path."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "status": "passed_manual_current_autosave_validation",
+  "evidence_source": "Captured SSH tool output; subset reconstructed after pilot retirement, not a fresh remote read",
+  "observed_execution_success_at": "2026-11-02T20:25:27.221000+00:00",
+  "execution_seconds": 27.87,
+  "output": {
+    "path": "/workspace/clipweave-comfyui/output/clipweave-canary-history-e3031763ddda42e7bbdcf5a7612ec589.mp4",
+    "bytes": 143669,
+    "duration_seconds": 1.625
+  },
+  "streams": [
+    {
+      "codec_type": "video",
+      "width": 352,
+      "height": 352
+    },
+    {
+      "codec_type": "audio"
+    }
+  ],
+  "decoder_sha256": "154bc12716adec715e6c8fd208b5d0a55515d4ec92c26110ed4d31e2875a2da1",
+  "qualification_scope": "Current history-provided autosave independently resolved beneath output root and ffprobed; ordinary FFmpeg, default dynamic VRAM."
+}

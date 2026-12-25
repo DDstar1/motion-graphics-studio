@@ -1,0 +1,109 @@
+{
+  "3": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "4": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "5": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    }
+  },
+  "100": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "A synthetic blue cube rotates slowly against a plain grey background. No people, no speech, no music."
+    }
+  },
+  "17": {
+    "class_type": "MiniMaxH3PromptPackBridge",
+    "inputs": {
+      "prompt_1": [
+        "100",
+        0
+      ]
+    }
+  },
+  "1": {
+    "class_type": "MiniMaxH3Extender",
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "clip": [
+        "4",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ],
+      "audio_vae": [
+        "6",
+        0
+      ],
+      "prompt_pack": [
+        "17",
+        0
+      ],
+      "run_mode": "clip_by_clip",
+      "width": 352,
+      "height": 352,
+      "ref_image_size": "match",
+      "steps": 4,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "context_length": "22",
+      "audio_context_length": 0,
+      "resolution_mode": "manual",
+      "megapixels": 0.124,
+      "clips_json": "{\"version\":1,\"clips\":[{\"id\":\"synthetic_cube\",\"name\":\"Synthetic cube\",\"prompt\":\"A synthetic blue cube rotates slowly against a plain grey background. No people, no speech, no music.\",\"seed\":42,\"seed_mode\":\"fixed\",\"duration\":1,\"loras\":[],\"validated\":false,\"color_adjustment\":{\"saturation\":100,\"contrast\":100,\"brightness\":100}}]}",
+      "refs_json": "{\"version\":2,\"refs\":[null,null,null,null,null,null,null,null,null]}",
+      "generation_mode": "ref2va"
+    }
+  },
+  "2": {
+    "class_type": "MiniMaxH3MotionContextDiskFinalDecode",
+    "inputs": {
+      "cache": [
+        "1",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ],
+      "audio_vae": [
+        "6",
+        0
+      ],
+      "fps": 24,
+      "filename_prefix": "clipweave-canary",
+      "output_directory": "",
+      "codec": "H.264 CPU (libx264)",
+      "crf": 25,
+      "preset": "fast",
+      "audio_bitrate": "128k",
+      "autoplay": false
+    }
+  }
+}

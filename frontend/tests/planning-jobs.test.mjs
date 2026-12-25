@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';import ts from 'typescript';import{readFile}from'node:fs/promises';
+async function fixture(run){let claimable=true,fail=false;const completed=[],requests=[];
+const job={id:'job',owner_id:'owner',project_id:'project',lease_token:'lease',base_snapshot:{project:{story:'Keep going.'}},input:{confirmedAudio:true,approvedNarration:'Keep going.',voiceSnapshot:{name:'Daniel'},referenceStorage:[],references:[],project:{id:'project',story:'Keep going.',kind:'narration'}}};
+const deps={
+ './admin.ts':{adminClient:()=>({from:()=>{const q={select:()=>q,eq:()=>q,maybeSingle:async()=>({data:{project_kind:'narration'},error:null})};return q;},rpc:async(name,args)=>{requests.push(name);if(name==='comfyTR_claim_planning_job')return{data:claimable?[job]:[],error:null};if(name==='comfyTR_planning_snapshot')return{data:job.base_snapshot,error:null};if(name==='comfyTR_finish_planning_job'){completed.push(args);claimable=false;return{data:true,error:null};}throw Error(name);}})},
+ '../credit-support.ts':{CREDITS_EXHAUSTED_MESSAGE:'Credits exhausted',isOpenAIFundingError:()=>false},
+ '../director-contract.ts':{directorInputSchema:{parse:x=>structuredClone(x)}},
+ './narration-plan.ts':{prepareNarrationPlan:async(owner,input,consent,approved)=>{assert.equal(consent,true);assert.equal(approved,'Keep going.');return clips=>clips.map(c=>({...c,narrationAudio:{soundId:'existing',voiceId:'voice',text:'Keep going.',sourceOffset:0,duration:2}}));}},
+ './director.ts':{runDirector:async(_input,_observability,signal)=>{assert.ok(signal instanceof AbortSignal);assert.equal(signal.aborted,false);if(fail)throw Error('Provider unavailable');return{clips:[{title:'Dawn',technicalPrompt:'<d>Keep going.</d>',referenceIds:[]}]};}},
+ '../narration.ts':{clipNarration:()=> 'Keep going.'},'./video-storage.ts':{publicMediaUrl:async()=>''},'./generation-usage.ts':{recordUsage:async()=>{},openAIUsage:()=>({})},
+ './reference-auto-generate.ts':{autoAttachSuggestedReferences:async()=>({attached:0,failed:0,pending:0})}};
+const key='planningDeps'+Math.random();globalThis[key]=deps;
+let code=ts.transpileModule(await readFile(new URL('../src/lib/server/planning-jobs.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+code=code.replace(/import ["']server-only["'];\s*/g,'').replace(/import\s+(\{[^;]+?\})\s+from\s+["']([^"']+)["'];/g,(_s,b,p)=>`const ${b.replace(/\bas\b/g,':')}=globalThis[${JSON.stringify(key)}][${JSON.stringify(p)}];`);
+try{const api=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));await run({api,completed,requests,set fail(v){fail=v;}});}finally{delete globalThis[key];}}
+test('server-owned planning publishes saved narration without a browser callback and duplicate execution cannot repeat it',()=>fixture(async v=>{await v.api.processPlanningJob('job');assert.equal(v.completed.length,1);assert.equal(v.completed[0].job_result.clips[0].narratorVoice.audio.soundId,'existing');await v.api.processPlanningJob('job');assert.equal(v.completed.length,1);}));
+test('background failures retain a safe durable failure rather than publish partial clips',()=>fixture(async v=>{v.fail=true;await v.api.processPlanningJob('job');assert.equal(v.completed.length,1);assert.equal(v.completed[0].job_result,null);assert.equal(v.completed[0].failure,'Provider unavailable');}));

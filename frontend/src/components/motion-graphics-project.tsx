@@ -1,0 +1,474 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { optimizeReferenceImage } from "@/lib/image-upload";
+import Image from "next/image";
+import { ArrowLeft, Check, Clapperboard, X, LoaderCircle, Music, Play, RefreshCw, Sparkles, Upload, Video, ImageIcon, Code, Wand2 } from "lucide-react";
+import type { Project, ReferenceImage } from "@/lib/studio-model";
+import MotionSceneReview from "./motion-scene-review";
+import { VoicePreviewButton } from "./voice-preview-button";
+import { useStudioStore } from "@/lib/studio-store";
+
+type PipelineStep = "images" | "videos" | "audio" | "source" | "render" | "done";
+const ALL_PIPELINE_STEPS: { key: PipelineStep; label: string; icon: typeof ImageIcon; optional?: true }[] = [
+  { key: "images", label: "Scene images", icon: ImageIcon },
+  { key: "videos", label: "Animating scenes", icon: Video, optional: true },
+  { key: "audio", label: "Music & effects", icon: Music, optional: true },
+  { key: "source", label: "Building source", icon: Code },
+  { key: "render", label: "Submitting render", icon: Wand2 },
+];
+
+type Voice = { id: string; name: string; previewUrl?: string };
+type Plan = { title: string; visualDirection: string; selectedSkills?: string[]; scenes: Array<{ title: string; intent: string; startWord: number; endWord: number; onScreenText: string; visual: string }>; suggestedReferences: Array<{ name: string; description: string; category: "Character"|"Location"|"Object" }> };
+type Version = { id: string; revision: number; instruction: string; status: string; progress: number; repairAttempt: number; error: string | null; createdAt: string; videoUrl: string | null };
+type DeviceImage = { description?: string; id: string; name: string; url: string };
+type State = { duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; freeMotionRendersRemaining?: number; plan: Plan | null; versions: Version[] };
+const empty: State = { prepared: false, narration: null, voiceId: null, plan: null, versions: [] };
+
+export function MotionGraphicsProject({ project, references, onBack, accessToken, onDetach, onSaveBrief }: {
+  project: Project; references: ReferenceImage[]; onBack: () => void;
+  onSaveBrief: (brief: string) => Promise<void>;
+  accessToken: () => Promise<string>;
+  onDetach: (id: string) => Promise<void>;
+}) {
+  const [state, setState] = useState<State>(empty);
+  const [spoken, setSpoken] = useState(false);
+  const [duration, setDuration] = useState("30");
+  const seconds = Number(duration);
+  const validDuration = Number.isInteger(seconds) && seconds >= 1 && seconds <= 300;
+  const [voiceError, setVoiceError] = useState("");
+  const [narration, setNarration] = useState("");
+  const [brief, setBrief] = useState(project.story);
+  const [editingBrief, setEditingBrief] = useState(false);
+  const [briefExpanded, setBriefExpanded] = useState(false);
+  const [voiceId, setVoiceId] = useState("");
+  const [voices, setVoices] = useState<Voice[]>([]);
+  const [backgroundAudio, setBackgroundAudio] = useState(false);
+  const [animateScenes, setAnimateScenes] = useState(false);
+
+  const [instruction, setInstruction] = useState("");
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [pipelineStep, setPipelineStep] = useState<PipelineStep | null>(null);
+  const notify = useStudioStore(s => s.notify);
+  const [extractingNarration, setExtractingNarration] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [planBrief, setPlanBrief] = useState(project.story);
+  const review = useRef<HTMLElement>(null);
+  const results = useRef<HTMLElement>(null);
+  const alert = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (error) alert.current?.focus(); }, [error]);
+  const narrationTouched = useRef(false);
+  const voicePreviewAudio = useRef<HTMLAudioElement | null>(null);
+  const [voicePreviewPlaying, setVoicePreviewPlaying] = useState(false);
+  const selectedVoice = voices.find(voice => voice.id === voiceId);
+  const briefIsLong = brief.trim().length > 320;
+  const briefPreview = !briefExpanded && briefIsLong
+    ? `${brief.trim().slice(0, 320).replace(/\s+\S*$/, "")}…`
+    : brief;
+  const attached = useMemo(() => references.filter(ref => project.referenceIds.includes(ref.id)), [references, project.referenceIds]);
+
+  const picker = useRef<HTMLInputElement>(null);
+  const imageCount = project.referenceIds.length + (state.images?.length ?? 0);
+  const [imageDraft, setImageDraft] = useState<{ image: DeviceImage; text: string } | null>(null);
+  const [imageError, setImageError] = useState("");
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const active = state.versions.some(version => version.status === "queued" || version.status === "rendering" || (version as any).repairState === "queued" || (version as any).repairState === "running" || (version as any).repairState === "submitted");
+  const request = useCallback(async (path: string, method: "GET"|"POST"|"PATCH"|"DELETE", body?: unknown) => {
+    const token = await accessToken();
+    const form = body instanceof FormData;
+    const response = await fetch(path, {
+      method, cache: "no-store",
+      headers: { Authorization: `Bearer ${token}`, ...(body && !form ? { "Content-Type": "application/json" } : {}) },
+      body: form ? body : body ? JSON.stringify(body) : undefined,
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(typeof payload.error === "string" ? payload.error : "Motion Graphics request failed.");
+    return payload;
+  }, [accessToken]);
+  const refresh = useCallback(async () => {
+    const next = await request(`/api/motion-graphics/state?projectId=${encodeURIComponent(project.id)}`, "GET") as State;
+    setState(next);
+    if (!narrationTouched.current && next.narration) setNarration(next.narration);
+  }, [project.id, request]);
+
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setExtractingNarration(false);
+    setLoadError("");
+    setError("");
+    async function extractBriefNarration() {
+      setExtractingNarration(true);
+      try {
+        const extracted = await request("/api/motion-graphics/extract-narration", "POST", { brief: project.story }) as { narration?: string };
+        if (!cancelled && !narrationTouched.current) {
+          setNarration(extracted.narration ?? "");
+          setSpoken(Boolean(extracted.narration?.trim()));
+          setBackgroundAudio(Boolean(extracted.narration?.trim()));
+        }
+      } catch {
+        if (!cancelled && !narrationTouched.current) setVoiceError("Couldn’t extract a script. You can enter it manually.");
+
+      } finally {
+        if (!cancelled) setExtractingNarration(false);
+      }
+    }
+    void request(`/api/motion-graphics/state?projectId=${encodeURIComponent(project.id)}`, "GET").then(async next => {
+      if (cancelled) return;
+      const value = next as State;
+      setState(value);
+      if (value.voiceId && !narrationTouched.current) setVoiceId(value.voiceId);
+      if (value.prepared && value.backgroundAudioEnabled !== undefined) setBackgroundAudio(value.backgroundAudioEnabled);
+      if (!narrationTouched.current) {
+        setSpoken(Boolean(value.narration));
+        setNarration(value.narration ?? "");
+        if (value.prepared && !value.narration) setDuration(String(value.duration));
+        if (!value.prepared) void extractBriefNarration();
+      }
+    }).catch(async reason => {
+      if (cancelled) return;
+      setLoadError(reason instanceof Error ? reason.message : "Could not load this motion project.");
+    }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [reload, request, project.id, project.story, project.defaultNarratorVoice?.engine, project.defaultNarratorVoice?.elevenVoiceId]);
+  useEffect(() => {
+    if (!spoken) return;
+    let cancelled = false;
+    setVoiceError("");
+    void request(`/api/narration/catalog`, "GET").then(catalog => {
+      if (cancelled) return;
+      const list = Array.isArray(catalog.voices) ? catalog.voices as Voice[] : [];
+      setVoices(list);
+      setVoiceId(current => current || (project.defaultNarratorVoice?.engine === "elevenlabs" ? project.defaultNarratorVoice.elevenVoiceId : undefined) || list[0]?.id || "");
+    }).catch(reason => { if (!cancelled) setVoiceError("Couldn’t load voices. Retry or continue without a voice-over."); });
+    return () => { cancelled = true; };
+  }, [spoken, reload, request, project.defaultNarratorVoice?.engine, project.defaultNarratorVoice?.elevenVoiceId]);
+  useEffect(() => {
+    if (!editingBrief) setBrief(project.story);
+  }, [editingBrief, project.story]);
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setTimeout(() => { void refresh().catch(() => undefined); }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [active, refresh, state.versions]);
+
+  useEffect(() => {
+    const audio = voicePreviewAudio.current;
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+    setVoicePreviewPlaying(false);
+  }, [voiceId]);
+
+  useEffect(() => () => voicePreviewAudio.current?.pause(), []);
+
+  async function toggleVoicePreview() {
+    const audio = voicePreviewAudio.current;
+    if (!audio || !selectedVoice?.previewUrl) return;
+    if (!audio.paused) {
+      audio.pause();
+      setVoicePreviewPlaying(false);
+      return;
+    }
+    try {
+      await audio.play();
+      setVoicePreviewPlaying(true);
+    } catch {
+      setError("This voice preview could not be played. Try another voice.");
+      setVoicePreviewPlaying(false);
+    }
+  }
+
+  async function uploadImages(files: File[]) {
+    if (!files.length) return;
+    if (files.length + imageCount > 8) {
+      setImageError(`Choose up to ${8 - imageCount} more images.`);
+      return;
+    }
+    setImageError("");
+    setBusy("upload");
+    try {
+      for (const file of files) {
+        const form = new FormData();
+        form.set("file", await optimizeReferenceImage(file));
+        const { images } = await request(`/api/motion-graphics/references?projectId=${project.id}`, "POST", form);
+        setState(current => ({ ...current, images }));
+      }
+    } catch (reason) {
+      setImageError(reason instanceof Error ? reason.message : "Upload failed. Try again.");
+    } finally { setBusy(""); }
+  }
+
+  async function saveImageBrief() {
+    if (!imageDraft) return;
+    setBusy("image-brief");
+    setImageError("");
+    try {
+      const { images } = await request("/api/motion-graphics/references", "PATCH", {
+        projectId: project.id, id: imageDraft.image.id,
+        previous: imageDraft.image.description ?? "", description: imageDraft.text,
+      });
+      setState(current => ({ ...current, images }));
+      setImageDraft(null);
+    } catch (reason) {
+      setImageError(reason instanceof Error ? reason.message : "Couldn’t save this image brief.");
+    } finally { setBusy(""); }
+  }
+
+  async function removeImage(id: string) {
+    setImageError("");
+    setRemovingId(id);
+    await new Promise(r => setTimeout(r, 280));
+    setBusy("remove");
+    try {
+      if (project.referenceIds.includes(id)) await onDetach(id);
+      else {
+        const { images } = await request("/api/motion-graphics/references", "DELETE", { projectId: project.id, id });
+        setState(current => ({ ...current, images }));
+      }
+    } catch (reason) {
+      setImageError(reason instanceof Error ? reason.message : "Couldn’t remove this image.");
+    } finally { setBusy(""); setRemovingId(null); }
+  }
+
+  async function prepare() {
+    narrationTouched.current = true;
+    setError(""); setBusy("prepare");
+    try {
+      const result = await request("/api/motion-graphics/prepare", "POST", { projectId: project.id, ...(spoken ? { narration: narration.trim(), voiceId } : { duration: seconds }), backgroundAudioEnabled: backgroundAudio, confirmed: true });
+      setPlanBrief(project.story);
+      requestAnimationFrame(() => review.current?.focus());
+      setState(current => ({ ...current, prepared: true, narration: result.narration, duration: result.manifest.duration, voiceId: spoken ? voiceId : null, plan: result.plan }));
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not prepare narration and plan."); }
+    finally { setBusy(""); }
+  }
+  async function render(edit = "") {
+    setError(""); setBusy(edit ? "revise" : "render"); setPipelineStep("images");
+    try {
+      const token = await accessToken();
+      const response = await fetch("/api/motion-graphics/render", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ projectId: project.id, instruction: edit, backgroundAudioEnabled: backgroundAudio, animateScenes }),
+      });
+      if (!response.ok || !response.body) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(typeof payload.error === "string" ? payload.error : "Could not start the render.");
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let renderError: string | null = null;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop()!;
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          try {
+            const data = JSON.parse(line);
+            if (data.step) setPipelineStep(data.step as PipelineStep);
+            if (data.error) renderError = data.error;
+            if (data.status === "queued") setPipelineStep("done");
+          } catch { /* skip malformed line */ }
+        }
+      }
+      if (renderError) throw new Error(renderError);
+      await refresh(); setInstruction("");
+      requestAnimationFrame(() => results.current?.focus());
+    } catch (reason) {
+      notify(reason instanceof Error ? reason.message : "Could not start the render.", "error");
+    } finally { setBusy(""); setPipelineStep(null); }
+  }
+  async function saveBrief() {
+    const nextBrief = brief.trim();
+    if (!nextBrief || nextBrief === project.story) { setBrief(project.story); setEditingBrief(false); return; }
+    setError(""); setBusy("brief");
+    try {
+      await onSaveBrief(nextBrief);
+      setBrief(nextBrief);
+      setBriefExpanded(false);
+      setEditingBrief(false);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not save the project brief.");
+    } finally { setBusy(""); }
+  }
+
+  const stale = state.prepared && (planBrief !== project.story || (spoken
+    ? narration.trim() !== state.narration?.trim() || voiceId !== state.voiceId
+    : Boolean(state.narration) || seconds !== state.duration));
+  const locked = Boolean(busy || loading || loadError || active || editingBrief || imageDraft) || imageCount > 8;
+  const hint = imageDraft ? "Save or cancel the image brief to continue." : imageCount > 8 ? "Remove extra images to keep up to eight." : loading ? "Opening your project…" : loadError ? "Retry loading your project to continue."
+    : editingBrief ? "Save or cancel your brief edits first."
+    : active ? "Wait for your video to finish."
+    : !spoken && !validDuration ? "Enter a whole number from 1 to 300 seconds."
+    : spoken && !narration.trim() ? "Add the words you want the narrator to say."
+    : spoken && !selectedVoice ? "Choose a voice to continue."
+    : stale ? "Update the plan to include your changes."
+    : "You’ll review the scenes before creating the video.";
+  const step = !state.prepared || stale ? 1 : state.versions.length ? 3 : 2;
+  const cost = state.freeMotionRendersRemaining;
+  const price = cost === undefined ? "" : cost ? cost + " free video" + (cost === 1 ? "" : "s") + " left" : "₦500 per version";
+  return (
+    <section className="motion-graphics-project" aria-labelledby="motion-graphics-title">
+      <button className="text-button" type="button" onClick={onBack}><ArrowLeft size={16} /> Projects</button>
+      <div className="motion-graphics-project-card">
+        <span className="eyebrow"><Clapperboard size={15} /> MOTION GRAPHICS</span>
+        <h1 id="motion-graphics-title">{project.title}</h1>
+        <ol className="motion-steps" aria-label="Video progress">
+          {["Setup", "Review scenes", "Video"].map((label, i) =>
+            <li key={label} aria-current={step === i+1 ? "step" : undefined} data-done={step > i+1}>
+              <span>{step > i+1 ? <Check size={14}/> : i+1}</span>{label}
+            </li>)}
+        </ol>
+        {loadError && <div role="alert" className="motion-graphics-error">Couldn’t open this project. {loadError} <button type="button" className="secondary-button" onClick={() => setReload(n => n+1)}>Try again</button></div>}
+        <div className="motion-setup">
+        <div className="motion-panel">
+        <section className="motion-graphics-brief-panel" aria-labelledby="motion-graphics-brief-title">
+          <div className="motion-graphics-brief-heading"><h2 id="motion-graphics-brief-title">Project brief</h2>{!editingBrief && <button type="button" className="text-button" onClick={() => setEditingBrief(true)}>Edit brief</button>}</div>
+          {editingBrief ? <><textarea aria-label="Project brief" value={brief} onChange={event => setBrief(event.target.value)} maxLength={50000} rows={7} />
+            <div className="motion-graphics-actions"><button type="button" className="secondary-button" disabled={busy === "brief"} onClick={() => { setBrief(project.story); setEditingBrief(false); }}>Cancel</button><button type="button" className="primary-button" disabled={busy === "brief" || !brief.trim()} onClick={() => void saveBrief()}>{busy === "brief" ? <LoaderCircle className="motion-spin" size={15} /> : <Check size={15} />}Save brief</button></div>
+          </> : <><p className="motion-graphics-brief">{briefPreview}</p>{briefIsLong && <button type="button" className="motion-graphics-read-more" aria-expanded={briefExpanded} onClick={() => setBriefExpanded(value => !value)}>{briefExpanded ? "Read less" : "Read more"}</button>}</>}
+        </section>
+        <section className="motion-graphics-section">
+          <h2>Reference images <span className="motion-graphics-count">{imageCount}/8</span></h2>
+          <p className="motion-graphics-muted">Optional. Images are saved only to this project.</p>
+          <input hidden type="file" multiple accept="image/jpeg,image/png,image/webp" ref={picker}
+            onChange={event => {
+              const files = Array.from(event.target.files ?? []);
+              event.target.value = "";
+              void uploadImages(files);
+            }} />
+          <div className="motion-graphics-actions">
+            <button type="button" className="secondary-button" disabled={locked || imageCount >= 8} onClick={() => picker.current?.click()}>
+              {busy === "upload" ? <LoaderCircle className="motion-spin" size={16}/> : <Upload size={16}/>}
+              {busy === "upload" ? "Uploading…" : "Upload from device"}
+            </button>
+          </div>
+          {imageError && <p role="alert" className="motion-graphics-error">{imageError}</p>}
+          {imageCount > 0 && <div className="motion-reference-grid" role="region" aria-label="Project reference images" tabIndex={0}>
+            {[...(state.images ?? []), ...attached].map(ref => <figure key={ref.id} className={removingId === ref.id ? "motion-ref-removing" : undefined}>
+              <Image src={ref.url} alt={ref.name} width={240} height={240} unoptimized />
+              <figcaption>
+                <strong>{ref.name}</strong>
+                {ref.description && <span className="motion-image-description">{ref.description}</span>}
+                {!project.referenceIds.includes(ref.id) && <button type="button" className="motion-graphics-read-more"
+                  disabled={locked} aria-label={`${ref.description ? "Edit" : "Add"} image brief for ${ref.name}`}
+                  onClick={() => { setImageError(""); setImageDraft({ image: ref, text: ref.description ?? "" }); }}>
+                  {ref.description ? "Edit image brief" : "+ Add image brief"}
+                </button>}
+              </figcaption>
+              <button type="button" disabled={Boolean(busy || loading || loadError || active || editingBrief || imageDraft)} aria-label={`Remove ${ref.name} from project`} onClick={() => void removeImage(ref.id)}><X size={16}/></button>
+            </figure>)}
+          </div>}
+          {imageDraft && <div className="motion-image-editor">
+            <label className="motion-graphics-label" htmlFor="motion-image-brief">Image brief for {imageDraft.image.name}</label>
+            <textarea autoFocus id="motion-image-brief" rows={4} maxLength={1000} value={imageDraft.text}
+              disabled={Boolean(busy)} placeholder="How should we use this image? For example, show this logo on the final screen."
+              onChange={event => setImageDraft({ ...imageDraft, text: event.target.value })} />
+            <div className="motion-graphics-actions">
+              <button type="button" className="secondary-button" disabled={Boolean(busy)}
+                onClick={() => { setImageDraft(null); setImageError(""); }}>Cancel</button>
+              <button type="button" className="primary-button" disabled={Boolean(busy) || imageDraft.text.trim() === (imageDraft.image.description ?? "")}
+                onClick={() => void saveImageBrief()}>{busy === "image-brief" ? "Saving…" : "Save image brief"}</button>
+            </div>
+          </div>}
+        </section>
+
+        </div>
+        <section className="motion-panel">
+          <h2>Video timing</h2>
+          <div className="motion-mode" role="group" aria-label="Voice-over">
+            {[false, true].map(value => <button key={String(value)} type="button" aria-pressed={spoken === value}
+              disabled={loading || Boolean(busy) || active} onClick={() => {
+                narrationTouched.current = true;
+                voicePreviewAudio.current?.pause();
+                setVoicePreviewPlaying(false);
+                if (!state.prepared) setBackgroundAudio(value);
+                setSpoken(value);
+              }}>{value ? "With voice-over" : "No voice-over"}</button>)}
+          </div>
+          {extractingNarration && !spoken && !narrationTouched.current && <p className="motion-hint" role="status">Checking your brief for a script…</p>}
+          {!spoken ? <>
+            <label className="motion-graphics-label" htmlFor="motion-duration">Duration in seconds</label>
+            <input id="motion-duration" type="number" min="1" max="300" step="1" value={duration} disabled={loading || Boolean(busy)}
+              onChange={event => { narrationTouched.current = true; setDuration(event.target.value); }} />
+            <p className="motion-hint">Use visuals and text to tell your story. You can add music and sound effects after reviewing the scenes.</p>
+          </> : <>
+
+          <label className="motion-graphics-label" htmlFor="motion-narration">Script</label><span className="motion-limit">{narration.length} / 5,000</span>
+          <textarea disabled={busy === "prepare"} id="motion-narration" value={narration} onChange={event => { narrationTouched.current = true; setNarration(event.target.value); }} maxLength={5000} rows={6} placeholder={extractingNarration ? "Extracting narration…" : "Type or paste exactly what the narrator should say…"} />
+          {extractingNarration && <p className="motion-graphics-muted motion-graphics-extracting" role="status"><LoaderCircle className="motion-spin" size={14} /> Extracting from brief…</p>}
+          <div className="motion-graphics-form-row"><label className="motion-graphics-label" htmlFor="motion-voice">Narrator</label><div className="motion-voice-picker"><select disabled={loading || busy === "prepare"} id="motion-voice" value={voiceId} onChange={event => { narrationTouched.current = true; setVoiceId(event.target.value); }}><option value="">Choose a voice</option>{voices.map(voice => <option key={voice.id} value={voice.id}>{voice.name}</option>)}</select><VoicePreviewButton className={`motion-voice-preview${voicePreviewPlaying ? " is-playing" : ""}`} name={selectedVoice?.name ?? "selected voice"} isPlaying={voicePreviewPlaying} disabled={!selectedVoice?.previewUrl} onClick={() => void toggleVoicePreview()} /><audio ref={voicePreviewAudio} src={selectedVoice?.previewUrl} preload="none" onEnded={() => setVoicePreviewPlaying(false)} onPause={() => setVoicePreviewPlaying(false)} /></div></div>
+          {voiceError && <p role="alert">{voiceError} <button className="text-button" onClick={() => setReload(n => n+1)}>Retry</button></p>}
+          </>}
+          <p className="motion-hint" role="status">{hint}</p>
+          <div className="motion-graphics-actions"><button type="button" className="primary-button" disabled={locked || (spoken ? !narration.trim() || !selectedVoice : !validDuration)} onClick={() => void prepare()}>{busy === "prepare" ? <LoaderCircle className="motion-spin" size={16} /> : <Sparkles size={16} />}{busy === "prepare" ? "Preparing scenes…" : !spoken ? (state.prepared ? "Update scene plan" : "Create scene plan") : state.prepared ? "Update voice-over & plan" : "Create voice-over & plan"}</button></div>
+        </section>
+        </div>
+        {error && busy !== "render" && busy !== "revise" && <p ref={alert} tabIndex={-1} className="motion-graphics-error" role="alert">{error}</p>}
+        {state.plan && <section ref={review} tabIndex={-1} aria-label="Review scenes" className="motion-panel motion-review">
+          <h2>Scenes</h2>
+          {stale && <p role="status">This plan uses your previous settings. Update it above before creating a video.</p>}
+          <MotionSceneReview key={JSON.stringify(state.plan)} plan={state.plan} narrated={Boolean(state.narration)} />
+          <div className="motion-options">
+          <label className="motion-graphics-toggle"><input type="checkbox" checked={backgroundAudio} onChange={event => setBackgroundAudio(event.target.checked)} /><Music size={15} /> Music &amp; effects</label>
+          <label className="motion-graphics-toggle"><input type="checkbox" checked={animateScenes} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds</label>
+
+          </div>
+          {pipelineStep ? <PipelineProgress step={pipelineStep} animateScenes={animateScenes} backgroundAudio={backgroundAudio} /> : (
+            <div className="motion-render-action">
+              <button type="button" className="primary-button motion-render-button" disabled={locked || stale || !state.prepared} onClick={() => void render()}>
+                {active ? <LoaderCircle className="motion-spin" size={18} /> : <Play size={18} />}
+                {active ? "Creating video…" : state.versions.length ? "Create another video" : "Create video"}
+              </button>
+              <span className="motion-graphics-muted">{price}</span>
+            </div>
+          )}
+        </section>}
+        {state.versions.length > 0 && <section ref={results} tabIndex={-1} aria-label="Video versions" className="motion-panel motion-review">
+          <h2>Video versions</h2>
+          <div className="motion-version-list">{state.versions.map(version => <article className="motion-version" key={version.id}>
+            <div className="motion-version-title"><div><strong>Version {version.revision}</strong>{version.instruction && <p>“{version.instruction}”</p>}</div><span data-status={version.status}>{version.status === "rendering" ? `${version.progress}%` : version.status}</span></div>
+            {(version.status === "queued" || version.status === "rendering") && <div className="motion-progress"><span style={{ width: `${Math.max(4, version.progress)}%` }} /></div>}
+            {version.videoUrl && <video controls preload="metadata" src={version.videoUrl} />}
+            {version.error && <p className="motion-version-error">{version.error} {version.repairAttempt > 0 && `Repair attempts: ${version.repairAttempt}/2.`}</p>}
+          </article>)}</div>
+        </section>}
+
+        {state.versions.some(version => version.status === "completed") && <section className="motion-graphics-section">
+          <h2>Edit your video</h2><label className="motion-graphics-label" htmlFor="motion-revision">What should change?</label>
+          <textarea id="motion-revision" value={instruction} onChange={event => setInstruction(event.target.value)} maxLength={1200} rows={3} placeholder="Describe a change" />
+          <button type="button" className="secondary-button" disabled={locked || stale || !instruction.trim()} onClick={() => void render(instruction.trim())}>{busy === "revise" ? <LoaderCircle className="motion-spin" size={16} /> : <RefreshCw size={15} />}Create edited version</button> {price}
+        </section>}
+        {active && !pipelineStep && <div className="motion-graphics-status" role="status">Rendering on GPU…</div>}
+      </div>
+    </section>
+  );
+}
+
+function PipelineProgress({ step, animateScenes, backgroundAudio }: { step: PipelineStep; animateScenes: boolean; backgroundAudio: boolean }) {
+  const visibleSteps = ALL_PIPELINE_STEPS.filter(s => !s.optional || (s.key === "videos" && animateScenes) || (s.key === "audio" && backgroundAudio));
+  return (
+    <div className="motion-pipeline" role="status" aria-label="Render progress">
+      {visibleSteps.map(({ key, label, icon: Icon }) => {
+        const stepOrder = visibleSteps.findIndex(s => s.key === key);
+        const currentOrder = visibleSteps.findIndex(s => s.key === step);
+        const isDone = step === "done" || (currentOrder >= 0 && currentOrder > stepOrder);
+        const isCurrent = step === key;
+        return (
+          <div key={key} className={`motion-pipeline-step${isDone ? " done" : isCurrent ? " active" : ""}`}>
+            <span className="motion-pipeline-icon">{isDone ? <Check size={14} /> : isCurrent ? <LoaderCircle size={14} className="motion-spin" /> : <Icon size={14} />}</span>
+            <span>{label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

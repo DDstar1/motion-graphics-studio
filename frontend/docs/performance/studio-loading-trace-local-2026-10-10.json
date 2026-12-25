@@ -1,0 +1,317 @@
+{
+  "origin": "http://localhost:3000",
+  "environment": "Next.js development; includes compilation and automation overhead",
+  "results": [
+    {
+      "name": "studio",
+      "totalMs": 13022,
+      "serverShell": true,
+      "timings": [
+        {
+          "name": "studio:module-requested",
+          "type": "mark",
+          "startMs": 8042,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:module-load",
+          "type": "measure",
+          "startMs": 8045,
+          "durationMs": 621
+        },
+        {
+          "name": "studio:mounted",
+          "type": "mark",
+          "startMs": 8904,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:session",
+          "type": "measure",
+          "startMs": 8904,
+          "durationMs": 8
+        },
+        {
+          "name": "studio:mounted",
+          "type": "mark",
+          "startMs": 8912,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:session",
+          "type": "measure",
+          "startMs": 8912,
+          "durationMs": 1
+        },
+        {
+          "name": "studio:summaries.projects",
+          "type": "measure",
+          "startMs": 9029,
+          "durationMs": 3660
+        },
+        {
+          "name": "studio:summaries.references",
+          "type": "measure",
+          "startMs": 9029,
+          "durationMs": 3637
+        },
+        {
+          "name": "studio:summaries.clips",
+          "type": "measure",
+          "startMs": 9029,
+          "durationMs": 3530
+        },
+        {
+          "name": "studio:summaries",
+          "type": "measure",
+          "startMs": 9029,
+          "durationMs": 3660
+        },
+        {
+          "name": "studio:account-ready",
+          "type": "mark",
+          "startMs": 9029,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:summaries.projects",
+          "type": "measure",
+          "startMs": 9031,
+          "durationMs": 3656
+        },
+        {
+          "name": "studio:summaries.references",
+          "type": "measure",
+          "startMs": 9031,
+          "durationMs": 3635
+        },
+        {
+          "name": "studio:summaries.clips",
+          "type": "measure",
+          "startMs": 9031,
+          "durationMs": 3656
+        },
+        {
+          "name": "studio:summaries",
+          "type": "measure",
+          "startMs": 9031,
+          "durationMs": 3657
+        },
+        {
+          "name": "studio:account-ready",
+          "type": "mark",
+          "startMs": 9031,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:account-ready",
+          "type": "mark",
+          "startMs": 12910,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:project-list-visible",
+          "type": "mark",
+          "startMs": 12910,
+          "durationMs": 0
+        }
+      ],
+      "navigation": [
+        {
+          "responseEnd": 381,
+          "domContentLoaded": 632
+        }
+      ],
+      "scriptCount": 6
+    },
+    {
+      "name": "project",
+      "totalMs": 20429,
+      "serverShell": true,
+      "timings": [
+        {
+          "name": "studio:module-requested",
+          "type": "mark",
+          "startMs": 17710,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:module-load",
+          "type": "measure",
+          "startMs": 17712,
+          "durationMs": 532
+        },
+        {
+          "name": "studio:mounted",
+          "type": "mark",
+          "startMs": 18334,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:session",
+          "type": "measure",
+          "startMs": 18334,
+          "durationMs": 3
+        },
+        {
+          "name": "studio:mounted",
+          "type": "mark",
+          "startMs": 18337,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:session",
+          "type": "measure",
+          "startMs": 18337,
+          "durationMs": 1
+        },
+        {
+          "name": "studio:summaries.projects",
+          "type": "measure",
+          "startMs": 18406,
+          "durationMs": 506
+        },
+        {
+          "name": "studio:summaries.references",
+          "type": "measure",
+          "startMs": 18407,
+          "durationMs": 512
+        },
+        {
+          "name": "studio:summaries.clips",
+          "type": "measure",
+          "startMs": 18407,
+          "durationMs": 621
+        },
+        {
+          "name": "studio:summaries",
+          "type": "measure",
+          "startMs": 18407,
+          "durationMs": 621
+        },
+        {
+          "name": "studio:account-ready",
+          "type": "mark",
+          "startMs": 18407,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:summaries.projects",
+          "type": "measure",
+          "startMs": 18422,
+          "durationMs": 569
+        },
+        {
+          "name": "studio:summaries.references",
+          "type": "measure",
+          "startMs": 18422,
+          "durationMs": 563
+        },
+        {
+          "name": "studio:account-ready",
+          "type": "mark",
+          "startMs": 18422,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:summaries.clips",
+          "type": "measure",
+          "startMs": 18422,
+          "durationMs": 493
+        },
+        {
+          "name": "studio:summaries",
+          "type": "measure",
+          "startMs": 18422,
+          "durationMs": 569
+        },
+        {
+          "name": "studio:project.row",
+          "type": "measure",
+          "startMs": 18425,
+          "durationMs": 527
+        },
+        {
+          "name": "studio:project.clips",
+          "type": "measure",
+          "startMs": 18425,
+          "durationMs": 1078
+        },
+        {
+          "name": "studio:project.references",
+          "type": "measure",
+          "startMs": 18425,
+          "durationMs": 495
+        },
+        {
+          "name": "studio:project.assets",
+          "type": "measure",
+          "startMs": 18425,
+          "durationMs": 562
+        },
+        {
+          "name": "studio:project-detail",
+          "type": "measure",
+          "startMs": 18425,
+          "durationMs": 1078
+        },
+        {
+          "name": "studio:project.row",
+          "type": "measure",
+          "startMs": 18426,
+          "durationMs": 603
+        },
+        {
+          "name": "studio:project.clips",
+          "type": "measure",
+          "startMs": 18426,
+          "durationMs": 1075
+        },
+        {
+          "name": "studio:project.references",
+          "type": "measure",
+          "startMs": 18426,
+          "durationMs": 602
+        },
+        {
+          "name": "studio:project.assets",
+          "type": "measure",
+          "startMs": 18426,
+          "durationMs": 1078
+        },
+        {
+          "name": "studio:project-detail",
+          "type": "measure",
+          "startMs": 18426,
+          "durationMs": 1078
+        },
+        {
+          "name": "studio:account-ready",
+          "type": "mark",
+          "startMs": 19029,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:project-list-visible",
+          "type": "mark",
+          "startMs": 19029,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:project-data-ready",
+          "type": "mark",
+          "startMs": 19504,
+          "durationMs": 0
+        }
+      ],
+      "navigation": [
+        {
+          "responseEnd": 16065,
+          "domContentLoaded": 16219
+        }
+      ],
+      "scriptCount": 6
+    }
+  ],
+  "browserErrors": []
+}

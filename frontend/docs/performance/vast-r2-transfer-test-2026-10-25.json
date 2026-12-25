@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-10-25T19:24:49.515Z",
+  "r2": {
+    "objectKey": "Workers_source_model/loras/h3-realism-people-t2v-i2v-r2v.safetensors",
+    "bytes": 131229656,
+    "sha256": "acc529601d2da117fb81179e76c56e488a3beab1171659d305f04fa3655b787e",
+    "sourceRevision": "039cc8579d7aa357a882d7f4111b25da4f72dccc",
+    "downloadMs": 43341,
+    "uploadMs": 8023,
+    "readbackVerificationMs": 6787,
+    "checksumVerified": true,
+    "retained": true
+  },
+  "vast": {
+    "machineId": 144235,
+    "testVolumeId": 57711471,
+    "testVolumeSizeGb": 1,
+    "copyApiAccepted": true,
+    "copySucceeded": false,
+    "copyLogError": "InvalidAccessKeyId",
+    "nativeR2ProviderHttpStatus": 400,
+    "nativeR2ProviderError": "Invalid provider",
+    "testVolumeDeletedAt": "2026-10-25T19:23:34.445Z",
+    "temporaryCloudConnectionDeleted": true,
+    "remainingVolumeCount": 0,
+    "gpuInstanceCount": 0
+  },
+  "budget": {
+    "available": true,
+    "summary": {
+      "limit_usd": 35,
+      "period_hours": 744,
+      "known_monthly_usd": 0,
+      "reserved_monthly_usd": 0,
+      "projected_monthly_usd": 0,
+      "remaining_monthly_usd": 35,
+      "known_volumes": 0,
+      "pending_allocations": 0
+    }
+  }
+}

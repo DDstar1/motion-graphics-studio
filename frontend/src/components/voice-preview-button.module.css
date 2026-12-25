@@ -1,0 +1,13 @@
+.button { display: grid; place-items: center; }
+.button:disabled { cursor: not-allowed; }
+.waveform { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 18px; height: 18px; }
+.waveform i { display: block; width: 2px; height: 5px; border-radius: 3px; background: currentColor; animation: voiceWave 720ms ease-in-out infinite alternate; }
+.waveform i:nth-child(2) { height: 12px; animation-delay: -510ms; }
+.waveform i:nth-child(3) { height: 8px; animation-delay: -250ms; }
+.waveform i:nth-child(4) { height: 14px; animation-delay: -640ms; }
+.spinner { animation: spin 900ms linear infinite; }
+@keyframes voiceWave { from { transform: scaleY(.42); } to { transform: scaleY(1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .waveform i, .spinner { animation-duration: .01ms; animation-iteration-count: 1; }
+}

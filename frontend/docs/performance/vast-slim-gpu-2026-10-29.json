@@ -1,0 +1,190 @@
+{
+  "date": "2026-10-29",
+  "initial_candidate": {
+    "image": "ghcr.io/ddstar1/comfyui_minimax_h3_extender:vast-slim-8ea672a64f0a",
+    "digest": "sha256:e265391da590deff668f6be8126294bb7f22a71929e8df2f0965381648654858"
+  },
+  "published_fix": {
+    "image": "ghcr.io/ddstar1/comfyui_minimax_h3_extender:vast-slim-849ae65f7204@sha256:cd2b3682efc64cad8a59ee1b831840b1a16d9eb40c9a1f7b4725bdf205bb2bd0",
+    "digest": "sha256:cd2b3682efc64cad8a59ee1b831840b1a16d9eb40c9a1f7b4725bdf205bb2bd0",
+    "compressed_image_bytes": 3070525979
+  },
+  "source_commit": "849ae65f720486fd4fdda45fb1a376a1d60c4067",
+  "build_run": "https://github.com/DDstar1/Comfy__Video_Creator/actions/runs/40920374762",
+  "build_conclusion": "success",
+  "runtime": {
+    "reference": "ghcr.io/ddstar1/comfyui_minimax_h3_extender@sha256:64abe376e003057ea049e02418972883f05a81e386d2d195099185d1012a99a9",
+    "archive_bytes": 5023523284,
+    "installed_file_bytes": 8691221256,
+    "package_count": 187,
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128"
+  },
+  "download_sizes": {
+    "model_bytes": 56167318000,
+    "fresh_software_bytes": 8094049263,
+    "fresh_image_runtime_and_models_bytes": 64261367263
+  },
+  "trial": {
+    "instance_id": 58274646,
+    "machine_id": 116834,
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpu_memory_gib": 24,
+    "allocated_disk_gb": 120,
+    "advertised_system_ram_mb": 64330,
+    "hourly_usd_with_allocated_disk": 0.36533333333333334,
+    "profile": "standard INT8",
+    "quality": "draft",
+    "frame_size": [
+      608,
+      352
+    ],
+    "planned_clip_seconds": 10,
+    "sampling": "ref2va-turbo-8step",
+    "steps": 8,
+    "motion_adapter": "natural",
+    "visual_reference": true,
+    "voice_sample": false,
+    "customer_project_modified": false
+  },
+  "findings": [
+    "Initial Xet model transfers repeatedly stopped advancing for minutes on the trial host.",
+    "Regular HTTP completed all seven model files in 557 seconds on the same host.",
+    "The original slim image omitted network_volume.py, imported by the inherited render handler.",
+    "The exact source-image helper was installed before the successful GPU renders; the published fix bundles the same bytes.",
+    "Ordinary worker restart reused the runtime and all seven models. Full container recycle cleared the unmounted local cache.",
+    "The continuation restored five motion-context objects from R2 after its local motion cache was deliberately deleted."
+  ],
+  "fixes": {
+    "network_volume_sha256": "2793e71f2d2494b30b0e89232b38f01d012fb303aa92005a30b6dc29b52d07a0",
+    "helper_source_image": "ghcr.io/ddstar1/comfyui_minimax_h3_extender@sha256:8e363f6202dcf8347109f971ba76f256c78d34fec1a4017ffb19061436d84cbd",
+    "HF_HUB_DISABLE_XET": "1",
+    "HF_HUB_DOWNLOAD_TIMEOUT": "45",
+    "offline_ci_imports_shared_render_handler_and_vast_adapter": true
+  },
+  "renders": [
+    {
+      "passed": true,
+      "phase": 1,
+      "render_seconds": 322.305,
+      "peak_sampled_vram_mib": 19945,
+      "video_sha256": "33e9182e7f6fb329281ec54c4a67feaf222b810c9c8d14825a0e9c49dc752385",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 608,
+            "height": 352
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "32000",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "10.125000",
+          "size": "1625038"
+        }
+      },
+      "disk_bytes": "64865987726\t/runpod-volume/runpod-slim/ComfyUI/models\n14774697\t/workspace/comfytr-cache"
+    },
+    {
+      "passed": true,
+      "phase": 2,
+      "render_seconds": 398.244,
+      "peak_sampled_vram_mib": 19313,
+      "video_sha256": "8bd5a401aee2f01f2adf043d58ca4dabd2b03ec4b0181293c0d16f565a8b998f",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 608,
+            "height": 352
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "32000",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "9.209000",
+          "size": "1775388"
+        }
+      },
+      "disk_bytes": "64865987726\t/runpod-volume/runpod-slim/ComfyUI/models\n37490450\t/workspace/comfytr-cache"
+    }
+  ],
+  "media_verification": {
+    "local_download_sha256_matches": [
+      true,
+      true
+    ],
+    "decoded_frames_inspected": [
+      true,
+      true
+    ],
+    "first_clip_audio_mean_db": -48.9,
+    "first_clip_audio_max_db": -36.2,
+    "second_segment_shorter_due_to_continuation_overlap": true
+  },
+  "cleanup": {
+    "instance_id": 58274646,
+    "destroyed": true,
+    "at": 1793295023.8601127,
+    "test_r2_objects_deleted": 13
+  },
+  "production_standard_rollout": {
+    "at": 1793295341.1047354,
+    "group": 48221,
+    "endpoint": 38350,
+    "previous_template": "2af9532812d08b140c7fcdcee4a11d18",
+    "template_id": 784613,
+    "template_hash": "eb3ce04fb0b6889e27f8e7849136554c",
+    "image": "ghcr.io/ddstar1/comfyui_minimax_h3_extender:vast-slim-849ae65f7204@sha256:cd2b3682efc64cad8a59ee1b831840b1a16d9eb40c9a1f7b4725bdf205bb2bd0",
+    "price_cap": {
+      "lte": "0.45"
+    },
+    "launch_args": "--disk 80",
+    "build_run": "https://github.com/DDstar1/Comfy__Video_Creator/actions/runs/40920374762"
+  },
+  "limits": [
+    "The GPU trial used the original image plus the exact helper and environment settings now bundled in the published fix.",
+    "The published fixed image passed CI and the production web narration sequence described above.",
+    "The isolated trial validates Standard INT8 Draft generation on an RTX 3090; the subsequent production sequence validates Standard-quality portrait narration on an RTX PRO 4000. Enhanced/BF16 and other GPU classes were not tested.",
+    "The isolated trial did not exercise live Vast capacity sessions, customer billing or production completion callbacks.",
+    "Render times include model loading; trial end-to-end times also include R2 synchronization and test-video upload.",
+    "VRAM peaks are samples taken every 30 seconds, not continuously measured maximums.",
+    "Startup measurements from this host are not a universal performance comparison."
+  ],
+  "production_web_validation": {
+    "date": "2026-10-29",
+    "image_digest": "sha256:cd2b3682efc64cad8a59ee1b831840b1a16d9eb40c9a1f7b4725bdf205bb2bd0",
+    "profile": "standard INT8",
+    "quality": "standard",
+    "gpu": "NVIDIA RTX PRO 4000",
+    "frame_size": [
+      480,
+      832
+    ],
+    "narrator_voice_sample": true,
+    "visual_references": true,
+    "completed_sequence_clips": 5,
+    "automatic_full_story_continuation": true,
+    "production_completion_callbacks": true,
+    "merged_export": {
+      "duration_seconds": 46.993,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "decode_check_passed": true
+    },
+    "first_two_clips_transcribed_narration_matches_script": true
+  }
+}

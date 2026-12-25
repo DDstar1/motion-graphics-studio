@@ -1,0 +1,24 @@
+services:
+  sandbox-image:
+    image: clipweave-motion-sandbox:local
+    build: ./sandbox
+    entrypoint: ["/bin/true"]
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      MOTION_WORKER_API_KEY: ${MOTION_WORKER_API_KEY:?set a random key in .env}
+      MOTION_DB_PATH: /data/motion-jobs.sqlite3
+      MOTION_WORK_DIR: /scratch
+      MOTION_SANDBOX_IMAGE: clipweave-motion-sandbox:local
+    ports: ["127.0.0.1:8010:8000"]
+    volumes:
+      # Docker CLI talks to the host daemon, so sandbox bind sources must be
+      # host paths shared at the same absolute paths inside this API container.
+      - ${MOTION_HOST_DATA_DIR:?set an absolute data directory in .env}:/data
+      - ${MOTION_HOST_SCRATCH_DIR:?set an absolute scratch directory in .env}:/scratch
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on: [sandbox-image]
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128

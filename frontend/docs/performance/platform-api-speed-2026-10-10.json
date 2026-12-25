@@ -1,0 +1,70 @@
+[
+  {
+    "path": "/api/wallet",
+    "run": 1,
+    "ms": 5481,
+    "status": 200,
+    "bytes": 55
+  },
+  {
+    "path": "/api/platform-voices",
+    "run": 1,
+    "ms": 1547,
+    "status": 200,
+    "bytes": 14791
+  },
+  {
+    "path": "/api/admin/voices",
+    "run": 1,
+    "ms": 25013,
+    "failed": true
+  },
+  {
+    "path": "/api/admin/analytics?days=30",
+    "run": 1,
+    "ms": 25051,
+    "failed": true
+  },
+  {
+    "path": "/api/admin/payment-mode",
+    "run": 1,
+    "ms": 19278,
+    "status": 200,
+    "bytes": 15
+  },
+  {
+    "path": "/api/wallet",
+    "run": 2,
+    "ms": 2921,
+    "status": 200,
+    "bytes": 55
+  },
+  {
+    "path": "/api/platform-voices",
+    "run": 2,
+    "ms": 841,
+    "status": 200,
+    "bytes": 14791
+  },
+  {
+    "path": "/api/admin/voices",
+    "run": 2,
+    "ms": 10223,
+    "status": 500,
+    "bytes": 5332
+  },
+  {
+    "path": "/api/admin/analytics?days=30",
+    "run": 2,
+    "ms": 7215,
+    "status": 200,
+    "bytes": 188267
+  },
+  {
+    "path": "/api/admin/payment-mode",
+    "run": 2,
+    "ms": 539,
+    "status": 200,
+    "bytes": 15
+  }
+]

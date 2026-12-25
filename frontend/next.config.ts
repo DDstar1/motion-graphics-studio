@@ -1,0 +1,15 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  ...(process.env.CLIPWEAVE_DOCKER_BUILD === "true" ? { output: "standalone" as const, cacheMaxMemorySize: 0 } : {}),
+  serverExternalPackages: ["ffmpeg-static"],
+  outputFileTracingIncludes: {
+    "/api/projects/merge": ["./node_modules/ffmpeg-static/**/*"],
+    "/api/videos/edit": ["./node_modules/ffmpeg-static/**/*", "./src/lib/server/fonts/**/*"],
+    "/api/renders": ["./node_modules/ffmpeg-static/**/*", "./src/lib/server/fonts/**/*"],
+    "/api/renders/complete": ["./node_modules/ffmpeg-static/**/*", "./src/lib/server/fonts/**/*"],
+    "/api/background-sounds/*/complete": ["./node_modules/ffmpeg-static/**/*"],
+  },
+};
+
+export default nextConfig;

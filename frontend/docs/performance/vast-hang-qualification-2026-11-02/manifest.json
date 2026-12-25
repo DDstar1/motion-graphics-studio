@@ -1,0 +1,14 @@
+{
+  "revision": "5c52f069f7c5e39895306eab4d78632d6abc602c",
+  "sha256": {
+    "clipweave_canary.py": "5da5eef1e3a270a05f1902149def1ae980839ab1f99dd84c846fd286401539a2",
+    "clipweave_execution.py": "31da1f878b82c3db3a7520f1d5c7d9d09a33fe74e9f05a749fbcab127234de15",
+    "clipweave_start.py": "617d5468b760372e2c9f576030633ea663f9d7c2ecb14fd2a461dc32fca5ee33",
+    "clipweave_render_attempt.py": "3840e81052b3481c1a991650eccf94d6198abd6a7d06278d95758515c152cd5c",
+    "vastai_comfyui_handler.py": "2ccf998a7663c311ec435ff2d772da59bdf96fd29e4e622a572afce0cfc4360d",
+    "vast_handler.py": "12a19c7294df362b7041a0c247f0e6fc37a393e01bcea3c629d10881d3555060",
+    "clipweave_direct.py": "40ebb84e6763c4aedd22dfb4d2207388bb3b3f349800b35e2a62a2867f25a00f",
+    "delivery_callback.py": "0a75b1c1acbadf2ba0124991e8ccd9bbc7b0ce1920aa1d48c34085659fd87493",
+    "clipweave_canary_workflow.json": "75d77515d50784a7ccc062e595c093b6b1e151d503e3a5ccabd0edf59c4640f8"
+  }
+}

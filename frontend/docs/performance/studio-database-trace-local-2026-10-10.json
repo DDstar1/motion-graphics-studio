@@ -1,0 +1,51 @@
+{
+  "environment": "Local read-only database loader; service auth avoids the blocked interactive sign-in, not a browser load benchmark",
+  "summaryMs": 1238,
+  "projectMs": 1374,
+  "projectCount": 12,
+  "clipCount": 21,
+  "timings": [
+    {
+      "table": "comfyTR_project_references",
+      "ms": 1146,
+      "status": 200,
+      "bytes": 5263
+    },
+    {
+      "table": "comfyTR_projects",
+      "ms": 1220,
+      "status": 200,
+      "bytes": 3499
+    },
+    {
+      "table": "comfyTR_clips",
+      "ms": 1230,
+      "status": 200,
+      "bytes": 15452
+    },
+    {
+      "table": "comfyTR_project_references",
+      "ms": 1202,
+      "status": 200,
+      "bytes": 466
+    },
+    {
+      "table": "comfyTR_projects",
+      "ms": 1209,
+      "status": 200,
+      "bytes": 3858
+    },
+    {
+      "table": "comfyTR_clip_video_assets",
+      "ms": 1272,
+      "status": 200,
+      "bytes": 1660
+    },
+    {
+      "table": "comfyTR_clips",
+      "ms": 1368,
+      "status": 200,
+      "bytes": 124144
+    }
+  ]
+}

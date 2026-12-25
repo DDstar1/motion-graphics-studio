@@ -1,0 +1,32 @@
+{
+  "buildRun": "https://github.com/DDstar1/ComfyUI_MiniMax_H3_Extender/actions/runs/38043336754",
+  "report": [
+    {
+      "group": 50229,
+      "image": "ghcr.io/ddstar1/comfyui_minimax_h3_extender:vast-2656188@sha256:9f39e9d4e18dfb94288b332fc3b3b8d4c88e2af744290f599edb1fd6b3db4170",
+      "alreadyUpdated": true
+    },
+    {
+      "group": 48221,
+      "image": "ghcr.io/ddstar1/comfyui_minimax_h3_extender:vast-2656188@sha256:9f39e9d4e18dfb94288b332fc3b3b8d4c88e2af744290f599edb1fd6b3db4170",
+      "alreadyUpdated": true
+    }
+  ],
+  "rolling": [
+    {
+      "group": 50229,
+      "workersToUpdate": 0
+    },
+    {
+      "group": 48221,
+      "workersToUpdate": 0
+    }
+  ],
+  "activeJobs": 0,
+  "existingWorkers": "No video worker instances remained at final verification; future instances use the updated image",
+  "priceCaps": {
+    "standard": 0.3,
+    "enhanced": 0.8
+  },
+  "compatibility": "Hub legacy and modern progress APIs tested; actual installed API checked in the image build"
+}

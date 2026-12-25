@@ -1,0 +1,245 @@
+{
+  "origin": "https://www.clipweave.xyz",
+  "environment": "Deployed production; browser automation from the test machine",
+  "results": [
+    {
+      "name": "studio",
+      "totalMs": 5978,
+      "serverShell": true,
+      "timings": [
+        {
+          "name": "studio:module-requested",
+          "type": "mark",
+          "startMs": 4525,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:module-load",
+          "type": "measure",
+          "startMs": 4529,
+          "durationMs": 470
+        },
+        {
+          "name": "studio:mounted",
+          "type": "mark",
+          "startMs": 5132,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:session",
+          "type": "measure",
+          "startMs": 5132,
+          "durationMs": 1
+        },
+        {
+          "name": "studio:summaries.projects",
+          "type": "measure",
+          "startMs": 5215,
+          "durationMs": 545
+        },
+        {
+          "name": "studio:summaries.references",
+          "type": "measure",
+          "startMs": 5215,
+          "durationMs": 625
+        },
+        {
+          "name": "studio:account-ready",
+          "type": "mark",
+          "startMs": 5215,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:summaries.clips",
+          "type": "measure",
+          "startMs": 5215,
+          "durationMs": 640
+        },
+        {
+          "name": "studio:summaries",
+          "type": "measure",
+          "startMs": 5215,
+          "durationMs": 641
+        },
+        {
+          "name": "studio:account-ready",
+          "type": "mark",
+          "startMs": 5948,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:project-list-visible",
+          "type": "mark",
+          "startMs": 5948,
+          "durationMs": 0
+        }
+      ],
+      "navigation": [
+        {
+          "responseEnd": 3609,
+          "domContentLoaded": 4368
+        }
+      ],
+      "scriptCount": 13
+    },
+    {
+      "name": "project",
+      "totalMs": 6367,
+      "serverShell": true,
+      "timings": [
+        {
+          "name": "studio:module-requested",
+          "type": "mark",
+          "startMs": 4873,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:module-load",
+          "type": "measure",
+          "startMs": 4879,
+          "durationMs": 279
+        },
+        {
+          "name": "studio:mounted",
+          "type": "mark",
+          "startMs": 5173,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:session",
+          "type": "measure",
+          "startMs": 5173,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:summaries.references",
+          "type": "measure",
+          "startMs": 5219,
+          "durationMs": 530
+        },
+        {
+          "name": "studio:summaries.projects",
+          "type": "measure",
+          "startMs": 5219,
+          "durationMs": 569
+        },
+        {
+          "name": "studio:account-ready",
+          "type": "mark",
+          "startMs": 5219,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:summaries.clips",
+          "type": "measure",
+          "startMs": 5219,
+          "durationMs": 503
+        },
+        {
+          "name": "studio:summaries",
+          "type": "measure",
+          "startMs": 5219,
+          "durationMs": 569
+        },
+        {
+          "name": "studio:project.row",
+          "type": "measure",
+          "startMs": 5235,
+          "durationMs": 546
+        },
+        {
+          "name": "studio:project.clips",
+          "type": "measure",
+          "startMs": 5235,
+          "durationMs": 691
+        },
+        {
+          "name": "studio:project.references",
+          "type": "measure",
+          "startMs": 5236,
+          "durationMs": 501
+        },
+        {
+          "name": "studio:project.assets",
+          "type": "measure",
+          "startMs": 5236,
+          "durationMs": 487
+        },
+        {
+          "name": "studio:project-detail",
+          "type": "measure",
+          "startMs": 5236,
+          "durationMs": 691
+        },
+        {
+          "name": "studio:project.row",
+          "type": "measure",
+          "startMs": 5726,
+          "durationMs": 375
+        },
+        {
+          "name": "studio:project.clips",
+          "type": "measure",
+          "startMs": 5726,
+          "durationMs": 418
+        },
+        {
+          "name": "studio:project.references",
+          "type": "measure",
+          "startMs": 5727,
+          "durationMs": 375
+        },
+        {
+          "name": "studio:project.assets",
+          "type": "measure",
+          "startMs": 5727,
+          "durationMs": 375
+        },
+        {
+          "name": "studio:account-ready",
+          "type": "mark",
+          "startMs": 5792,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:project-list-visible",
+          "type": "mark",
+          "startMs": 5792,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:project-data-ready",
+          "type": "mark",
+          "startMs": 5927,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:summaries.projects:start:16",
+          "type": "mark",
+          "startMs": 6142,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:summaries.references:start:17",
+          "type": "mark",
+          "startMs": 6142,
+          "durationMs": 0
+        },
+        {
+          "name": "studio:summaries.clips:start:18",
+          "type": "mark",
+          "startMs": 6142,
+          "durationMs": 0
+        }
+      ],
+      "navigation": [
+        {
+          "responseEnd": 723,
+          "domContentLoaded": 1278
+        }
+      ],
+      "scriptCount": 13
+    }
+  ],
+  "browserErrors": []
+}

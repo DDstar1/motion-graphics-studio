@@ -1,0 +1,58 @@
+{
+  "workflow_sha256": "75d77515d50784a7ccc062e595c093b6b1e151d503e3a5ccabd0edf59c4640f8",
+  "status": "failed",
+  "repeats_requested": 3,
+  "overall_timeout_seconds": 720,
+  "trials": [],
+  "peaks": {
+    "vram_used_mib": 23965.0,
+    "gpu_percent": 73.0,
+    "comfy_rss_mib": 55457.2578125,
+    "power_watts": 43.34
+  },
+  "flags": {
+    "CLIPWEAVE_DISABLE_DYNAMIC_VRAM": "true",
+    "CLIPWEAVE_DEBUG_HANG": "true"
+  },
+  "fixture": {
+    "width": 352,
+    "height": 352,
+    "steps": 4,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "durations_seconds": [
+      1
+    ]
+  },
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "comfy-aimdo": "0.4.15",
+    "comfy-kitchen": "0.2.31"
+  },
+  "runtime": {
+    "runtime_id": "8b1f3e329c4d0a8ca253ba9a709f5ab6cf8c3416741cf18ce2c1925110ebc631",
+    "source_image": "ghcr.io/ddstar1/comfyui_minimax_h3_extender@sha256:8e363f6202dcf8347109f971ba76f256c78d34fec1a4017ffb19061436d84cbd",
+    "archive_sha256": "8b1f3e329c4d0a8ca253ba9a709f5ab6cf8c3416741cf18ce2c1925110ebc631"
+  },
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 4000 Blackwell",
+    "driver": "580.126.09",
+    "vram_total_mib": 24467.0
+  },
+  "failure_kind": "RuntimeError",
+  "termination_confirmed": true,
+  "elapsed_seconds": 23.024692785926163,
+  "observed_comfy_args": [
+    "/opt/venv/bin/python",
+    "-u",
+    "/comfyui/main.py",
+    "--disable-auto-launch",
+    "--disable-metadata",
+    "--verbose",
+    "INFO",
+    "--log-stdout",
+    "--debug-hang",
+    "--disable-dynamic-vram"
+  ],
+  "source_revision": "5c52f069f7c5e39895306eab4d78632d6abc602c"
+}

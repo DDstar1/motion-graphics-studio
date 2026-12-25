@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-10-25T19:57:03.077Z",
+  "preferredSource": {
+    "provider": "r2",
+    "prefix": "Workers_source_model/"
+  },
+  "rcloneSourceValidated": true,
+  "modelBytes": 131229656,
+  "cloudCopy": {
+    "method": "POST /api/v0/commands/rclone/",
+    "volumeId": 57714218,
+    "copyId": 7262,
+    "apiAccepted": true,
+    "dryRun": true,
+    "optionNames": [
+      "--s3-provider",
+      "--s3-endpoint",
+      "--s3-region",
+      "--s3-session-token",
+      "--s3-no-check-bucket",
+      "--s3-force-path-style"
+    ],
+    "logError": "Failed to size: InvalidAccessKeyId",
+    "copyVerified": false
+  },
+  "localToVolume": {
+    "method": "PUT /api/v0/commands/copy_direct/",
+    "success": false,
+    "error": "invalid_args",
+    "message": "Invalid dst_id."
+  },
+  "cleanup": {
+    "testVolumeDeletedAt": "2026-10-25T19:51:12.890Z",
+    "temporaryConnectionDeleted": true,
+    "remainingVolumes": 0,
+    "gpuInstanceCount": 0
+  },
+  "budget": {
+    "available": true,
+    "summary": {
+      "limit_usd": 35,
+      "period_hours": 744,
+      "known_monthly_usd": 0,
+      "reserved_monthly_usd": 0,
+      "projected_monthly_usd": 0,
+      "remaining_monthly_usd": 35,
+      "known_volumes": 0,
+      "pending_allocations": 0
+    }
+  }
+}

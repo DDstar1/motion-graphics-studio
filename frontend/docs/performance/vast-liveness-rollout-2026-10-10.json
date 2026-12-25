@@ -1,0 +1,33 @@
+{
+  "buildRun": "https://github.com/DDstar1/ComfyUI_MiniMax_H3_Extender/actions/runs/38091425781",
+  "report": [
+    {
+      "group": 48221,
+      "endpoint": 38350,
+      "previousTemplate": "3b36d9f3449c9a7f1d91288b12192fa9",
+      "template": "684bc8a1c67c5a5b41531dbd0c030344",
+      "image": "ghcr.io/ddstar1/comfyui_minimax_h3_extender:vast-5548469@sha256:2cd2d3550ed8a389aba8785701ed410531aba1d5a7c9755b9745665a9ad00d12",
+      "priceCap": "0.3"
+    },
+    {
+      "group": 50229,
+      "endpoint": 40231,
+      "previousTemplate": "ad4ece0a53fa8060315f9cc22216ae49",
+      "template": "2cc6dc883409ba558bf43c754ca9b3a2",
+      "image": "ghcr.io/ddstar1/comfyui_minimax_h3_extender:vast-5548469@sha256:2cd2d3550ed8a389aba8785701ed410531aba1d5a7c9755b9745665a9ad00d12",
+      "priceCap": "0.8"
+    }
+  ],
+  "rolling": [
+    {
+      "group": 48221,
+      "workersToUpdate": 0
+    },
+    {
+      "group": 50229,
+      "workersToUpdate": 0
+    }
+  ],
+  "activeJobs": 0,
+  "existingWorkers": "Rolling update requested with no active jobs"
+}

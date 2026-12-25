@@ -1,0 +1,36 @@
+{
+  "evidence_source": "Subset of real synthetic-only ComfyUI history captured in SSH tool output before pilot retirement",
+  "status": {
+    "status_str": "success",
+    "completed": true
+  },
+  "outputs": {
+    "2": {
+      "h3_video": [
+        {
+          "filename": "h3_motion_preview_2_0.mp4",
+          "subfolder": "",
+          "type": "temp",
+          "format": "video/mp4",
+          "frame_rate": 24.0
+        }
+      ],
+      "h3_preview_info": [
+        {
+          "mode": "clip_by_clip",
+          "clip": 1,
+          "previous_clip": null,
+          "seam_shift": 0,
+          "cache_mode": "full_cached_prefix_plus_candidate",
+          "preview_frames": 39,
+          "total_clips": 1,
+          "autosave_path": "/workspace/clipweave-comfyui/output/clipweave-canary-history-e3031763ddda42e7bbdcf5a7612ec589.mp4",
+          "color_preview_baked": false
+        }
+      ]
+    }
+  },
+  "output_root": "/workspace/clipweave-comfyui/output",
+  "temp_root": "/workspace/clipweave-comfyui/temp",
+  "decoder": "2"
+}
