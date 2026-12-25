@@ -1,4 +1,7 @@
-"""Private API and isolated renderer for generated Motion Graphics projects."""
+"""Private API and isolated renderer for generated Motion Graphics projects.
+
+Supported source assets: .tsx .ts .jsx .js .json .css .svg .png .jpg .jpeg .webp .mp3 .m4a .wav .txt .mp4
+"""
 from __future__ import annotations
 
 import hashlib
