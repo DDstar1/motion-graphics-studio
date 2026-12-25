@@ -63,7 +63,7 @@ jobs:
       - name: Build and push web image
         uses: docker/build-push-action@v5
         with:
-          context: .
+          context: ./frontend
           file: ./frontend/Dockerfile
           push: true
           build-args: |
