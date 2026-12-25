@@ -109,3 +109,5 @@ Use this checklist when continuing the deployment. Do not print or copy any
 The current workspace has no live OpenAI connectivity; a direct classification
 request was refused at the network connection. The API key is configured, but
 the model's real prompt decisions have not been verified from this environment.
+
+<!-- Pushing worker image -->
