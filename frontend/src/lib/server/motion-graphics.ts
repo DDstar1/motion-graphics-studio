@@ -199,6 +199,7 @@ export async function generateSceneVideos(
         body: JSON.stringify({
           image_url: imageUrl,
           prompt: scene?.intent?.slice(0, 200) ?? "Cinematic ambient motion, slow camera movement",
+          resolution: "480p",
         }),
       });
       if (!response.ok) {
