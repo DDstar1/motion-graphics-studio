@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  ...(process.env.CLIPWEAVE_DOCKER_BUILD === "true" ? { output: "standalone" as const, cacheMaxMemorySize: 0 } : {}),
+  ...(process.env.MOTIONWEAVE_DOCKER_BUILD === "true" || process.env.CLIPWEAVE_DOCKER_BUILD === "true" ? { output: "standalone" as const, cacheMaxMemorySize: 0 } : {}),
   serverExternalPackages: ["ffmpeg-static"],
   outputFileTracingIncludes: {
     "/api/projects/merge": ["./node_modules/ffmpeg-static/**/*"],
