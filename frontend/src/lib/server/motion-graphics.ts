@@ -60,7 +60,7 @@ export const creativePlanSchema = z.object({
     visual: z.string().min(1).max(800),
     sceneImagePrompt: z.string().min(1).max(600),
     animate: z.boolean(),
-    animationPrompt: z.string().max(300).optional(),
+    animationPrompt: z.string().max(300).nullable(),
   }).strict()).min(1).max(18),
   suggestedReferences: z.array(z.object({
     name: z.string().min(1).max(100),
