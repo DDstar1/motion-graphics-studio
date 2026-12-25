@@ -15,7 +15,7 @@ export type ReferenceImage = {
   category: "Character" | "Location" | "Object";
   /** A private, licensed voice sample used as MiniMax H3 audio conditioning. */
   voiceStoragePath?: string;
-  /** A platform voice selected from ClipWeave's managed voice catalogue. */
+  /** A platform voice selected from Weavemotion's managed voice catalogue. */
   platformVoiceId?: string;
   platformVoiceName?: string;
   /** A private generated voice owned by this creator. */

@@ -9,7 +9,7 @@ import { joinWaitlistNow } from "@/lib/waitlist-join";
 
 // Remembers which account already joined the waitlist in this browser session,
 // so the join runs once per session rather than on every page.
-const WAITLIST_SESSION_KEY = "clipweave:waitlist-joined-for";
+const WAITLIST_SESSION_KEY = "weavemotion:waitlist-joined-for";
 
 function read(storage: Storage | undefined, key: string) {
   try { return storage?.getItem(key) ?? null; }
@@ -39,7 +39,7 @@ async function ensureOnWaitlist(userId: string) {
 // Work that waits for sign-in, on any page: a `?ref=` code is remembered and
 // then recorded against the account (the database only accepts it from a new
 // account, once, and never for the account's own code), and every signed-in
-// ClipWeave account is added to the waitlist.
+// Weavemotion account is added to the waitlist.
 export default function AccountActions() {
   const identifiedUserId = useRef<string | null>(null);
 

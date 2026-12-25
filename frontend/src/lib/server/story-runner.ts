@@ -127,7 +127,7 @@ async function submitStoryClip(ownerId: string, projectId: string, clipId: strin
   const target = project?.clips.find((clip) => clip.id === clipId);
   if (!project || !target) throw new Error("The next story clip is no longer available.");
   const payload = await assembleH3Workflow(project, target, await referenceLibrary(admin, ownerId));
-  const origin = process.env.RENDER_CALLBACK_ORIGIN ?? "https://www.clipweave.xyz";
+  const origin = process.env.RENDER_CALLBACK_ORIGIN ?? "https://www.weavemotion.xyz";
   const response = await fetch(new URL("/api/renders", origin), {
     method: "POST",
     headers: { "Content-Type": "application/json", ...internalRenderHeaders(ownerId) },

@@ -6,7 +6,7 @@ export class ClipweaveWorkerRequestError extends Error {
   readonly requestUndelivered: boolean;
   readonly status: number | undefined;
   constructor(status: number | undefined, workerError?: string, undelivered = false, message?: string) {
-    super(message ?? `ClipWeave worker request failed (${status}).`);
+    super(message ?? `Weavemotion worker request failed (${status}).`);
     this.status = status;
     // This exact response is emitted before admission by the authenticated
     // worker. Transport failures and generic 5xx responses remain ambiguous.
@@ -22,9 +22,9 @@ export class ClipweaveWorkerRequestError extends Error {
 export function clipweaveWorkerRequest(url: string, body?: unknown): Promise<Record<string, unknown>> {
   const secret = process.env.CLIPWEAVE_WORKER_SECRET;
   const ca = process.env.CLIPWEAVE_WORKER_TLS_CERT?.replace(/\\n/g, "\n");
-  if (!secret || secret.length < 32 || !ca) throw new Error("ClipWeave worker authentication is not configured.");
+  if (!secret || secret.length < 32 || !ca) throw new Error("Weavemotion worker authentication is not configured.");
   const target = new URL(url);
-  if (target.protocol !== "https:") throw new Error("ClipWeave workers require HTTPS.");
+  if (target.protocol !== "https:") throw new Error("Weavemotion workers require HTTPS.");
   const raw = body === undefined ? undefined : JSON.stringify(body);
   return new Promise((resolve, reject) => {
     const req = request(target, {
@@ -56,8 +56,8 @@ export function clipweaveWorkerRequest(url: string, body?: unknown): Promise<Rec
     // complete request. A failure before that point is a definite non-delivery.
     let flushed = raw === undefined;
     req.on("timeout", () => req.destroy(Object.assign(
-      flushed ? new Error("ClipWeave worker request timed out.")
-        : new ClipweaveWorkerRequestError(undefined, undefined, true, "ClipWeave worker request timed out before the request was sent."),
+      flushed ? new Error("Weavemotion worker request timed out.")
+        : new ClipweaveWorkerRequestError(undefined, undefined, true, "Weavemotion worker request timed out before the request was sent."),
       { code: "ETIMEDOUT" })));
     req.on("error", error => reject(flushed || error instanceof ClipweaveWorkerRequestError ? error
       : new ClipweaveWorkerRequestError(undefined, undefined, true, error.message)));

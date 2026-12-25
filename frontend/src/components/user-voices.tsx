@@ -85,7 +85,7 @@ export function UserVoices() {
         if (!r.ok) throw new Error(b.error);
         const next: Voice[] = b.voices ?? [];
         if (next.some(v => previousStatuses.current.has(v.id) && previousStatuses.current.get(v.id) !== v.status))
-          window.dispatchEvent(new Event("clipweave:wallet-changed"));
+          window.dispatchEvent(new Event("weavemotion:wallet-changed"));
         previousStatuses.current = new Map(next.map(v => [v.id, v.status]));
         setVoices(next);
       } catch (e) { setError(e instanceof Error ? e.message : "Your voices are unavailable."); }
@@ -163,7 +163,7 @@ export function UserVoices() {
       });
       const b = await r.json(); if (!r.ok) throw new Error(b.error);
       setEdit(null); setName(""); setDescription(""); setShowCreate(false);
-      window.dispatchEvent(new Event("clipweave:wallet-changed"));
+      window.dispatchEvent(new Event("weavemotion:wallet-changed"));
       await load();
     } catch (x) { setError(x instanceof Error ? x.message : "Voice generation could not start."); } finally { setBusy(false); }
   }
@@ -243,7 +243,7 @@ export function UserVoices() {
             <div className={s.privateFooter}>
               <div className={s.privateFooterBtns}>
                 {uv.runpod_job_id?.startsWith("elevenlabs:") && uv.status !== "ready" && (
-                  <button type="button" className={s.privateBtn} onClick={() => window.dispatchEvent(new CustomEvent("clipweave:resume-eleven-voice", { detail: uv.id }))}>Choose preview</button>
+                  <button type="button" className={s.privateBtn} onClick={() => window.dispatchEvent(new CustomEvent("weavemotion:resume-eleven-voice", { detail: uv.id }))}>Choose preview</button>
                 )}
               </div>
               <button type="button" className={`${s.privateBtn} ${s.deleteBtnColor}`} onClick={() => void remove(uv)}>

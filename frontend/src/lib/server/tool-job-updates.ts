@@ -42,7 +42,7 @@ function callbackToken(jobId: string) {
 }
 
 export function toolCallbackUrl(jobId: string) {
-  const origin = process.env.RENDER_CALLBACK_ORIGIN ?? "https://www.clipweave.xyz";
+  const origin = process.env.RENDER_CALLBACK_ORIGIN ?? "https://www.weavemotion.xyz";
   const url = new URL(`/api/tool-jobs/${jobId}/callback`, origin);
   if (callbackSecret()) url.searchParams.set("token", callbackToken(jobId));
   return url.toString();

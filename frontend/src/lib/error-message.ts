@@ -5,7 +5,7 @@ export function errorMessage(error: unknown, fallback: string): string {
     // Either the browser's sign-in went stale, or a migration forgot a column
     // grant. Both look the same here, so do not claim the session expired.
     // Keep the raw Postgres error in the console for debugging.
-    console.error("[ClipWeave] Database permission error (stale sign-in or missing grant):", error);
+    console.error("[Weavemotion] Database permission error (stale sign-in or missing grant):", error);
     return "This change could not be saved. Refresh the page and sign in again if asked. If it keeps happening, contact support, because the problem is on our side.";
   }
   return raw ?? fallback;

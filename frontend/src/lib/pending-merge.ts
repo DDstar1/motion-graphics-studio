@@ -4,7 +4,7 @@
 export const PENDING_MERGE_MAX_AGE_MS = 30 * 60_000;
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-const keyFor = (projectId: string) => `clipweave:pending-merge:${projectId}`;
+const keyFor = (projectId: string) => `weavemotion:pending-merge:${projectId}`;
 
 function tabStore(): Store | null {
   try { return typeof window === "undefined" ? null : window.sessionStorage; } catch { return null; }

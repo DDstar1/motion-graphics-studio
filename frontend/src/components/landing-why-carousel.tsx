@@ -76,7 +76,7 @@ export default function LandingWhyCarousel({ paidGeneration }: { paidGeneration:
     <div
       className={styles.whyCarousel}
       role="region"
-      aria-label="Reasons to choose ClipWeave"
+      aria-label="Reasons to choose Weavemotion"
     >
       <Swiper
         className={styles.whySwiper}

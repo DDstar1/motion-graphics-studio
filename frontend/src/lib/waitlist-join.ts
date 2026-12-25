@@ -1,11 +1,11 @@
 import { supabase } from "@/lib/supabase";
 
 // Fired after a successful join so the waitlist card can show the place.
-export const WAITLIST_JOINED_EVENT = "clipweave:waitlist-joined";
+export const WAITLIST_JOINED_EVENT = "weavemotion:waitlist-joined";
 
 export type WaitlistPlace = { queue_position: number; masked_email: string };
 
-// Adds the signed-in account's email to the waitlist (every ClipWeave account
+// Adds the signed-in account's email to the waitlist (every Weavemotion account
 // is on it; joining again is harmless). Returns the place, or null when there
 // is no session or the request failed.
 export async function joinWaitlistNow(): Promise<WaitlistPlace | null> {

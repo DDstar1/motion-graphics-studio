@@ -654,7 +654,7 @@ export function ClipEditor({
             <LoaderCircle size={27} className="spin" aria-hidden="true" />
             <strong>Updating this clip’s prompt</strong>
             <p>
-              ClipWeave Director is reviewing the scene, references, continuity,
+              Weavemotion Director is reviewing the scene, references, continuity,
               and H3 requirements. You can leave this clip and continue working
               while the update runs.
             </p>

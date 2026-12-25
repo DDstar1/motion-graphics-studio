@@ -19,7 +19,7 @@ export function renderAlert(project: { id: string; title: string }, clip: { titl
     }
   }
   return { key: `${render.jobId}:${phase}`, tag: `render:${render.jobId}`,
-    title: `${label} · ClipWeave`, body: `${project.title} · ${clip.title}`.slice(0, 180),
+    title: `${label} · Weavemotion`, body: `${project.title} · ${clip.title}`.slice(0, 180),
     url: `/studio/projects/${encodeURIComponent(project.id)}?tab=clips` };
 }
 
@@ -27,7 +27,7 @@ type StorageLike = Pick<Storage, "getItem" | "setItem">;
 type Runtime = { storage?: StorageLike; show: (alert: RenderAlert) => Promise<void | boolean>;
   withLock?: (name: string, task: () => Promise<boolean>) => Promise<boolean>; canShow?: () => boolean };
 const memory = new Map<string, string[]>();
-export const renderAlertSettingKey = (userId: string) => `clipweave:render-alerts:${userId}`;
+export const renderAlertSettingKey = (userId: string) => `weavemotion:render-alerts:${userId}`;
 export async function deliverRenderAlert(userId: string, alert: RenderAlert, runtime: Runtime) {
   const key = `${renderAlertSettingKey(userId)}:seen`;
   const task = async () => {

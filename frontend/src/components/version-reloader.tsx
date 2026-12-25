@@ -80,7 +80,7 @@ export default function VersionReloader() {
   if (!updated) return null;
   return (
     <div className="version-reload-banner" role="status">
-      ClipWeave was updated.
+      Weavemotion was updated.
       <button type="button" className="button secondary" onClick={() => window.location.reload()}>Reload</button>
     </div>
   );

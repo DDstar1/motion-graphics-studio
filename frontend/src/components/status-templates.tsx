@@ -13,9 +13,9 @@ type Template = { id: string; image: string; alt: string; caption: (link: string
 
 // Ready-made WhatsApp status posts: a 1080x1920 picture from public/status
 // (made by scripts/make-status-images.py) and a caption with the person's own
-// referral link, so sharing ClipWeave takes no writing.
+// referral link, so sharing Weavemotion takes no writing.
 function templates(prices: LandingPriceCopy): Template[] {
-  const launch = isVideoGenerationOpen() ? "ClipWeave is live." : "ClipWeave launches November 6.";
+  const launch = isVideoGenerationOpen() ? "Weavemotion is live." : "Weavemotion launches November 6.";
   const offer = isWaitlistOfferActive()
     ? ` Clips from ${prices.standardClipPrice} each.`
     : "";
@@ -24,19 +24,19 @@ function templates(prices: LandingPriceCopy): Template[] {
       id: "story-to-film",
       image: "/status/story-to-film.jpg",
       alt: "A cinematic scene with the words: Your story, turned into a film.",
-      caption: (link) => `I've been turning stories into short films with ClipWeave. Paste a story, upload your characters, and it makes the clips for you.\n\nTry it with my link: ${link}`,
+      caption: (link) => `I've been turning stories into short films with Weavemotion. Paste a story, upload your characters, and it makes the clips for you.\n\nTry it with my link: ${link}`,
     },
     {
       id: "same-characters",
       image: "/status/same-characters.jpg",
       alt: "A woman on a rainy street with the words: Same face in every scene.",
-      caption: (link) => `Tired of AI videos where the character's face changes every scene? ClipWeave keeps your characters consistent from the first clip to the last.\n\nCreate your account here: ${link}`,
+      caption: (link) => `Tired of AI videos where the character's face changes every scene? Weavemotion keeps your characters consistent from the first clip to the last.\n\nCreate your account here: ${link}`,
     },
     {
       id: "no-editing",
       image: "/status/no-editing.jpg",
       alt: "A woman on a night train with the words: No editor. No complicated prompts.",
-      caption: (link) => `No video editor. No complicated prompts. ClipWeave breaks your story into short clips you approve, then merges them into one video.\n\nJoin with my link: ${link}`,
+      caption: (link) => `No video editor. No complicated prompts. Weavemotion breaks your story into short clips you approve, then merges them into one video.\n\nJoin with my link: ${link}`,
     },
     {
       id: "join-me",
@@ -48,37 +48,37 @@ function templates(prices: LandingPriceCopy): Template[] {
       id: "plan-scenes",
       image: "/status/plan-scenes.jpg",
       alt: "A filmmaker arranging three cinematic story moments with the words: Shape the story scene by scene.",
-      caption: (link) => `I can plan my story scene by scene before I pay to create it. ClipWeave lets me shape every moment, then turn it into a film.\n\nTry it with my link: ${link}`,
+      caption: (link) => `I can plan my story scene by scene before I pay to create it. Weavemotion lets me shape every moment, then turn it into a film.\n\nTry it with my link: ${link}`,
     },
     {
       id: "references",
       image: "/status/references.jpg",
       alt: "A filmmaker choosing character, location and object references with the words: Your people and places stay familiar.",
-      caption: (link) => `I can bring the people, places and objects from my story into every scene. ClipWeave keeps my references connected as the film grows.\n\nCreate your account here: ${link}`,
+      caption: (link) => `I can bring the people, places and objects from my story into every scene. Weavemotion keeps my references connected as the film grows.\n\nCreate your account here: ${link}`,
     },
     {
       id: "review-clips",
       image: "/status/review-clips.jpg",
       alt: "A creator reviewing individual cinematic clips before a finished projection with the words: Approve each clip. Then make the film.",
-      caption: (link) => `I don't have to start over when one moment is wrong. With ClipWeave, I review each clip, keep the good ones, and only fix what needs work.\n\nJoin with my link: ${link}`,
+      caption: (link) => `I don't have to start over when one moment is wrong. With Weavemotion, I review each clip, keep the good ones, and only fix what needs work.\n\nJoin with my link: ${link}`,
     },
     {
       id: "story-world",
       image: "/status/story-world.jpg",
       alt: "An illustrated lantern-lit story world with a blue gate, red umbrella and distant train with the words: A world worth bringing to screen.",
-      caption: (link) => `Your story does not have to stay in your head. With ClipWeave, you can turn an idea into cinematic moments worth watching.\n\nStart with my link: ${link}`,
+      caption: (link) => `Your story does not have to stay in your head. With Weavemotion, you can turn an idea into cinematic moments worth watching.\n\nStart with my link: ${link}`,
     },
     {
       id: "how-it-works",
       image: "/status/how-it-works.jpg",
       alt: "A product workflow poster showing the three steps: write your story, add your references, review clips then merge.",
-      caption: (link) => `This is how I make story videos with ClipWeave: write the story, add the people and places, review the clips, then merge the film.\n\nTry it with my link: ${link}`,
+      caption: (link) => `This is how I make story videos with Weavemotion: write the story, add the people and places, review the clips, then merge the film.\n\nTry it with my link: ${link}`,
     },
     {
       id: "reference-flow",
       image: "/status/reference-flow.jpg",
       alt: "A product workflow poster showing character, place and object references flowing into a connected rainy-street scene.",
-      caption: (link) => `I choose the people, places and objects that matter once, then ClipWeave carries them through every scene so the story still feels connected.\n\nTry it with my link: ${link}`,
+      caption: (link) => `I choose the people, places and objects that matter once, then Weavemotion carries them through every scene so the story still feels connected.\n\nTry it with my link: ${link}`,
     },
     {
       id: "fix-one-clip",
@@ -90,7 +90,7 @@ function templates(prices: LandingPriceCopy): Template[] {
       id: "merge-clips",
       image: "/status/merge-clips.jpg",
       alt: "A product workflow poster showing individual story clips coming together into one finished video.",
-      caption: (link) => `I review each scene, approve the clips I love, then ClipWeave turns them into one finished video.\n\nJoin with my link: ${link}`,
+      caption: (link) => `I review each scene, approve the clips I love, then Weavemotion turns them into one finished video.\n\nJoin with my link: ${link}`,
     },
   ];
 }

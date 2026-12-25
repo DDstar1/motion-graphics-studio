@@ -102,7 +102,7 @@ export async function GET(request: Request) {
       progress: row.progress, repairAttempt: row.repair_attempt,
       error: row.status === "failed" ? (row.error?.startsWith(MOTION_WORKER_FAILURE) ? MOTION_WORKER_RETRY : row.repair_attempt >= 2
         ? "This version could not render after two automatic source repairs. You can request another version with a prompt update."
-        : "This version could not render. ClipWeave is preparing an automatic source repair.") : null,
+        : "This version could not render. Weavemotion is preparing an automatic source repair.") : null,
       createdAt: row.created_at,
       videoUrl: row.status === "completed" && row.output_path ? await signedMediaUrl(row.output_path) : null,
     })));

@@ -83,7 +83,7 @@ export function directorResponseSchemaForReferences(referenceIds: string[]) {
       .extend({ referenceIds: references })).min(1).max(60),
   });
 }
-// Saved suggestions also carry ClipWeave's own image progress. Drop any field
+// Saved suggestions also carry Weavemotion's own image progress. Drop any field
 // the Director does not use instead of refusing the whole project.
 const savedSuggestionSchema = suggestedReferenceSchema.strip();
 const inputClip = z.object({
@@ -168,7 +168,7 @@ export function resolvePictureLabels(clip: { mode: "T2VA" | "Ref2VA"; referenceI
 }
 
 /**
- * ClipWeave attaches images only. The Director sometimes names the narrator's
+ * Weavemotion attaches images only. The Director sometimes names the narrator's
  * voice "<Audio 1>" or a clip "<Video 1>"; describe them in words instead.
  */
 export function withoutMediaLabels(prompt: string) {

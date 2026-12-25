@@ -1366,7 +1366,7 @@ export function ProjectStudioView(props: ProjectStudioViewProps) {
           <Leaf size={14} /> Made for the stories only you can tell.
         </span>
         <span>
-          ClipWeave is operated by DTECH SOFTWARE LAB ENTERPRISE, a
+          Weavemotion is operated by DTECH SOFTWARE LAB ENTERPRISE, a
           business registered in Nigeria.
         </span>
       </footer>

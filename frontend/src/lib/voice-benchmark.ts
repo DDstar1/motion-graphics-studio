@@ -3,7 +3,7 @@ import type { Project, ReferenceImage } from "./studio-model.ts";
 
 const actor: ReferenceImage = {
   id: "zainab", slug: "zainab", name: "Zainab", category: "Character", description: "Yellow jacket, green shoulder bag",
-  url: "https://www.clipweave.xyz/landing/zainab-rain.jpg",
+  url: "https://www.weavemotion.xyz/landing/zainab-rain.jpg",
   storagePath: "/landing/zainab-rain.jpg", voiceStoragePath: "/tests/zainab.wav",
 };
 
@@ -23,7 +23,7 @@ const scenes = [
 ] as const;
 
 const settings = [
-  ["standard", "Standard", "RTX 4090", "base", 16, "Native", "Current ClipWeave settings"],
+  ["standard", "Standard", "RTX 4090", "base", 16, "Native", "Current Weavemotion settings"],
   ["quality", "More steps", "RTX 4090", "base", 20, "Native", "Does extra sampling improve the voice?"],
   ["standard-sage", "Standard + Sage", "RTX 4090", "base", 16, "SageAttention", "Compare attention at 16 steps"],
   ["omni", "FastH3 Omni", "RTX 4090", "omni", 8, "Native", "Can eight steps preserve her voice?"],

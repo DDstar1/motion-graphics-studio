@@ -39,7 +39,7 @@ export function classifyCallbackError(error: unknown, fallback: string): Callbac
 /** Log the real cause server-side and answer with a retry-aware status. */
 export function callbackErrorResponse(route: string, error: unknown, fallback: string, context: Record<string, unknown> = {}) {
   const classified = classifyCallbackError(error, fallback);
-  console.error(`[ClipWeave] ${route} callback failed`, JSON.stringify({ ...context, ...classified }));
+  console.error(`[Weavemotion] ${route} callback failed`, JSON.stringify({ ...context, ...classified }));
   return Response.json({ error: classified.message, ...(classified.code ? { code: classified.code } : {}) },
     { status: classified.status });
 }

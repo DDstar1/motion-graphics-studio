@@ -5,12 +5,12 @@ import LandingFooter from "@/components/landing-footer";
 import LandingNav from "@/components/landing-nav";
 import styles from "./contact.module.css";
 
-const businessEmail = "support@clipweave.xyz";
+const businessEmail = "support@weavemotion.xyz";
 const whatsappUrl = "https://wa.me/2348151725194";
 
 export const metadata: Metadata = {
-  title: "Contact ClipWeave",
-  description: "Contact ClipWeave about creating story-driven AI videos.",
+  title: "Contact Weavemotion",
+  description: "Contact Weavemotion about creating AI-powered motion graphics.",
 };
 
 export default function ContactPage() {
@@ -20,29 +20,28 @@ export default function ContactPage() {
       <main>
         <section className={styles.content}>
         <div className={styles.copy}>
-          <p className={styles.label}>Contact ClipWeave</p>
-          <h1>Make the next story yours.</h1>
+          <p className={styles.label}>Contact Weavemotion</p>
+          <h1>Bring your idea to motion.</h1>
           <p>
-            ClipWeave helps storytellers turn an idea, scene, or full script
-            into cinematic clips they can review, shape, and merge into a
-            finished video.
+            Weavemotion turns a simple text brief into polished motion graphics
+            — animated promos, explainers, and product stories, complete with
+            narration and music.
           </p>
           <p>
-            Seen one of our story videos on Facebook or TikTok? This is the
-            platform behind it. Create an account to start your own story, or
+            Create an account to start your first project, or
             contact us if you want help getting started.
           </p>
           <Link href="/studio" className={styles.primaryAction}>
-            Open ClipWeave <ArrowUpRight size={17} />
+            Open Weavemotion <ArrowUpRight size={17} />
           </Link>
         </div>
 
         <aside className={styles.contactPanel} aria-label="Contact options">
           <h2>Talk to us</h2>
-          <p>For creator questions, collaborations, or help with your first story.</p>
+          <p>For questions, collaborations, or help with your first project.</p>
           <a
             className={styles.contactAction}
-            href={`mailto:${businessEmail}?subject=ClipWeave%20question`}
+            href={`mailto:${businessEmail}?subject=Weavemotion%20question`}
           >
             <Mail size={19} />
             <span><small>Business email</small>{businessEmail}</span>
@@ -55,7 +54,7 @@ export default function ContactPage() {
             rel="noreferrer"
           >
             <MessageCircle size={19} />
-            <span><small>WhatsApp</small>Message ClipWeave</span>
+            <span><small>WhatsApp</small>Message Weavemotion</span>
             <ArrowUpRight size={17} />
           </a>
         </aside>

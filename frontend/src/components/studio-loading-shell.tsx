@@ -5,7 +5,7 @@ export default function StudioLoadingShell() {
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar} aria-label="Studio navigation">
-        <a className={styles.brand} href="/">ClipWeave</a>
+        <a className={styles.brand} href="/">Weavemotion</a>
         <nav>
           <a href="/studio">Projects</a>
           <a href="/studio/library">Reference library</a>

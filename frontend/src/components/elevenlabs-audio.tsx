@@ -16,7 +16,7 @@ export async function elevenClientRequest(path: string, body: unknown) {
   const session = await token();
   const response = await fetch(path, { method: "POST", headers: { Authorization: `Bearer ${session.access_token}`, ...(body instanceof FormData ? {} : { "Content-Type": "application/json" }) }, body: body instanceof FormData ? body : JSON.stringify(body) });
   const result = await response.json(); if (!response.ok) throw new Error(result.error ?? "The audio request could not finish.");
-  cached = undefined; window.dispatchEvent(new Event("clipweave:elevenlabs-changed")); return result;
+  cached = undefined; window.dispatchEvent(new Event("weavemotion:elevenlabs-changed")); return result;
 }
 async function options() {
   const session = await token(), owner = session.user.id;
@@ -35,8 +35,8 @@ export function useElevenLabs() {
   useEffect(() => {
     let active = true;
     const refresh = () => { void options().then(value => { if (active) { setValue(value); setError(""); } }).catch(error => { if (active) setError(error instanceof Error ? error.message : "ElevenLabs unavailable."); }); };
-    refresh(); window.addEventListener("clipweave:elevenlabs-changed", refresh);
-    return () => { active = false; window.removeEventListener("clipweave:elevenlabs-changed", refresh); };
+    refresh(); window.addEventListener("weavemotion:elevenlabs-changed", refresh);
+    return () => { active = false; window.removeEventListener("weavemotion:elevenlabs-changed", refresh); };
   }, []);
   return { value, error };
 }
@@ -131,8 +131,8 @@ export function ElevenVoiceDesigner({ onSaved }: { onSaved: () => void }) {
         if (panel.current) { panel.current.scrollIntoView({ block: "start", behavior: "smooth" }); }
       }).catch(error => setError(error instanceof Error ? error.message : "Saved previews unavailable.")).finally(() => setBusy(false));
     };
-    window.addEventListener("clipweave:resume-eleven-voice", resume);
-    return () => window.removeEventListener("clipweave:resume-eleven-voice", resume);
+    window.addEventListener("weavemotion:resume-eleven-voice", resume);
+    return () => window.removeEventListener("weavemotion:resume-eleven-voice", resume);
   }, []);
   if (!value) return loadingError ? <p className="small muted" role="status">{loadingError}</p> : null;
   async function action(kind: "design" | "clone" | "save", candidate = 0) {

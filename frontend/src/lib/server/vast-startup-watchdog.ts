@@ -180,9 +180,9 @@ export async function checkVastStartup(profile: RenderProfile) {
       const id = String(worker.id);
       const logs = creationFailed ? null : await vastStartupLogs(Number(worker.id), worker.actual_status === "loading").catch(() => null);
       // Persist only the fixed listener markers. Vast logs can contain private startup data.
-      const listener = logs?.match(/\[ClipWeave HTTPS\] (listening|skipped:no_credentials|failed:(?:configuration|tls|bind|serve))(?=\r?$)/gm);
+      const listener = logs?.match(/\[Weavemotion HTTPS\] (listening|skipped:no_credentials|failed:(?:configuration|tls|bind|serve))(?=\r?$)/gm);
       for (const marker of new Set(listener ?? [])) {
-        const outcome = marker.slice("[ClipWeave HTTPS] ".length);
+        const outcome = marker.slice("[Weavemotion HTTPS] ".length);
         await logVastWorkerEvent({ event: "worker_https_startup", profile, instance_id: Number(worker.id),
           event_key: `worker-https:${id}:${outcome}`, details: { outcome, container_port: 18290 } }).catch(() => {});
       }

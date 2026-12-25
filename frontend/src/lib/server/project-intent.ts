@@ -10,7 +10,7 @@ const projectIntentSchema = z.object({
   clarifyingQuestion: z.string().max(300),
 });
 
-const projectIntentInstructions = `Choose the ClipWeave workflow that best fits the creator's requested output.
+const projectIntentInstructions = `Choose the Weavemotion workflow that best fits the creator's requested output.
 Return motion_graphics for primarily designed graphics: kinetic typography, infographic, charts,
 animated diagrams, product explainer made from designed layouts, or text-led narration visuals.
 Return scene for a specific acted, cinematic or naturalistic story scene. Return idea for a broad

@@ -50,7 +50,7 @@ export async function flutterwaveCheckout(request: Request, fixedMode?: Flutterw
         tx_ref: reference, amount: amountNgn, currency: "NGN", redirect_url: redirectUrl,
         customer: { email: user.email, name: user.user_metadata?.full_name ?? user.email },
         meta: { clipweave_order_id: orderId, clipweave_owner_id: user.id, clipweave_product: "wallet_credit", clipweave_customer_email: user.email },
-        customizations: { title: "ClipWeave wallet credit" },
+        customizations: { title: "Weavemotion wallet credit" },
       }),
     });
     const body = await checkout.json().catch(() => ({}));

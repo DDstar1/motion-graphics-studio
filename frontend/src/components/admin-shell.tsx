@@ -53,10 +53,10 @@ function AdminLayout({ children, section }: { children: ReactNode; section: 'ana
     <a className={section === 'voices' ? styles.active : ''} href="/admin/voices" onClick={() => setOpen(false)}><MicVocal size={17} /> Voice library</a>
   </nav>;
   return <main className={styles.shell}>
-    <header className={styles.mobileBar}><button type="button" onClick={() => setOpen(true)} aria-label="Open administration navigation" aria-expanded={open}><Menu size={21} /></button><a href="/admin"><ShieldCheck size={18} /> ClipWeave Admin</a></header>
+    <header className={styles.mobileBar}><button type="button" onClick={() => setOpen(true)} aria-label="Open administration navigation" aria-expanded={open}><Menu size={21} /></button><a href="/admin"><ShieldCheck size={18} /> Weavemotion Admin</a></header>
     {open && <button type="button" className={styles.scrim} aria-label="Close administration navigation" onClick={() => setOpen(false)} />}
     <aside className={`${styles.sidebar}${open ? ` ${styles.open}` : ''}`} aria-label="Administration navigation">
-      <div className={styles.sidebarTop}><a className={styles.brand} href="/admin"><span className={styles.brandMark}><ShieldCheck size={19} /></span><span>ClipWeave <b>Admin</b></span></a><button ref={closeButton} className={styles.close} type="button" onClick={() => setOpen(false)} aria-label="Close navigation"><X size={19} /></button></div>
+      <div className={styles.sidebarTop}><a className={styles.brand} href="/admin"><span className={styles.brandMark}><ShieldCheck size={19} /></span><span>Weavemotion <b>Admin</b></span></a><button ref={closeButton} className={styles.close} type="button" onClick={() => setOpen(false)} aria-label="Close navigation"><X size={19} /></button></div>
       <p className={styles.workspace}>Workspace</p>
       {navigation}
       <a className={styles.studio} href="/studio">Return to Studio</a>

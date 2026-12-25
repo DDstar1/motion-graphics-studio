@@ -68,18 +68,18 @@ export function WorkspaceSidebar({
         <Link
           className="brand"
           href="/"
-          aria-label="Return to the ClipWeave landing page"
+          aria-label="Return to the Weavemotion landing page"
         >
           <Image
             className="brand-mark"
-            src="/brand/clipweave-mark.png"
+            src="/brand/weavemotion-mark.png"
             alt=""
             width={32}
             height={35}
             priority
           />
           <span>
-            Clip<span className="brand-tr">Weave</span>
+            Weave<span className="brand-tr">motion</span>
           </span>
         </Link>
 
@@ -91,11 +91,11 @@ export function WorkspaceSidebar({
           </div>
           <ChevronDown size={14} aria-hidden="true" />
         </div>
-        <span className="nav-caption">VIDEO TOOLS</span>
+        <span className="nav-caption">MOTION STUDIO</span>
         <nav aria-label="Main navigation">
           <a
             href={studioUrl({ view: "projects" })}
-            className={`nav-item nav-primary ${route.view === "projects" || (route.view === "studio" && (!project || (project.kind !== "video_enhance" && project.kind !== "ai_edit" && project.kind !== "describe"))) ? "active" : ""}`}
+            className={`nav-item nav-primary ${route.view === "projects" || route.view === "studio" ? "active" : ""}`}
             onClick={(event) => {
               if (
                 !event.ctrlKey &&
@@ -109,7 +109,7 @@ export function WorkspaceSidebar({
             }}
           >
             <Film size={21} />
-            <span>Create Stories</span>
+            <span>Projects</span>
             {!ready ? (
               <span
                 className="nav-loading"
@@ -119,49 +119,7 @@ export function WorkspaceSidebar({
                 <LoaderCircle size={15} className="spin" aria-hidden="true" />
               </span>
             ) : (
-              <span className="nav-count">{projectSummaries.filter((p) => p.kind !== "ai_edit" && p.kind !== "video_enhance" && p.kind !== "describe").length}</span>
-            )}
-          </a>
-          <a
-            href={studioUrl({ view: "video-enhance" })}
-            className={`nav-item ${route.view === "video-enhance" || (route.view === "studio" && project?.kind === "video_enhance") ? "active" : ""}`}
-            onClick={(event) => {
-              if (
-                !event.ctrlKey &&
-                !event.metaKey &&
-                !event.shiftKey &&
-                !event.altKey
-              ) {
-                event.preventDefault();
-                navigate({ view: "video-enhance" });
-              }
-            }}
-          >
-            <Sparkles size={19} />
-            <span>Enhance Videos</span>
-            {ready && (
-              <span className="nav-count">{projectSummaries.filter((p) => p.kind === "video_enhance").length}</span>
-            )}
-          </a>
-          <a
-            href={studioUrl({ view: "describe" })}
-            className={`nav-item ${route.view === "describe" || (route.view === "studio" && project?.kind === "describe") ? "active" : ""}`}
-            onClick={(event) => {
-              if (
-                !event.ctrlKey &&
-                !event.metaKey &&
-                !event.shiftKey &&
-                !event.altKey
-              ) {
-                event.preventDefault();
-                navigate({ view: "describe" });
-              }
-            }}
-          >
-            <FileText size={19} />
-            <span>Describe Videos</span>
-            {ready && (
-              <span className="nav-count">{projectSummaries.filter((p) => p.kind === "describe").length}</span>
+              <span className="nav-count">{projectSummaries.length}</span>
             )}
           </a>
         </nav>
@@ -184,42 +142,6 @@ export function WorkspaceSidebar({
           >
             <ImageIcon size={19} />
             <span>Reference library</span>
-          </a>
-          <a
-            href={studioUrl({ view: "voices" })}
-            className={`nav-item ${route.view === "voices" ? "active" : ""}`}
-            onClick={(event) => {
-              if (
-                !event.ctrlKey &&
-                !event.metaKey &&
-                !event.shiftKey &&
-                !event.altKey
-              ) {
-                event.preventDefault();
-                navigate({ view: "voices" });
-              }
-            }}
-          >
-            <AudioLines size={19} />
-            <span>Voices</span>
-          </a>
-          <a
-            href={studioUrl({ view: "background-sounds" })}
-            className={`nav-item ${route.view === "background-sounds" ? "active" : ""}`}
-            onClick={(event) => {
-              if (
-                !event.ctrlKey &&
-                !event.metaKey &&
-                !event.shiftKey &&
-                !event.altKey
-              ) {
-                event.preventDefault();
-                navigate({ view: "background-sounds" });
-              }
-            }}
-          >
-            <Music2 size={19} />
-            <span>Background sounds</span>
           </a>
         </nav>
         <div className="recent-nav">
@@ -245,11 +167,11 @@ export function WorkspaceSidebar({
         <div className="sidebar-bottom">
           <div className="inspiration-note">
             <Leaf size={21} strokeWidth={1.5} />
-            <strong>Big stories start small.</strong>
+            <strong>Ideas deserve to move.</strong>
             <p>
-              A scene, a sentence, a spark.
+              A brief, a render, a video.
               <br />
-              Let's see where yours goes.
+              Let&apos;s bring yours to life.
             </p>
             <button onClick={createProject}>
               Start something new <ArrowUpRight size={14} />

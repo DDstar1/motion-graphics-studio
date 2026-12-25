@@ -11,7 +11,7 @@ import styles from "@/app/landing.module.css";
 
 type WaitlistEntry = WaitlistPlace;
 
-// Every ClipWeave account is on the waitlist: signed-in visitors see their
+// Every Weavemotion account is on the waitlist: signed-in visitors see their
 // place (joining again is harmless), and "Join the waitlist" asks signed-out
 // visitors to sign in; the join then happens automatically (AccountActions).
 export default function Waitlist() {
@@ -77,7 +77,7 @@ export default function Waitlist() {
           <p className={styles.waitlistNote}>
             {user
               ? <>Saving your place for <strong>{user.email}</strong>.</>
-              : "Every ClipWeave account is on the waitlist. Sign in or create a free account to reserve your place."}
+              : "Every Weavemotion account is on the waitlist. Sign in or create a free account to reserve your place."}
           </p>
           {error && <p className={styles.formError} role="alert">{error}</p>}
           {user ? (

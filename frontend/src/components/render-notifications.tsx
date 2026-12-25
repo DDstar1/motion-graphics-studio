@@ -54,7 +54,7 @@ export function RenderNotifications({ userId, projects, renders, controlTarget }
     worker.current ??= await registration();
     // Recheck after asynchronous worker setup, including logout or disable.
     if (!allowed.current || !active.current || Notification.permission !== "granted") return false;
-    const options = { body: alert.body, tag: `clipweave:${userId}:${alert.tag}`, icon: "/brand/clipweave-mark.png",
+    const options = { body: alert.body, tag: `weavemotion:${userId}:${alert.tag}`, icon: "/brand/weavemotion-mark.png",
       data: { url: alert.url } };
     if (worker.current) {
       const notificationOptions = { ...options, renotify: true };
@@ -92,10 +92,10 @@ export function RenderNotifications({ userId, projects, renders, controlTarget }
   async function toggle() {
     if (enabled) {
       save(false); setMessage("Render alerts are off.");
-      try { for (const notification of await worker.current?.getNotifications() ?? []) if (notification.tag.startsWith(`clipweave:${userId}:`)) notification.close(); } catch { /* No alert should block turning alerts off. */ }
+      try { for (const notification of await worker.current?.getNotifications() ?? []) if (notification.tag.startsWith(`weavemotion:${userId}:`)) notification.close(); } catch { /* No alert should block turning alerts off. */ }
       return;
     }
-    if (!supported) { setMessage("This browser cannot show notifications here. Open ClipWeave directly in a supported browser."); return; }
+    if (!supported) { setMessage("This browser cannot show notifications here. Open Weavemotion directly in a supported browser."); return; }
     setBusy(true); setMessage("");
     try {
       // Permission must be requested directly from this user click.
@@ -108,8 +108,8 @@ export function RenderNotifications({ userId, projects, renders, controlTarget }
       }
       worker.current = await registration();
       if (!active.current) return;
-      save(true); setMessage("Render alerts are on. Keep ClipWeave open; background tabs may be paused by your browser.");
-    } catch { if (active.current) setMessage("Notifications could not be enabled in this browser. Try opening ClipWeave directly in a supported browser."); }
+      save(true); setMessage("Render alerts are on. Keep Weavemotion open; background tabs may be paused by your browser.");
+    } catch { if (active.current) setMessage("Notifications could not be enabled in this browser. Try opening Weavemotion directly in a supported browser."); }
     finally { if (active.current) setBusy(false); }
   }
   const controls = <div className="render-alert-control">

@@ -1,5 +1,5 @@
 export async function register() {
-  // Vast assigned new IDs when the two ClipWeave endpoints were recreated.
+  // Vast assigned new IDs when the two Weavemotion endpoints were recreated.
   // Resolve legacy deployment settings before dispatch and recovery build worker labels.
   if (process.env.NEXT_RUNTIME === "nodejs") {
     for (const key of ["VAST_TOOLS_ENDPOINT_ID", "VAST_DESCRIBE_ENDPOINT_ID", "VAST_VIDEO_ENHANCE_ENDPOINT_ID"]) {

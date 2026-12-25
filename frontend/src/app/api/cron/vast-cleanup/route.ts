@@ -71,7 +71,7 @@ export async function GET() {
       .select("id,owner_id").eq("status", "queued").like("runpod_job_id", "vast:waiting:%").gte("created_at", staleQueue)
       .order("updated_at", { ascending: true }).limit(10);
     if (waitingError) throw waitingError;
-    const origin = process.env.RENDER_CALLBACK_ORIGIN ?? "https://www.clipweave.xyz";
+    const origin = process.env.RENDER_CALLBACK_ORIGIN ?? "https://www.weavemotion.xyz";
     for (const job of waiting ?? []) {
       if (Date.now() >= dispatchDeadline) break;
       await fetch(new URL("/api/renders/dispatch", origin), {

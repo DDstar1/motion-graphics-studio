@@ -1,4 +1,4 @@
-/** Policy for reloading an open page after a new ClipWeave deploy. */
+/** Policy for reloading an open page after a new Weavemotion deploy. */
 export const VERSION_CHECK_MS = 2 * 60_000;
 export const IDLE_BEFORE_RELOAD_MS = 2 * 60_000;
 

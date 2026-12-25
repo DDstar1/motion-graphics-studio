@@ -157,7 +157,7 @@ export default function LandingExampleCarousel() {
       className={styles.exampleCarousel}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Example ClipWeave projects"
+      aria-label="Example Weavemotion projects"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onKeyDown={(event) => {

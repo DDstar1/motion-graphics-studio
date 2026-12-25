@@ -6,7 +6,7 @@ import "server-only";
  * in a Vast worker's logs ("<id>: Pull complete") become an overall percentage
  * of the image instead of one layer's progress.
  *
- * Only ghcr.io is supported (all ClipWeave worker images live there, and its
+ * Only ghcr.io is supported (all Weavemotion worker images live there, and its
  * public packages allow anonymous pull tokens). Anything else returns null and
  * the loader keeps its indeterminate "Downloading worker image" label.
  */

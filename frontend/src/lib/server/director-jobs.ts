@@ -72,7 +72,7 @@ export async function processDirectorJob(id: string) {
     if (!parsed.success) {
       // This is our saved data, not the model's answer. Paths only: no customer text.
       console.error("Director job input rejected", { jobId: id, issues: parsed.error.issues.map(issue => `${issue.path.join(".")}: ${issue.code}`) });
-      throw new Error("ClipWeave could not prepare this project for a prompt update. Your scene is saved. If it happens again, contact support.");
+      throw new Error("Weavemotion could not prepare this project for a prompt update. Your scene is saved. If it happens again, contact support.");
     }
     const input = parsed.data;
     for (const reference of input.references) {

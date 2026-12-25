@@ -54,7 +54,7 @@ export function withReferenceImageStyle(description: string, style: string, rati
   return `${referenceImageStyleContext(style, ratio)}\n${subject}`;
 }
 
-/** Show the subject prompt without ClipWeave's generated settings header. */
+/** Show the subject prompt without Weavemotion's generated settings header. */
 export function referenceImageSubject(description: string) {
   return description.replace(
     /^Visual style:[^\n]*?Single reference image, no captions or watermark\.\s*/i,

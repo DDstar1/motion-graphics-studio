@@ -301,7 +301,7 @@ export function WalletDialog({
       <p className="small muted">
         Shared clip renders are free. Dedicated GPU time uses the hourly rate shown before rental. Failed clips are refunded. Payments are collected by DTECH SOFTWARE LAB
         ENTERPRISE (Nigeria); wallet credit is non-transferable, non-cash, and
-        ClipWeave-only.
+        Weavemotion-only.
       </p>
       {error && (
         <p className="form-error" role="alert">
@@ -338,7 +338,7 @@ export function FreeWalletDialog({ balanceCents, reservedCents, onClose }: {
 }) {
   return (
     <Modal title="Wallet" onClose={onClose}>
-      <p>ClipWeave is free to use. New jobs do not use your wallet balance.</p>
+      <p>Weavemotion is free to use. New jobs do not use your wallet balance.</p>
       <p>Available balance {money.format(balanceCents / 100)}</p>
       {reservedCents > 0 && <p>Reserved for earlier jobs {money.format(reservedCents / 100)}</p>}
     </Modal>

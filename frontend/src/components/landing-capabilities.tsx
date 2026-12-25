@@ -12,7 +12,7 @@ const groups = [
     label: "Sound & voice",
     cards: [
       { Icon: AudioLines, title: "Clips that speak", body: "Every clip is generated with its own sound, and your characters can speak the lines you write." },
-      { Icon: Mic, title: "Narrate your story", body: "Choose a narrator voice. ClipWeave pulls out the spoken script and shows the cost before any audio is made." },
+      { Icon: Mic, title: "Narrate your story", body: "Choose a narrator voice. Weavemotion pulls out the spoken script and shows the cost before any audio is made." },
       { Icon: UserRound, title: "Give characters a voice", body: "Attach a voice to a character reference so they sound like themselves in every clip." },
       { Icon: Music2, title: "Your music and ambience", body: "Upload music, ambience or sound effects once, then place them in any of your videos." },
     ],

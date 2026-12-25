@@ -88,7 +88,7 @@ export async function prepareRenderDelivery(client: SupabaseClient, job: RenderJ
   const uploadUrl = await signedVideoUpload(deliveryPath.slice(3));
   const deliveryToken = createRenderDeliveryToken(job.id, deliveryPath, attemptId);
   // The bare domain redirects to www, and workers do not follow redirects.
-  const callbackOrigin = process.env.RENDER_CALLBACK_ORIGIN ?? "https://www.clipweave.xyz";
+  const callbackOrigin = process.env.RENDER_CALLBACK_ORIGIN ?? "https://www.weavemotion.xyz";
   if (!/^https:\/\//i.test(callbackOrigin)) return undefined;
   return {
     upload_url: uploadUrl,
@@ -467,7 +467,7 @@ export async function dispatchUntilAssigned(jobId: string, ownerId: string) {
     const { data } = await adminClient().from(JOBS).select("status,runpod_job_id,created_at,worker_metadata").eq("id", jobId).maybeSingle();
     const waiting = data?.status === "queued" && /^vast:(waiting|dispatching):/.test(String(data.runpod_job_id));
     if (waiting && (!data?.worker_metadata?.vast_queue_turn_at || Date.now() - Date.parse(data.worker_metadata.vast_queue_turn_at) <= VAST_STARTUP_TIMEOUT_MS)) {
-      const origin = process.env.RENDER_CALLBACK_ORIGIN ?? "https://www.clipweave.xyz";
+      const origin = process.env.RENDER_CALLBACK_ORIGIN ?? "https://www.weavemotion.xyz";
       await fetch(new URL("/api/renders/dispatch", origin), {
         method: "POST",
         headers: { "Content-Type": "application/json", ...internalRenderHeaders(ownerId) },

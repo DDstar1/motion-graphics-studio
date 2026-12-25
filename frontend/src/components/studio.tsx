@@ -562,13 +562,13 @@ function Workspace({
     };
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
-    window.addEventListener("clipweave:wallet-changed", refresh);
+    window.addEventListener("weavemotion:wallet-changed", refresh);
     return () => {
       clearTimeout(timer);
       revision.current++;
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", refresh);
-      window.removeEventListener("clipweave:wallet-changed", refresh);
+      window.removeEventListener("weavemotion:wallet-changed", refresh);
     };
   }, [refreshWallet]);
   // Notice timer cleanup handled by the store.
@@ -2536,7 +2536,7 @@ function Workspace({
         saveProject(requestSnapshot);
         if (intent.kind === "motion_graphics") {
           await persistProjectNow(requestSnapshot);
-          notify("ClipWeave routed this brief to Motion Graphics.");
+          notify("Weavemotion routed this brief to Motion Graphics.");
           navigate({ view: "studio", projectId: requestSnapshot.id, tab: "story" });
           return;
         }
@@ -2682,7 +2682,7 @@ function Workspace({
           )
         )
           throw new Error(
-            "ClipWeave kept this clip unchanged because the writing assistant returned a rewrite for a different scene. Try again, or edit the scene brief with the exact change you want.",
+            "Weavemotion kept this clip unchanged because the writing assistant returned a rewrite for a different scene. Try again, or edit the scene brief with the exact change you want.",
           );
         // Only a requested change ("What would you like to change?") may
         // rewrite the scene; a recompile or a description edit keeps the
@@ -2836,7 +2836,7 @@ function Workspace({
       return;
     const projectId = selectedProjectId;
     const client = supabase;
-    const hintKey = `clipweave:bulk-prompts:${projectId}`;
+    const hintKey = `weavemotion:bulk-prompts:${projectId}`;
     const readHint = (): BulkBatch | null => {
       try {
         const raw = window.localStorage.getItem(hintKey);

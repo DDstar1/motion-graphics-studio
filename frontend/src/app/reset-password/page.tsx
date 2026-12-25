@@ -58,14 +58,14 @@ export default function ResetPasswordPage() {
     setError("");
     const { error: updateError } = await supabase.auth.updateUser({ password });
     if (updateError) setError(updateError.message);
-    else setMessage("Your password has been updated. You can now continue to ClipWeave.");
+    else setMessage("Your password has been updated. You can now continue to Weavemotion.");
     setBusy(false);
   }
 
   return (
     <main className="auth-recovery-page">
       <section className="auth-recovery-card" aria-labelledby="reset-password-title">
-        <p className="eyebrow">YOUR CLIPWEAVE ACCOUNT</p>
+        <p className="eyebrow">YOUR WEAVEMOTION ACCOUNT</p>
         <h1 id="reset-password-title">Set a new password</h1>
         {checking ? (
           <p className="modal-intro auth-recovery-status"><LoaderCircle className="spin" size={17} /> Checking your reset link…</p>
@@ -73,7 +73,7 @@ export default function ResetPasswordPage() {
           <>
             <p className="modal-intro">This reset link is invalid or has expired. Request a new password-reset email, then open its most recent link.</p>
             {error && <p className="form-error" role="alert">{error}</p>}
-            <a className="button primary full-width" href="/">Return to ClipWeave</a>
+            <a className="button primary full-width" href="/">Return to Weavemotion</a>
           </>
         ) : message ? (
           <>
@@ -82,7 +82,7 @@ export default function ResetPasswordPage() {
           </>
         ) : (
           <form onSubmit={submit}>
-            <p className="modal-intro">Choose a new password for your ClipWeave account.</p>
+            <p className="modal-intro">Choose a new password for your Weavemotion account.</p>
             <label className="field">
               <span><LockKeyhole size={14} /> New password</span>
               <div className="password-field">

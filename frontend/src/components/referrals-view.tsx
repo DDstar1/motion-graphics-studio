@@ -15,7 +15,7 @@ import styles from "@/app/referrals/referrals.module.css";
 
 type ReferredAccount = { first_name: string | null; masked_email: string; joined_at: string };
 
-const SHARE_MESSAGE = "I'm using ClipWeave to turn stories into short films. Create your account with my link:";
+const SHARE_MESSAGE = "I'm using Weavemotion to turn stories into short films. Create your account with my link:";
 
 const formatDate = (value: string) =>
   new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -66,7 +66,7 @@ export default function ReferralsView({ prices }: { prices: LandingPriceCopy }) 
       <section className={styles.content}>
         <div className={styles.intro}>
           <p className={styles.label}>Referrals</p>
-          <h1>Invite friends to ClipWeave.</h1>
+          <h1>Invite friends to Weavemotion.</h1>
           <p>
             Sign in to get your referral link and see who joined with it.
             {offerActive && ` When ${REFERRAL_TARGET} friends create an account with your link, your renders cost less until November 1.`}
@@ -96,11 +96,11 @@ export default function ReferralsView({ prices }: { prices: LandingPriceCopy }) 
     <section className={styles.content}>
       <div className={styles.intro}>
         <p className={styles.label}>Referrals</p>
-        <h1>Invite friends to ClipWeave.</h1>
+        <h1>Invite friends to Weavemotion.</h1>
         <p>
           {offerActive
             ? `When ${REFERRAL_TARGET} friends create an account with your link, your renders cost less until November 1.`
-            : "Share your link and see who joined ClipWeave with it."}
+            : "Share your link and see who joined Weavemotion with it."}
         </p>
         {offerActive && <PriceCompare prices={prices} className={styles.prices} />}
       </div>
@@ -165,7 +165,7 @@ export default function ReferralsView({ prices }: { prices: LandingPriceCopy }) 
       <div className={styles.rules}>
         <h2>How it works</h2>
         <ul>
-          <li>A friend counts when they create a new ClipWeave account after opening your link.</li>
+          <li>A friend counts when they create a new Weavemotion account after opening your link.</li>
           <li>Accounts that already existed, and your own account, don&apos;t count.</li>
           <li>Each friend counts once, for the first link they used.</li>
           <li>Only a first name and a masked email are shown here, never a full email.</li>

@@ -86,7 +86,7 @@ export function NewProjectForm({
       wide
     >
       <p className="modal-intro">
-        Describe what you want to make. ClipWeave will choose motion graphics or generated video from your brief.
+        Describe what you want to make. Weavemotion will choose motion graphics or generated video from your brief.
       </p>
       <form
         onSubmit={async (e) => {
@@ -272,7 +272,7 @@ export function AuthForm({
           { redirectTo: `${window.location.origin}/reset-password` },
         );
         if (recoveryError) throw recoveryError;
-        setMessage("If that email has a ClipWeave account, we sent a password-reset link. It can take a minute, and may land in your spam or junk folder.");
+        setMessage("If that email has a Weavemotion account, we sent a password-reset link. It can take a minute, and may land in your spam or junk folder.");
       } catch (err) {
         setError(
           err instanceof Error

@@ -529,7 +529,7 @@ export async function routeVastWorker(profileName: RenderProfile, requestIndex: 
         const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
         const message = error instanceof Error ? error.message : "";
         const status = /worker request failed \((\d{3})\)/.exec(message);
-        diagnostic = { reason: message === "ClipWeave worker authentication is not configured." ? "worker_auth_not_configured" : "worker_health_failed",
+        diagnostic = { reason: message === "Weavemotion worker authentication is not configured." ? "worker_auth_not_configured" : "worker_health_failed",
           instance_id: Number(worker.id), ...(/^[A-Z0-9_]{1,60}$/.test(code) ? { code } : {}),
           ...(status ? { http_status: Number(status[1]) } : {}) };
       }
@@ -577,7 +577,7 @@ async function closeSession(session: VastSession, key: string) {
 // Starts the render on the routed worker and returns the provider job id.
 export async function startVastRender(key: string, grant: RouteGrant, input: Record<string, unknown>) {
   if (process.env.CLIPWEAVE_WORKER_AUTH === "true") {
-    if (!grant.direct_url) throw new Error("Authenticated ClipWeave worker is unavailable.");
+    if (!grant.direct_url) throw new Error("Authenticated Weavemotion worker is unavailable.");
     if (grant.managed_volume !== true && !hasTrackedRequest(grant)) throw new Error("Vast has not assigned a tracked render task.");
     const { direct_url: directUrl, ...capacityGrant } = grant;
     // Local capability negotiation is not part of Vast's signed routing task.

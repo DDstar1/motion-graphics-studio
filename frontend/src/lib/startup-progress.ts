@@ -64,7 +64,7 @@ export function startupProgress(logs: string, state: string, now = Date.now(),
     }
     const finished = line.match(/\b([a-f0-9]{6})\|(?:OK|ERR|INPR|RM)\s*\|/i);
     if (finished) modelTransfers.delete(finished[1]);
-    const completedModel = line.match(/\[ClipWeave\] (?:Model cached|Downloaded from (?:R2|HF) in \d+s): ([^\s]+)\s*$/);
+    const completedModel = line.match(/\[Weavemotion\] (?:Model cached|Downloaded from (?:R2|HF) in \d+s): ([^\s]+)\s*$/);
     if (completedModel) readyModels.add(completedModel[1]);
     const layer = line.match(/\b([a-f0-9]{12}):\s+Downloading.*?([\d.]+)\s*(B|kB|KB|MB|GB)\s*\/\s*([\d.]+)\s*(B|kB|KB|MB|GB)/);
     if (layer) {
@@ -80,11 +80,11 @@ export function startupProgress(logs: string, state: string, now = Date.now(),
     if (layerState && image?.image_layer === layerState[1]) image = null;
     if (layerState && ["Download complete", "Pull complete", "Already exists"].includes(layerState[2]))
       imageEvidence = `${layerState[1]}:${layerState[2]}`;
-    if (/\[ClipWeave\] Downloading model:/.test(line)) {
+    if (/\[Weavemotion\] Downloading model:/.test(line)) {
       latest = { ...base, stage: "downloading" };
       latestEvidence = line;
     }
-    const match = line.match(/\[ClipWeave startup\] (\{.*\})/);
+    const match = line.match(/\[Weavemotion startup\] (\{.*\})/);
     if (match) {
       try {
         const event = JSON.parse(match[1]);
@@ -105,7 +105,7 @@ export function startupProgress(logs: string, state: string, now = Date.now(),
           latest?.model_index, latest?.model_total, latest?.percent]);
       } catch { /* Provider logs can contain a partial line. */ }
     }
-    if (/\[ClipWeave\] Models ready|Starting ComfyUI/.test(line)) {
+    if (/\[Weavemotion\] Models ready|Starting ComfyUI/.test(line)) {
       latest = { ...base, stage: "booting" }; latestEvidence = "booting";
     }
     if (/CLIPWEAVE_READY|Starting server/.test(line)) {
