@@ -34,6 +34,7 @@ export async function authorizedProject(request: Request, projectId: string, all
   }))] };
 }
 export function apiError(error: unknown) {
+  console.error("[motion-graphics]", error instanceof Error ? error.message : error);
   const message = error instanceof Error ? error.message : "Motion graphics request failed.";
   const status = message === "AUTH_REQUIRED" ? 401 : message === "PROJECT_NOT_FOUND" ? 404
     : message === "NOT_MOTION_GRAPHICS" ? 409 : message === "ORIGIN_INVALID" ? 403
