@@ -14,12 +14,29 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+      worker: ${{ steps.filter.outputs.worker }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            web:
+              - 'frontend/**'
+            worker:
+              - 'motion_graphics_worker/**'
+
   publish-web:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    if: contains(github.event.head_commit.modified, 'frontend/')
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -55,11 +72,12 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
 
   publish-worker:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.worker == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    if: contains(github.event.head_commit.modified, 'motion_graphics_worker/')
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
