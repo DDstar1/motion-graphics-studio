@@ -129,6 +129,7 @@ export async function generateSceneImages(
   scenes: MotionCreativePlan["scenes"],
   ownerId: string,
   projectId: string,
+  onProgress?: (done: number, total: number) => void,
 ): Promise<SceneImage[]> {
   const results: SceneImage[] = [];
   for (let i = 0; i < scenes.length; i += SCENE_IMAGE_CONCURRENCY) {
@@ -174,6 +175,7 @@ export async function generateSceneImages(
       return { sceneIndex, id: imageId, storagePath } satisfies SceneImage;
     }));
     results.push(...generated);
+    onProgress?.(results.length, scenes.length);
   }
   return results;
 }
@@ -185,6 +187,7 @@ export async function generateSceneVideos(
   scenes: MotionCreativePlan["scenes"],
   ownerId: string,
   projectId: string,
+  onProgress?: (done: number, total: number) => void,
 ): Promise<SceneVideo[]> {
   const falKey = process.env.FAL_API_KEY?.trim();
   if (!falKey) throw new Error("fal.ai is not configured for scene video generation.");
@@ -244,6 +247,7 @@ export async function generateSceneVideos(
       return { sceneIndex: si.sceneIndex, id: videoId, storagePath } satisfies SceneVideo;
     }));
     results.push(...generated);
+    onProgress?.(results.length, animatable.length);
   }
   return results;
 }

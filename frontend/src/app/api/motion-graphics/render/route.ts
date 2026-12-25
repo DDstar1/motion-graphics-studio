@@ -144,17 +144,18 @@ export async function POST(request: Request) {
             backgroundAudio = cache.backgroundAudio;
             files = cache.files;
           } else {
-            send("images", `${plan.scenes.length} scenes`);
+            send("images", `0/${plan.scenes.length}`);
             await persistStep("images");
             sceneImages = input.generateSceneImages
-              ? await generateSceneImages(plan.scenes, user.id, input.projectId) : [];
+              ? await generateSceneImages(plan.scenes, user.id, input.projectId, (done, total) => send("images", `${done}/${total}`)) : [];
 
-            if (input.animateScenes && sceneImages.length > 0) {
-              send("videos", `${sceneImages.length} scenes`);
+            const animatable = plan.scenes.filter(s => s.animate !== false);
+            if (input.animateScenes && sceneImages.length > 0 && animatable.length > 0) {
+              send("videos", `0/${animatable.length}`);
               await persistStep("videos");
             }
             sceneVideos = input.animateScenes && sceneImages.length > 0
-              ? await generateSceneVideos(sceneImages, plan.scenes, user.id, input.projectId) : [];
+              ? await generateSceneVideos(sceneImages, plan.scenes, user.id, input.projectId, (done, total) => send("videos", `${done}/${total}`)) : [];
 
             const narrationDuration = Number((session.narration_manifest as { duration: number }).duration);
             if (bgAudio) {
