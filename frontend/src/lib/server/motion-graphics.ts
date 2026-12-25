@@ -11,7 +11,7 @@ import sharp from "sharp";
 import { motionSkillCatalogForPlanner, motionSkillGuidance, motionSkillIds } from "./motion-graphics-skills.ts";
 
 export const MOTION_GRAPHICS_PLAN_MODEL = "gpt-5.6-luna";
-export const MOTION_GRAPHICS_SOURCE_MODEL = "gpt-6-astra";
+export const MOTION_GRAPHICS_SOURCE_MODEL = "gpt-6.2-astra";
 const PLAN_TIMEOUT = 90_000;
 const SOURCE_TIMEOUT = 300_000;
 const client = (timeout = PLAN_TIMEOUT) => {
