@@ -6296,7 +6296,7 @@ textarea::placeholder {
 .motion-version-scroll { display: flex; gap: 14px; margin-top: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
 .motion-version-scroll::-webkit-scrollbar { height: 6px; }
 .motion-version-scroll::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
-.motion-version-card { flex: 0 0 280px; scroll-snap-align: start; padding: 14px; border: 1px solid var(--line, #e3e1da); border-radius: 14px; background: var(--surface-soft, #faf9f6); display: flex; flex-direction: column; }
+.motion-version-card { flex: 0 0 280px; scroll-snap-align: start; padding: 14px; border: 1px solid var(--line, #e3e1da); border-radius: 14px; background: var(--surface-soft, #faf9f6); display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; }
 .motion-version-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .motion-version-header > span:first-child { padding: 3px 8px; border-radius: 999px; background: #e8e7e0; color: #555; font-size: .72rem; text-transform: capitalize; }
 .motion-version-header > span[data-status="completed"] { background: #e2f0e1; color: #315c38; }
