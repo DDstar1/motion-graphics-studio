@@ -44,7 +44,7 @@
 {"data":{"tx_ref":{"$startsWith":"motionweave_"}}}
 ```
 
-**Destination**: `https://motionweave.app/api/payments/flutterwave/complete`
+**Destination**: `https://weavemotion.xyz/api/payments/flutterwave/complete`
 (or `https://localhost:3000/api/payments/flutterwave/complete` for dev)
 
 **Retry Policy**: Exponential, 30-second base, 10 attempts max
