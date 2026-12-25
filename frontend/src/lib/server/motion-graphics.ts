@@ -206,9 +206,9 @@ export async function generateSceneVideos(
         console.error(`[motion-render] fal.ai submit failed: HTTP ${response.status} — ${body.slice(0, 500)}`);
         throw new Error(`fal.ai queue submit failed for scene ${si.sceneIndex}: HTTP ${response.status}`);
       }
-      const queued = await response.json() as { request_id: string; status_url?: string };
+      const queued = await response.json() as { request_id: string; status_url?: string; response_url?: string };
       const statusUrl = queued.status_url ?? `https://queue.fal.run/fal-ai/minimax/video-01-live/image-to-video/requests/${queued.request_id}/status`;
-      const resultUrl = `https://queue.fal.run/fal-ai/minimax/video-01-live/image-to-video/requests/${queued.request_id}`;
+      const resultUrl = queued.response_url ?? `https://queue.fal.run/fal-ai/minimax/video-01-live/image-to-video/requests/${queued.request_id}`;
       let completed = false;
       for (let attempt = 0; attempt < 120; attempt++) {
         await new Promise(r => setTimeout(r, 5000));
