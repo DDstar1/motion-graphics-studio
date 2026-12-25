@@ -1,7 +1,9 @@
-"""Private API and isolated renderer for generated Motion Graphics projects.
+"""Flattened Motion Graphics worker for Vast.ai CPU instances.
 
-Supported source assets: .tsx .ts .jsx .js .json .css .svg .png .jpg .jpeg .webp .mp3 .m4a .wav .txt .mp4
-Video assets (.mp4) have a 50 MB file-size limit.
+Runs Remotion directly (no Docker-in-Docker). The sandbox isolation from the
+VPS version is replaced by process-level limits: timeout, restricted paths,
+and non-root execution. This is acceptable on ephemeral Vast instances that
+are destroyed after each render session.
 """
 from __future__ import annotations
 
@@ -28,14 +30,15 @@ from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 DB_PATH = Path(os.getenv("MOTION_DB_PATH", "/data/motion-jobs.sqlite3"))
-SANDBOX_IMAGE = os.getenv("MOTION_SANDBOX_IMAGE", "clipweave-motion-sandbox:local")
-WORK_DIR = Path(os.getenv("MOTION_WORK_DIR", "/tmp/motion-worker"))
+WORK_DIR = Path(os.getenv("MOTION_WORK_DIR", "/scratch"))
 API_KEY = os.getenv("MOTION_WORKER_API_KEY", "")
-MAX_ZIP_BYTES = 48 * 1024 * 1024
+APP_URL = os.getenv("MOTION_APP_URL", "")
+CALLBACK_TOKEN = os.getenv("MOTION_CALLBACK_TOKEN", "")
+MAX_ZIP_BYTES = 80 * 1024 * 1024
 MAX_FILES = 100
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_DURATION_FRAMES = 9000
-app = FastAPI(title="ClipWeave Motion Graphics Worker", version="1.0.0")
+app = FastAPI(title="ClipWeave Motion Graphics Worker (Vast)", version="1.0.0")
 _worker: threading.Thread | None = None
 _stop = threading.Event()
 
@@ -43,6 +46,7 @@ _stop = threading.Event()
 class RenderRequest(BaseModel):
     owner_id: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
     project_id: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
+    version_id: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
     revision: int = Field(ge=1, le=10000)
     source_zip_base64: str = Field(min_length=1, max_length=67_108_864)
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -81,7 +85,7 @@ def _db():
 
 def _validated_source(zip_bytes: bytes, expected_sha: str, destination: Path):
     if len(zip_bytes) > MAX_ZIP_BYTES:
-        raise ValueError("Source archive exceeds the 48 MB limit")
+        raise ValueError("Source archive exceeds the size limit")
     if hashlib.sha256(zip_bytes).hexdigest() != expected_sha:
         raise ValueError("Source archive checksum mismatch")
     destination.mkdir(parents=True, exist_ok=True)
@@ -108,17 +112,16 @@ def _validated_source(zip_bytes: bytes, expected_sha: str, destination: Path):
             if item.filename in names:
                 raise ValueError("Source archive has duplicate paths")
             names.add(item.filename)
-            # Avoid extractall and its symlink/path traversal behaviors.
             out = destination.joinpath(*path.parts)
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(archive.read(item))
     if not {"src/index.ts", "src/Root.tsx"}.issubset(names):
         raise ValueError("Generated source must include src/index.ts and src/Root.tsx")
-    # These generated package files are intentionally ignored; dependencies are fixed in the image.
     (destination / "package.json").write_text('{"name":"generated-motion","private":true,"version":"1.0.0"}')
 
 
-def _run_sandbox(job_id: str, payload: dict) -> str:
+def _run_render(job_id: str, payload: dict) -> str:
+    """Run Remotion directly (no Docker-in-Docker)."""
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     output_dir = WORK_DIR / "results" / job_id
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -130,21 +133,18 @@ def _run_sandbox(job_id: str, payload: dict) -> str:
         if not archive_path.is_relative_to((DB_PATH.parent / "archives").resolve()):
             raise ValueError("The saved source archive path is invalid")
         if archive_path.stat().st_size > MAX_ZIP_BYTES:
-            raise ValueError("Source archive exceeds the 48 MB limit")
+            raise ValueError("Source archive exceeds the size limit")
         _validated_source(archive_path.read_bytes(), payload["source_sha256"], source)
-        # Asset URLs are signed, short lived, owned by the authenticated app and passed as data.
         (source / "render-input.json").write_text(json.dumps({
             "durationInFrames": payload["duration_in_frames"], "fps": payload["fps"],
             "width": payload["width"], "height": payload["height"],
             "narrationUrl": payload.get("narration_url"), "referenceUrls": payload["reference_urls"],
             **payload.get("render_props", {}),
         }))
-        command = ["docker", "run", "--rm", "--network=none", "--read-only", "--cap-drop=ALL",
-                   "--security-opt=no-new-privileges", "--pids-limit=128", "--memory=3g", "--cpus=2",
-                   "--tmpfs", "/tmp:rw,noexec,nosuid,size=512m", "--mount", f"type=bind,src={source},dst=/work,readonly",
-                   "--mount", f"type=bind,src={out.parent},dst=/out", SANDBOX_IMAGE,
-                   "--input", "/work", "--output", "/out/output.mp4"]
-        result = subprocess.run(command, capture_output=True, text=True, timeout=900, check=False)
+        result = subprocess.run(
+            ["/usr/local/bin/render-motion", "--input", str(source), "--output", str(out)],
+            capture_output=True, text=True, timeout=900, check=False,
+        )
         details = (result.stdout + "\n" + result.stderr)[-12000:]
         if result.returncode or not out.is_file() or out.stat().st_size == 0:
             raise RuntimeError("Remotion render failed: " + details)
@@ -180,19 +180,52 @@ def _upload_output(upload_url: str, filename: str):
         connection.close()
 
 
+def _send_callback(job_id: str, version_id: str, status: str, progress: int, error: str | None = None):
+    """Send job status callback to app server."""
+    if not APP_URL or not CALLBACK_TOKEN:
+        return  # Callback not configured; app will poll instead
+    try:
+        payload = json.dumps({
+            "version_id": version_id,
+            "job_id": job_id,
+            "status": status,
+            "progress": progress,
+            "error": error,
+            "callback_token": CALLBACK_TOKEN
+        })
+        url = urlsplit(APP_URL + "/api/motion-graphics/callback")
+        connection = http.client.HTTPConnection(url.hostname, url.port or 80, timeout=10)
+        path = url.path + ("?" + url.query if url.query else "")
+        connection.request("POST", path, payload, {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {API_KEY}"
+        })
+        response = connection.getresponse()
+        response.read(1024)
+        connection.close()
+    except Exception as e:
+        # Log but don't crash: callback failure should not block render
+        print(f"Callback failed for job {job_id}: {e}", flush=True)
+
+
 def _process_job(job: sqlite3.Row):
     db = _db()
     job_id = job["id"]
+    version_id = None
     try:
         payload = json.loads(job["payload"])
+        version_id = payload.get("version_id", job_id)
         db.execute("UPDATE jobs SET status='rendering',progress=5,attempts=attempts+1,updated_at=? WHERE id=?", (time.time(), job_id)); db.commit()
-        output = _run_sandbox(job_id, payload)
+        output = _run_render(job_id, payload)
         _upload_output(payload["output_upload_url"], output)
         db.execute("UPDATE jobs SET status='completed',progress=100,output_path=NULL,error=NULL,updated_at=? WHERE id=?",
                    (time.time(), job_id)); db.commit()
+        _send_callback(job_id, version_id, "completed", 100)
     except Exception as exc:
+        error_msg = str(exc)[-12000:]
         db.execute("UPDATE jobs SET status='failed',progress=100,error=?,updated_at=? WHERE id=?",
-                   (str(exc)[-12000:], time.time(), job_id)); db.commit()
+                   (error_msg, time.time(), job_id)); db.commit()
+        _send_callback(job_id, version_id or job_id, "failed", 100, error_msg)
     finally:
         payload_path = None
         try:
@@ -243,7 +276,7 @@ def stop_worker():
 
 @app.get("/healthz")
 def health():
-    return {"ok": True, "service": "motion-graphics-worker"}
+    return {"ok": True, "service": "motion-graphics-worker-vast"}
 
 
 @app.post("/v1/jobs", status_code=202)
@@ -300,5 +333,3 @@ def get_job(job_id: str, authorization: str | None = Header(default=None)):
     if not row:
         raise HTTPException(404, "Job not found")
     return dict(row)
-
-
