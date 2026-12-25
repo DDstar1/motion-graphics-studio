@@ -486,7 +486,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
             </div>
             {(version.status === "queued" || version.status === "rendering") && <div className="motion-progress"><span style={{ width: `${Math.max(4, version.progress)}%` }} /></div>}
             {version.videoUrl && <video controls preload="metadata" src={version.videoUrl} />}
-            {version.error && <p className="motion-version-error">{version.error} {version.repairAttempt > 0 && `Repair attempts: ${version.repairAttempt}/2.`}</p>}
+            {version.error && <p className="motion-version-error">{version.error}</p>}
             {version.instruction && <p className="motion-version-instruction">"{version.instruction}"</p>}
             {version.status === "completed" && <div className="motion-version-edit">
               {editingVersionId === version.id ? <>

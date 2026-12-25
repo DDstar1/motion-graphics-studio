@@ -64,9 +64,9 @@ export async function GET(request: Request) {
     if (noActiveRenders) void destroyIdleMotionWorkers();
 
     // A worker failure is returned to OpenAI with the previous generated files.
-    // Each repair is an immutable next version; a single failed source gets at most two repairs.
+    // Auto-repair disabled during test phase — let the user retry manually.
     const latest = rows[0];
-    const failed = latest?.status === "failed" && !latest.error?.startsWith(MOTION_WORKER_FAILURE) && latest.worker_job_id && latest.repair_attempt < 2
+    const failed = latest?.status === "failed" && !latest.error?.startsWith(MOTION_WORKER_FAILURE) && latest.worker_job_id && latest.repair_attempt < 1
       && (!latest.repair_started_at || Date.now() - new Date(latest.repair_started_at).getTime() > 300_000) ? latest : undefined;
     if (failed) {
       const claimAt = new Date().toISOString();
@@ -103,9 +103,8 @@ export async function GET(request: Request) {
     const output = await Promise.all((resultVersions.data ?? []).map(async row => ({
       id: row.id, revision: row.revision, instruction: row.instruction, status: row.status,
       progress: row.progress, repairAttempt: row.repair_attempt,
-      error: row.status === "failed" ? (row.error?.startsWith(MOTION_WORKER_FAILURE) ? MOTION_WORKER_RETRY : row.repair_attempt >= 2
-        ? "This version could not render after two automatic source repairs. You can request another version with a prompt update."
-        : "This version could not render. Weavemotion is preparing an automatic source repair.") : null,
+      error: row.status === "failed" ? (row.error?.startsWith(MOTION_WORKER_FAILURE) ? MOTION_WORKER_RETRY
+        : "This version could not render. Press 'Create another video' to try again.") : null,
       createdAt: row.created_at,
       videoUrl: row.status === "completed" && row.output_path ? await signedMediaUrl(row.output_path) : null,
     })));
