@@ -77,7 +77,7 @@ export async function allocateMotionWorker(io: AllocationIO, label: string, time
 }
 
 export function motionRentalBody(label: string, key: string) {
-  return { client_id: "me", image: "ghcr.io/ddstar1/motion-graphics-studio-worker:latest",
+  return { client_id: "me", image: "ghcr.io/ddstar1/clipweave-motion-vast:latest",
     disk: 5, label, onstart: "", runtype: "args", args: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"],
     env: { MOTION_WORKER_API_KEY: key, "-p 8000:8000": "1" } };
 }
