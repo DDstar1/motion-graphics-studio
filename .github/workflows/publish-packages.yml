@@ -3,7 +3,7 @@ name: Publish Packages
 on:
   push:
     branches:
-      - main
+      - master
     paths:
       - 'frontend/**'
       - 'motion_graphics_worker/**'
