@@ -17,7 +17,9 @@ COPY --from=build --chown=10001:10001 /app/.next/standalone ./
 COPY --from=build --chown=10001:10001 /app/.next/static ./.next/static
 COPY --from=build --chown=10001:10001 /app/public ./public
 COPY --from=build --chown=10001:10001 /app/node_modules/ffmpeg-static ./node_modules/ffmpeg-static
-COPY deploy-vps.sh retire-vps.sh monitor-vps.py retain-vps.py env-control.py install-env-control.sh ./deployment/
+RUN mkdir -p ./deployment && chmod 755 ./deployment
+COPY --chown=10001:10001 deploy-vps.sh retire-vps.sh monitor-vps.py retain-vps.py env-control.py install-env-control.sh ./deployment/
+RUN chmod 750 ./deployment/*.sh ./deployment/*.py 2>/dev/null || true
 RUN mkdir -p .next/cache && chown -R 10001:10001 .next/cache
 USER 10001:10001
 EXPOSE 3000
