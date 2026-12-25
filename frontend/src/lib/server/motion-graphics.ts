@@ -303,7 +303,8 @@ export async function generateRemotionFiles(input: {
   if (files.reduce((size, file) => size + Buffer.byteLength(file.content), 0) > 300_000)
     throw new Error("The generated Remotion source is too large.");
   for (const file of files) {
-    file.content = file.content.replace(/registerRoot\(\s*(\w+)\s*\)/g, "registerRoot(Motion)");
+    file.content = file.content.replace(/registerRoot\(\s*(\w+)\s*\)/g, (_match, name) =>
+      name === "Motion" ? "registerRoot(Motion)" : `const Motion = ${name};\nregisterRoot(Motion)`);
     file.content = file.content.replace(/id:\s*["'](?!Motion["'])[A-Za-z0-9]+["']/g, 'id: "Motion"');
   }
   return files;

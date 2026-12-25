@@ -155,7 +155,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     if (!editingBrief) setBrief(project.story);
   }, [editingBrief, project.story]);
   useEffect(() => {
-    if (!active) return;
+    if (!active) { setPipelineStep(null); return; }
     const timer = window.setTimeout(() => { void refresh().catch(() => undefined); }, 5000);
     return () => window.clearTimeout(timer);
   }, [active, refresh, state.versions]);
@@ -288,7 +288,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
       requestAnimationFrame(() => results.current?.focus());
     } catch (reason) {
       notify(reason instanceof Error ? reason.message : "Could not start the render.", "error");
-    } finally { setBusy(""); setPipelineStep(null); }
+    } finally { setBusy(""); }
   }
   async function saveBrief() {
     const nextBrief = brief.trim();
@@ -438,11 +438,11 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           <label className="motion-graphics-toggle"><input type="checkbox" checked={animateScenes} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds</label>
 
           </div>
-          {pipelineStep ? <PipelineProgress step={pipelineStep} animateScenes={animateScenes} backgroundAudio={backgroundAudio} /> : (
+          {pipelineStep || active ? <PipelineProgress step={pipelineStep ?? "done"} animateScenes={animateScenes} backgroundAudio={backgroundAudio} active={active} progress={state.versions.find(v => v.status === "queued" || v.status === "rendering")?.progress} /> : (
             <div className="motion-render-action">
               <button type="button" className="primary-button motion-render-button" disabled={locked || stale || !state.prepared} onClick={() => void render()}>
-                {active ? <LoaderCircle className="motion-spin" size={18} /> : <Play size={18} />}
-                {active ? "Creating video…" : state.versions.length ? "Create another video" : "Create video"}
+                <Play size={18} />
+                {state.versions.length ? "Create another video" : "Create video"}
               </button>
               <span className="motion-graphics-muted">{price}</span>
             </div>
@@ -469,14 +469,15 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   );
 }
 
-function PipelineProgress({ step, animateScenes, backgroundAudio }: { step: PipelineStep; animateScenes: boolean; backgroundAudio: boolean }) {
+function PipelineProgress({ step, animateScenes, backgroundAudio, active, progress }: { step: PipelineStep; animateScenes: boolean; backgroundAudio: boolean; active?: boolean; progress?: number }) {
   const visibleSteps = ALL_PIPELINE_STEPS.filter(s => !s.optional || (s.key === "videos" && animateScenes) || (s.key === "audio" && backgroundAudio));
+  const allDone = step === "done";
   return (
     <div className="motion-pipeline" role="status" aria-label="Render progress">
       {visibleSteps.map(({ key, label, icon: Icon }) => {
         const stepOrder = visibleSteps.findIndex(s => s.key === key);
         const currentOrder = visibleSteps.findIndex(s => s.key === step);
-        const isDone = step === "done" || (currentOrder >= 0 && currentOrder > stepOrder);
+        const isDone = allDone || (currentOrder >= 0 && currentOrder > stepOrder);
         const isCurrent = step === key;
         return (
           <div key={key} className={`motion-pipeline-step${isDone ? " done" : isCurrent ? " active" : ""}`}>
@@ -485,6 +486,10 @@ function PipelineProgress({ step, animateScenes, backgroundAudio }: { step: Pipe
           </div>
         );
       })}
+      {allDone && active && <div className="motion-pipeline-step active">
+        <span className="motion-pipeline-icon"><LoaderCircle size={14} className="motion-spin" /></span>
+        <span>Rendering{progress !== undefined ? ` ${progress}%` : "…"}</span>
+      </div>}
     </div>
   );
 }
