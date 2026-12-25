@@ -44,7 +44,22 @@ export async function extractNarrationPrompt(prompt: string, observability: AiCa
     throw err;
   });
   await flushAiObservability();
-  if (!response.output_parsed) throw new Error("Narration extraction could not finish. Your prompt is unchanged.");
-  if (response.output_parsed.ambiguous) throw new Error("The spoken narration is unclear. Mark it as Narrator says: “your words” and keep visual directions outside the quotation.");
+  if (!response.output_parsed) throw new Error(“Narration extraction could not finish. Your prompt is unchanged.”);
+  if (response.output_parsed.ambiguous) throw new Error(“The spoken narration is unclear. Mark it as Narrator says: “your words” and keep visual directions outside the quotation.”);
+  if (response.output_parsed.spokenParts.length === 0)
+    return generateNarrationFromBrief(prompt, client, observability);
   return narrationFromSpans(prompt, response.output_parsed.spokenParts);
+}
+
+async function generateNarrationFromBrief(brief: string, client: OpenAI, observability: AiCallContext) {
+  const response = await client.responses.create({ model: “gpt-5.6-luna”, store: false,
+    instructions: `You are a professional voice-over scriptwriter for motion graphics explainer videos. Given a visual brief describing scenes, generate a concise, engaging narrator script that accompanies the visuals. The script should:\n- Be written as spoken words only (no stage directions, no scene labels)\n- Match the pacing and flow of the described scenes\n- Sound natural when read aloud\n- Stay under 5,000 characters\n- Not include any labels like “Scene 1:” or “Narrator:”\n- Just the words the narrator should say, as continuous prose`,
+    input: [{ role: “user”, content: `Write a voice-over narration script for this motion graphics video:\n\n${brief}` }],
+    max_output_tokens: 4000,
+    ...aiCallOptions(observability),
+  });
+  await flushAiObservability();
+  const text = response.output_text?.trim();
+  if (!text) throw new Error(NO_NARRATION);
+  return { text, visuals: brief };
 }
