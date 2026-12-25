@@ -100,6 +100,10 @@ export async function POST(request: Request) {
           heartbeat = setInterval(() => safeEnqueue(enc.encode("\n")), 15_000);
         };
         const stopHeartbeat = () => clearInterval(heartbeat);
+        const clearPipeline = () =>
+          db.from("comfyTR_motion_graphics_projects").update({
+            render_cache: null, updated_at: new Date().toISOString(),
+          }).eq("project_id", input.projectId).eq("owner_id", user.id);
         try {
           startHeartbeat();
           const words = session.narration_manifest.words as Array<{ text: string; start: number; end: number }>;
@@ -109,10 +113,6 @@ export async function POST(request: Request) {
             db.from("comfyTR_motion_graphics_projects").update({
               render_cache: { pipeline_step: step, pipeline_started_at: pipelineStartedAt },
               updated_at: new Date().toISOString(),
-            }).eq("project_id", input.projectId).eq("owner_id", user.id);
-          const clearPipeline = () =>
-            db.from("comfyTR_motion_graphics_projects").update({
-              render_cache: null, updated_at: new Date().toISOString(),
             }).eq("project_id", input.projectId).eq("owner_id", user.id);
 
           type CachedRender = {
@@ -149,7 +149,7 @@ export async function POST(request: Request) {
             sceneImages = input.generateSceneImages
               ? await generateSceneImages(plan.scenes, user.id, input.projectId, (done, total) => send("images", `${done}/${total}`)) : [];
 
-            const animatable = plan.scenes.filter(s => s.animate !== false);
+            const animatable = plan.scenes.filter((s: { animate?: boolean }) => s.animate !== false);
             if (input.animateScenes && sceneImages.length > 0 && animatable.length > 0) {
               send("videos", `0/${animatable.length}`);
               await persistStep("videos");

@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     const { user, project, references, store } = await authorizedProject(request, projectId, true);
     const db = adminClient();
     const [state, versions] = await Promise.all([
-      db.from("comfyTR_motion_graphics_projects").select("narration_text,voice_id,narration_manifest,creative_plan,current_revision,narration_sound_id,background_audio_enabled")
+      db.from("comfyTR_motion_graphics_projects").select("narration_text,voice_id,narration_manifest,creative_plan,current_revision,narration_sound_id,background_audio_enabled,render_cache")
         .eq("project_id", projectId).eq("owner_id", user.id).maybeSingle(),
       db.from("comfyTR_motion_graphics_versions").select("id,revision,instruction,status,progress,repair_attempt,repair_started_at,error,output_path,source_path,source_files,source_sha256,worker_job_id,worker_url,created_at")
         .eq("project_id", projectId).eq("owner_id", user.id).order("revision", { ascending: false }).limit(20),
