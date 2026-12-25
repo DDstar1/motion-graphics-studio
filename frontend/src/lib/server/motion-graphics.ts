@@ -193,13 +193,15 @@ export async function generateSceneVideos(
       const scene = scenes[si.sceneIndex];
       const imageUrl = await signedMediaUrl(si.storagePath);
       const videoId = crypto.randomUUID();
-      const response = await fetch("https://queue.fal.run/fal-ai/minimax/video-01-live/image-to-video", {
+      const response = await fetch("https://queue.fal.run/minimax/h3-max-turbo/image-to-video", {
         method: "POST",
         headers: { Authorization: `Key ${falKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           image_url: imageUrl,
           prompt: scene?.intent?.slice(0, 200) ?? "Cinematic ambient motion, slow camera movement",
-          resolution: "480p",
+          duration: 5,
+          resolution: "480P",
+          generate_audio: false,
         }),
       });
       if (!response.ok) {
@@ -208,8 +210,8 @@ export async function generateSceneVideos(
         throw new Error(`fal.ai queue submit failed for scene ${si.sceneIndex}: HTTP ${response.status}`);
       }
       const queued = await response.json() as { request_id: string; status_url?: string; response_url?: string };
-      const statusUrl = queued.status_url ?? `https://queue.fal.run/fal-ai/minimax/video-01-live/image-to-video/requests/${queued.request_id}/status`;
-      const resultUrl = queued.response_url ?? `https://queue.fal.run/fal-ai/minimax/video-01-live/image-to-video/requests/${queued.request_id}`;
+      const statusUrl = queued.status_url ?? `https://queue.fal.run/minimax/h3-max-turbo/image-to-video/requests/${queued.request_id}/status`;
+      const resultUrl = queued.response_url ?? `https://queue.fal.run/minimax/h3-max-turbo/image-to-video/requests/${queued.request_id}`;
       let completed = false;
       for (let attempt = 0; attempt < 120; attempt++) {
         await new Promise(r => setTimeout(r, 5000));
