@@ -47,7 +47,7 @@ export function videoEditForSource(client: SupabaseClient, edit: Row | undefined
 export async function loadProjectSummaries(client: SupabaseClient, ownerId: string): Promise<ProjectSummary[]> {
   // The project list needs linked references and the first generated clip for its cover.
   // It deliberately does not load stories or prompt history.
-  const [projectsResult, referencesResult, clipsResult, rendersResult, storyRunsResult] = await Promise.all([
+  const [projectsResult, referencesResult, clipsResult, rendersResult, storyRunsResult, motionVersionsResult] = await Promise.all([
     traceStudioRequest("summaries.projects", client.from(PROJECT_TABLE)
       .select("id,title,image_url,ratio,updated_at,is_example,example_published_at,project_kind").eq("owner_id", ownerId)
       .eq("project_kind", "motion_graphics")
@@ -62,12 +62,22 @@ export async function loadProjectSummaries(client: SupabaseClient, ownerId: stri
       .in("status", ["submitting", "queued", "running"])),
     traceStudioRequest("summaries.story-runs", client.from("comfyTR_story_runs")
       .select("project_id").eq("owner_id", ownerId).eq("status", "running")),
+    traceStudioRequest("summaries.motion-versions", client.from("comfyTR_motion_graphics_versions")
+      .select("project_id,output_path").eq("owner_id", ownerId).eq("status", "completed")
+      .order("revision", { ascending: true })),
   ]);
   if (projectsResult.error) throw projectsResult.error;
   if (referencesResult.error) throw referencesResult.error;
   if (clipsResult.error) throw clipsResult.error;
   if (rendersResult.error) throw rendersResult.error;
   if (storyRunsResult.error) throw storyRunsResult.error;
+  if (motionVersionsResult.error) throw motionVersionsResult.error;
+  const motionCoverByProject = new Map<string, string>();
+  for (const row of motionVersionsResult.data ?? []) {
+    const pid = String(row.project_id);
+    if (!motionCoverByProject.has(pid) && row.output_path)
+      motionCoverByProject.set(pid, publicVideoForClient(client, String(row.output_path)));
+  }
   const generatingIds = new Set([...rendersResult.data ?? [], ...storyRunsResult.data ?? []]
     .map(row => String(row.project_id)));
   const activelyGeneratingIds = new Set([
@@ -99,7 +109,7 @@ export async function loadProjectSummaries(client: SupabaseClient, ownerId: stri
   return (projectsResult.data ?? []).map((row) => {
     const clipStats = clipStatsByProject.get(String(row.id));
     const videoPath = clipStats?.firstVideoPath;
-    const coverVideoUrl = videoPath ? publicVideoForClient(client, videoPath) : "";
+    const coverVideoUrl = videoPath ? publicVideoForClient(client, videoPath) : (motionCoverByProject.get(String(row.id)) ?? "");
     return {
       id: row.id,
       title: row.title,
