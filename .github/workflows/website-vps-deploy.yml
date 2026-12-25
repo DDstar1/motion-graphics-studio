@@ -43,6 +43,7 @@ jobs:
         run: |
           docker save "motionweave-web:$GITHUB_SHA" | gzip -1 | \
             ssh -T -i ~/.ssh/motionweave-web -o IdentitiesOnly=yes \
+            -o UserKnownHostsFile=~/.ssh/known_hosts \
             -o BatchMode=yes -o StrictHostKeyChecking=yes \
             motionweave-web-deploy@216.158.233.6
       - name: Verify public VPS health
