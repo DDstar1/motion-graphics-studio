@@ -2834,6 +2834,8 @@ function Workspace({
   useEffect(() => {
     if (!selectedProjectId || directorProjectIsSample || !userId || !supabase)
       return;
+    // Director batches endpoint is not available in Weavemotion
+    if (!process.env.NEXT_PUBLIC_DIRECTOR_ENABLED) return;
     const projectId = selectedProjectId;
     const client = supabase;
     const hintKey = `weavemotion:bulk-prompts:${projectId}`;
