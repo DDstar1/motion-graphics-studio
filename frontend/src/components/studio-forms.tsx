@@ -323,9 +323,9 @@ export function AuthForm({
           ? "A home for your imagination."
           : recovery
             ? "Reset your password."
-            : "Welcome back, storyteller."
+            : "Welcome back."
       }
-      eyebrow="YOUR CLIPWEAVE ACCOUNT"
+      eyebrow="YOUR WEAVEMOTION ACCOUNT"
       onClose={onClose}
     >
       <p className="modal-intro">

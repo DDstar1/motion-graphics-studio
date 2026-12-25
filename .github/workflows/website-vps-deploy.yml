@@ -25,8 +25,8 @@ jobs:
         run: |
           umask 077
           mkdir -p /tmp/build-env
-          printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s\nMOTIONWEAVE_DOCKER_BUILD=true\n' \
-            "$NEXT_PUBLIC_SUPABASE_URL" "$NEXT_PUBLIC_SUPABASE_ANON_KEY" > /tmp/build-env/public.env
+          printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\nMOTIONWEAVE_DOCKER_BUILD=true\n' \
+            "$NEXT_PUBLIC_SUPABASE_URL" "$NEXT_PUBLIC_SUPABASE_ANON_KEY" "$NEXT_PUBLIC_SUPABASE_ANON_KEY" > /tmp/build-env/public.env
           docker buildx build --load --secret id=public_build_env,src=/tmp/build-env/public.env \
             --tag "motionweave-web:$GITHUB_SHA" frontend
       - name: Configure restricted SSH identity
