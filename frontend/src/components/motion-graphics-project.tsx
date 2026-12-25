@@ -68,6 +68,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   const narrationTouched = useRef(false);
   const voicePreviewAudio = useRef<HTMLAudioElement | null>(null);
   const [voicePreviewPlaying, setVoicePreviewPlaying] = useState(false);
+  const [voicePreviewLoading, setVoicePreviewLoading] = useState(false);
   const selectedVoice = voices.find(voice => voice.id === voiceId);
   const briefIsLong = brief.trim().length > 320;
   const briefPreview = !briefExpanded && briefIsLong
@@ -178,14 +179,27 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     if (!audio.paused) {
       audio.pause();
       setVoicePreviewPlaying(false);
+      setVoicePreviewLoading(false);
       return;
     }
     try {
+      setVoicePreviewLoading(true);
+      audio.src = selectedVoice.previewUrl;
+      audio.load();
+      await new Promise<void>((resolve, reject) => {
+        const onReady = () => { cleanup(); resolve(); };
+        const onError = () => { cleanup(); reject(new Error("load")); };
+        const cleanup = () => { audio.removeEventListener("canplaythrough", onReady); audio.removeEventListener("error", onError); };
+        audio.addEventListener("canplaythrough", onReady, { once: true });
+        audio.addEventListener("error", onError, { once: true });
+      });
       await audio.play();
+      setVoicePreviewLoading(false);
       setVoicePreviewPlaying(true);
     } catch {
       setError("This voice preview could not be played. Try another voice.");
       setVoicePreviewPlaying(false);
+      setVoicePreviewLoading(false);
     }
   }
 
@@ -423,7 +437,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           <label className="motion-graphics-label" htmlFor="motion-narration">Script</label><span className="motion-limit">{narration.length} / 5,000</span>
           <textarea disabled={busy === "prepare"} id="motion-narration" value={narration} onChange={event => { narrationTouched.current = true; setNarration(event.target.value); }} maxLength={5000} rows={6} placeholder={extractingNarration ? "Extracting narration…" : "Type or paste exactly what the narrator should say…"} />
           {extractingNarration && <p className="motion-graphics-muted motion-graphics-extracting" role="status"><LoaderCircle className="motion-spin" size={14} /> Extracting from brief…</p>}
-          <div className="motion-graphics-form-row"><label className="motion-graphics-label" htmlFor="motion-voice">Narrator</label><div className="motion-voice-picker"><select disabled={loading || busy === "prepare"} id="motion-voice" value={voiceId} onChange={event => { narrationTouched.current = true; setVoiceId(event.target.value); }}><option value="">Choose a voice</option>{voices.map(voice => <option key={voice.id} value={voice.id}>{voice.name}</option>)}</select><VoicePreviewButton className={`motion-voice-preview${voicePreviewPlaying ? " is-playing" : ""}`} name={selectedVoice?.name ?? "selected voice"} isPlaying={voicePreviewPlaying} disabled={!selectedVoice?.previewUrl} onClick={() => void toggleVoicePreview()} /><audio ref={voicePreviewAudio} src={selectedVoice?.previewUrl} preload="none" onEnded={() => setVoicePreviewPlaying(false)} onPause={() => setVoicePreviewPlaying(false)} /></div></div>
+          <div className="motion-graphics-form-row"><label className="motion-graphics-label" htmlFor="motion-voice">Narrator</label><div className="motion-voice-picker"><select disabled={loading || busy === "prepare"} id="motion-voice" value={voiceId} onChange={event => { narrationTouched.current = true; setVoiceId(event.target.value); }}><option value="">Choose a voice</option>{voices.map(voice => <option key={voice.id} value={voice.id}>{voice.name}</option>)}</select><VoicePreviewButton className={`motion-voice-preview${voicePreviewPlaying ? " is-playing" : ""}`} name={selectedVoice?.name ?? "selected voice"} isPlaying={voicePreviewPlaying} isLoading={voicePreviewLoading} disabled={!selectedVoice?.previewUrl} onClick={() => void toggleVoicePreview()} /><audio ref={voicePreviewAudio} src={selectedVoice?.previewUrl} preload="none" onEnded={() => setVoicePreviewPlaying(false)} onPause={() => setVoicePreviewPlaying(false)} /></div></div>
           {voiceError && <p role="alert">{voiceError} <button className="text-button" onClick={() => setReload(n => n+1)}>Retry</button></p>}
           </>}
           <p className="motion-hint" role="status">{hint}</p>
@@ -450,27 +464,27 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
             </div>
           )}
         </section>}
-        {hasBrief && state.versions.length > 0 && <section ref={results} tabIndex={-1} aria-label=”Video versions” className=”motion-panel motion-review”>
+        {hasBrief && state.versions.length > 0 && <section ref={results} tabIndex={-1} aria-label="Video versions" className="motion-panel motion-review">
           <h2>Video versions</h2>
-          <div className=”motion-version-scroll”>{state.versions.map(version => <article className=”motion-version-card” key={version.id}>
-            <div className=”motion-version-header”>
-              <span data-status={version.status}>{version.status === “rendering” ? `${version.progress}%` : version.status}</span>
-              <span className=”motion-version-tag”>V{version.revision}</span>
+          <div className="motion-version-scroll">{state.versions.map(version => <article className="motion-version-card" key={version.id}>
+            <div className="motion-version-header">
+              <span data-status={version.status}>{version.status === "rendering" ? `${version.progress}%` : version.status}</span>
+              <span className="motion-version-tag">V{version.revision}</span>
             </div>
-            {(version.status === “queued” || version.status === “rendering”) && <div className=”motion-progress”><span style={{ width: `${Math.max(4, version.progress)}%` }} /></div>}
-            {version.videoUrl && <video controls preload=”metadata” src={version.videoUrl} />}
-            {version.error && <p className=”motion-version-error”>{version.error} {version.repairAttempt > 0 && `Repair attempts: ${version.repairAttempt}/2.`}</p>}
-            {version.instruction && <p className=”motion-version-instruction”>”{version.instruction}”</p>}
-            {version.status === “completed” && <div className=”motion-version-edit”>
+            {(version.status === "queued" || version.status === "rendering") && <div className="motion-progress"><span style={{ width: `${Math.max(4, version.progress)}%` }} /></div>}
+            {version.videoUrl && <video controls preload="metadata" src={version.videoUrl} />}
+            {version.error && <p className="motion-version-error">{version.error} {version.repairAttempt > 0 && `Repair attempts: ${version.repairAttempt}/2.`}</p>}
+            {version.instruction && <p className="motion-version-instruction">"{version.instruction}"</p>}
+            {version.status === "completed" && <div className="motion-version-edit">
               {editingVersionId === version.id ? <>
-                <textarea value={versionInstruction} onChange={e => setVersionInstruction(e.target.value)} maxLength={1200} rows={2} placeholder=”Describe a change…” />
-                <div className=”motion-version-edit-actions”>
-                  <button type=”button” className=”secondary-button” disabled={locked || stale || !versionInstruction.trim()} onClick={() => void render(versionInstruction.trim(), version.id)}>
-                    {busy === “revise” ? <LoaderCircle className=”motion-spin” size={14} /> : <RefreshCw size={13} />} Create
+                <textarea value={versionInstruction} onChange={e => setVersionInstruction(e.target.value)} maxLength={1200} rows={2} placeholder="Describe a change…" />
+                <div className="motion-version-edit-actions">
+                  <button type="button" className="secondary-button" disabled={locked || stale || !versionInstruction.trim()} onClick={() => void render(versionInstruction.trim(), version.id)}>
+                    {busy === "revise" ? <LoaderCircle className="motion-spin" size={14} /> : <RefreshCw size={13} />} Create
                   </button>
-                  <button type=”button” className=”motion-version-cancel” onClick={() => { setEditingVersionId(null); setVersionInstruction(“”); }}>Cancel</button>
+                  <button type="button" className="motion-version-cancel" onClick={() => { setEditingVersionId(null); setVersionInstruction(""); }}>Cancel</button>
                 </div>
-              </> : <button type=”button” className=”motion-version-edit-btn” onClick={() => { setEditingVersionId(version.id); setVersionInstruction(“”); }}>
+              </> : <button type="button" className="motion-version-edit-btn" onClick={() => { setEditingVersionId(version.id); setVersionInstruction(""); }}>
                 <PenLine size={13} /> Edit this version
               </button>}
             </div>}
