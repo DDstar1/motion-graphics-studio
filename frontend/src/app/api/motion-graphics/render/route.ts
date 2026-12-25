@@ -79,12 +79,15 @@ export async function POST(request: Request) {
     const enc = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
+        let closed = false;
+        const safeEnqueue = (chunk: Uint8Array) => { if (!closed) controller.enqueue(chunk); };
+        const safeClose = () => { if (!closed) { closed = true; controller.close(); } };
         const send = (step: string, detail?: string) =>
-          controller.enqueue(enc.encode(JSON.stringify({ step, ...(detail ? { detail } : {}) }) + "\n"));
+          safeEnqueue(enc.encode(JSON.stringify({ step, ...(detail ? { detail } : {}) }) + "\n"));
         let heartbeat: ReturnType<typeof setInterval> | undefined;
         const startHeartbeat = () => {
           clearInterval(heartbeat);
-          heartbeat = setInterval(() => controller.enqueue(enc.encode("\n")), 15_000);
+          heartbeat = setInterval(() => safeEnqueue(enc.encode("\n")), 15_000);
         };
         const stopHeartbeat = () => clearInterval(heartbeat);
         try {
@@ -165,8 +168,8 @@ export async function POST(request: Request) {
           await db.from("comfyTR_motion_graphics_projects").update({ render_cache: null, updated_at: new Date().toISOString() })
             .eq("project_id", input.projectId).eq("owner_id", user.id);
           stopHeartbeat();
-          controller.enqueue(enc.encode(JSON.stringify({ ...result, status: "queued" }) + "\n"));
-          controller.close();
+          safeEnqueue(enc.encode(JSON.stringify({ ...result, status: "queued" }) + "\n"));
+          safeClose();
         } catch (error: unknown) {
           stopHeartbeat();
           const raw = error instanceof Error ? error.message
@@ -174,8 +177,8 @@ export async function POST(request: Request) {
             : typeof error === "string" ? error : "Motion graphics render failed.";
           console.error("[motion-render]", raw, error);
           const safe = raw.length < 220 && !/api.key|api_key|token|secret|bearer|credential/i.test(raw) ? raw : "Motion Graphics is temporarily unavailable.";
-          controller.enqueue(enc.encode(JSON.stringify({ error: safe }) + "\n"));
-          controller.close();
+          safeEnqueue(enc.encode(JSON.stringify({ error: safe }) + "\n"));
+          safeClose();
         }
       },
     });
