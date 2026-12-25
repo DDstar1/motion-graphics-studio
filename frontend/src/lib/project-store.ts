@@ -50,7 +50,7 @@ export async function loadProjectSummaries(client: SupabaseClient, ownerId: stri
   const [projectsResult, referencesResult, clipsResult, rendersResult, storyRunsResult] = await Promise.all([
     traceStudioRequest("summaries.projects", client.from(PROJECT_TABLE)
       .select("id,title,image_url,ratio,updated_at,is_example,example_published_at,project_kind").eq("owner_id", ownerId)
-      .not("project_kind", "in", "(describe,video_enhance)")
+      .eq("project_kind", "motion_graphics")
       .order("updated_at", { ascending: false })),
     traceStudioRequest("summaries.references", client.from(PROJECT_REFERENCE_TABLE)
       .select("project_id,reference_image_id").eq("owner_id", ownerId)),

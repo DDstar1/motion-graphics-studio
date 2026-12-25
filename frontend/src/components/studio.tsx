@@ -2537,7 +2537,7 @@ function Workspace({
         if (intent.kind === "motion_graphics") {
           await persistProjectNow(requestSnapshot);
           notify("Weavemotion routed this brief to Motion Graphics.");
-          navigate({ view: "studio", projectId: requestSnapshot.id, tab: "story" });
+          navigate({ view: "studio", projectId: requestSnapshot.id });
           return;
         }
       }
@@ -3318,15 +3318,15 @@ function Workspace({
   }
   function startNewProject() {
     const draft = {
-      ...newProject("Untitled story", "", { ratio: "16:9", quality: "standard" }),
+      ...newProject("Untitled project", "", { ratio: "16:9", quality: "standard" }),
       draftOnly: true,
-      kind: "scene" as const,
+      kind: "motion_graphics" as const,
       clips: [],
     };
     setProjects((current) => [draft, ...current.filter((item) => item.id !== draft.id)]);
     setLoadedProjectId(draft.id);
     setDialog(null);
-    navigate({ view: "studio", projectId: draft.id, tab: "story" });
+    navigate({ view: "studio", projectId: draft.id });
   }
   function createProject(p: Project) {
     trackEvent("project_created", {
@@ -3336,7 +3336,7 @@ function Workspace({
     });
     setProjects((prev) => [p, ...prev]);
     setDialog(null);
-    navigate({ view: "studio", projectId: p.id, tab: "story" });
+    navigate({ view: "studio", projectId: p.id });
     notify("Project created. Your project is saved to your account.");
   }
   function createExampleProject(p: Project) {
