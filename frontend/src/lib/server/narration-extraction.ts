@@ -10,7 +10,7 @@ export function narrationFromSpans(prompt: string, parts: string[]) {
   const ranges: { start: number; end: number }[] = [];
   for (const part of parts) {
     const start = prompt.indexOf(part, cursor);
-    if (!part.trim() || start < 0) throw new Error("The narration could not be extracted without changing words. Mark it as Narrator says: “your words”.");
+    if (!part.trim() || start < 0) throw new Error("The narration could not be extracted without changing words. Mark it as Narrator says: \u201Cyour words\u201D.");
     cursor = start + part.length; ranges.push({ start, end: cursor });
   }
   const text = parts.join(" ").trim();
@@ -26,7 +26,7 @@ export async function extractNarrationPrompt(prompt: string, observability: AiCa
   if (!apiKey) throw new Error("The Director is not configured. Add narration manually or configure the server.");
   // Our readable briefs explicitly label the single off-screen speaker. Avoid
   // another model request on ordinary visual-only prompt recompilation.
-  const quoted = [...prompt.matchAll(/(?:off[- ]screen\s+)?(?:narrator|voice[- ]?over)\s+(?:should\s+)?(?:says?|reads?|narrates?|whispers?)\s*[:,]?\s*(?:“([^”]+)”|"([^"]+)")/gi)]
+  const quoted = [...prompt.matchAll(/(?:off[- ]screen\s+)?(?:narrator|voice[- ]?over)\s+(?:should\s+)?(?:says?|reads?|narrates?|whispers?)\s*[:,]?\s*(?:"([^"]+)"|\u201C([^\u201D]+)\u201D)/gi)]
     .map(match => match[1] ?? match[2]);
   if (quoted.length) return narrationFromSpans(prompt, quoted);
   const options = { apiKey, maxRetries: 0 };
@@ -44,17 +44,17 @@ export async function extractNarrationPrompt(prompt: string, observability: AiCa
     throw err;
   });
   await flushAiObservability();
-  if (!response.output_parsed) throw new Error(“Narration extraction could not finish. Your prompt is unchanged.”);
-  if (response.output_parsed.ambiguous) throw new Error(“The spoken narration is unclear. Mark it as Narrator says: “your words” and keep visual directions outside the quotation.”);
+  if (!response.output_parsed) throw new Error("Narration extraction could not finish. Your prompt is unchanged.");
+  if (response.output_parsed.ambiguous) throw new Error("The spoken narration is unclear. Mark it as Narrator says: \u201Cyour words\u201D and keep visual directions outside the quotation.");
   if (response.output_parsed.spokenParts.length === 0)
     return generateNarrationFromBrief(prompt, client, observability);
   return narrationFromSpans(prompt, response.output_parsed.spokenParts);
 }
 
 async function generateNarrationFromBrief(brief: string, client: OpenAI, observability: AiCallContext) {
-  const response = await client.responses.create({ model: “gpt-5.6-luna”, store: false,
-    instructions: `You are a professional voice-over scriptwriter for motion graphics explainer videos. Given a visual brief describing scenes, generate a concise, engaging narrator script that accompanies the visuals. The script should:\n- Be written as spoken words only (no stage directions, no scene labels)\n- Match the pacing and flow of the described scenes\n- Sound natural when read aloud\n- Stay under 5,000 characters\n- Not include any labels like “Scene 1:” or “Narrator:”\n- Just the words the narrator should say, as continuous prose`,
-    input: [{ role: “user”, content: `Write a voice-over narration script for this motion graphics video:\n\n${brief}` }],
+  const response = await client.responses.create({ model: "gpt-5.6-luna", store: false,
+    instructions: `You are a professional voice-over scriptwriter for motion graphics explainer videos. Given a visual brief describing scenes, generate a concise, engaging narrator script that accompanies the visuals. The script should:\n- Be written as spoken words only (no stage directions, no scene labels)\n- Match the pacing and flow of the described scenes\n- Sound natural when read aloud\n- Stay under 5,000 characters\n- Not include any labels like "Scene 1:" or "Narrator:"\n- Just the words the narrator should say, as continuous prose`,
+    input: [{ role: "user", content: `Write a voice-over narration script for this motion graphics video:\n\n${brief}` }],
     max_output_tokens: 4000,
     ...aiCallOptions(observability),
   });
