@@ -93,9 +93,9 @@ def _validated_source(zip_bytes: bytes, expected_sha: str, destination: Path):
                 raise ValueError("Source archive contains an unsafe path")
             if item.is_dir():
                 continue
-            if path.suffix.lower() not in {".tsx", ".ts", ".jsx", ".js", ".json", ".css", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".mp3", ".m4a", ".wav", ".txt"}:
+            if path.suffix.lower() not in {".tsx", ".ts", ".jsx", ".js", ".json", ".css", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".mp3", ".m4a", ".wav", ".txt", ".mp4"}:
                 raise ValueError(f"Unsupported source file type: {path.suffix}")
-            file_limit = 25 * 1024 * 1024 if item.filename == "public/assets/narration.m4a" else MAX_FILE_BYTES
+            file_limit = 50 * 1024 * 1024 if path.suffix.lower() == ".mp4" else 25 * 1024 * 1024 if item.filename == "public/assets/narration.m4a" else MAX_FILE_BYTES
             if item.file_size > file_limit:
                 raise ValueError("A source or reference file exceeds the 2 MB limit, or narration exceeds 25 MB")
             total += item.file_size
