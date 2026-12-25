@@ -19,7 +19,7 @@ const ALL_PIPELINE_STEPS: { key: PipelineStep; label: string; icon: typeof Image
 ];
 
 type Voice = { id: string; name: string; previewUrl?: string };
-type Plan = { title: string; visualDirection: string; selectedSkills?: string[]; scenes: Array<{ title: string; intent: string; startWord: number; endWord: number; onScreenText: string; visual: string }>; suggestedReferences: Array<{ name: string; description: string; category: "Character"|"Location"|"Object" }> };
+type Plan = { title: string; visualDirection: string; selectedSkills?: string[]; scenes: Array<{ title: string; intent: string; startWord: number; endWord: number; onScreenText: string; visual: string; animate?: boolean }>; suggestedReferences: Array<{ name: string; description: string; category: "Character"|"Location"|"Object" }> };
 type Version = { id: string; revision: number; instruction: string; status: string; progress: number; repairAttempt: number; error: string | null; createdAt: string; videoUrl: string | null };
 type DeviceImage = { description?: string; id: string; name: string; url: string };
 type State = { duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; freeMotionRendersRemaining?: number; pipelineStep?: string | null; plan: Plan | null; versions: Version[] };
