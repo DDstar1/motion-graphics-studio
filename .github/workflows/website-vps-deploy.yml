@@ -1,0 +1,49 @@
+name: "Deploy — MotionWeave to VPS"
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/website-vps-deploy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: motionweave-web-production
+  cancel-in-progress: false
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image outside the VPS
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          umask 077
+          mkdir -p /tmp/build-env
+          printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' \
+            "$NEXT_PUBLIC_SUPABASE_URL" "$NEXT_PUBLIC_SUPABASE_ANON_KEY" > /tmp/build-env/public.env
+          docker buildx build --load --secret id=public_build_env,src=/tmp/build-env/public.env \
+            --tag "motionweave-web:$GITHUB_SHA" frontend
+      - name: Configure restricted SSH identity
+        env:
+          DEPLOY_KEY: ${{ secrets.MOTIONWEAVE_WEB_DEPLOY_KEY }}
+          HOST_KEY: ${{ secrets.VIDEO_PROCESSOR_HOST_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/motionweave-web
+          printf '%s\n' "$HOST_KEY" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/motionweave-web
+      - name: Upload image and switch healthy container
+        run: |
+          docker save "motionweave-web:$GITHUB_SHA" | gzip -1 | \
+            ssh -T -i ~/.ssh/motionweave-web -o IdentitiesOnly=yes \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            motionweave-web-deploy@216.158.233.6
+      - name: Verify public VPS health
+        run: curl --fail --retry 3 --retry-delay 3 https://weavemotion.xyz/api/healthz
