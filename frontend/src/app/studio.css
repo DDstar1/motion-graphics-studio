@@ -6214,6 +6214,10 @@ textarea::placeholder {
 .motion-image-description { white-space: pre-wrap; max-height: 5.6em; overflow-y: auto; line-height: 1.4; }
 .motion-reference-grid .motion-graphics-read-more { margin: 0; text-align: left; font-size: .8rem; }
 .motion-graphics-project-card .motion-graphics-error { margin: 14px 0; }
+.motion-brief-entry { max-width: 680px; }
+.motion-brief-entry h2 { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; }
+.motion-brief-entry textarea { min-height: 180px; }
+.motion-brief-entry .motion-graphics-actions { margin-top: 16px; }
 @container (max-width: 720px) {
   .motion-setup, .motion-options { grid-template-columns: minmax(0, 1fr); }
   .motion-options { gap: 0; }

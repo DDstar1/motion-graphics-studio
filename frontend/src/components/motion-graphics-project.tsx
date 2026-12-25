@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { optimizeReferenceImage } from "@/lib/image-upload";
 import Image from "next/image";
-import { ArrowLeft, Check, Clapperboard, X, LoaderCircle, Music, Play, RefreshCw, Sparkles, Upload, Video, ImageIcon, Code, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clapperboard, X, LoaderCircle, Music, PenLine, Play, RefreshCw, Sparkles, Upload, Video, ImageIcon, Code, Wand2 } from "lucide-react";
 import type { Project, ReferenceImage } from "@/lib/studio-model";
 import MotionSceneReview from "./motion-scene-review";
 import { VoicePreviewButton } from "./voice-preview-button";
@@ -32,6 +32,9 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   onDetach: (id: string) => Promise<void>;
 }) {
   const [state, setState] = useState<State>(empty);
+  const hasBrief = Boolean(project.story?.trim());
+  const [rawPrompt, setRawPrompt] = useState("");
+  const [savingBriefPrompt, setSavingBriefPrompt] = useState(false);
   const [spoken, setSpoken] = useState(false);
   const [duration, setDuration] = useState("30");
   const seconds = Number(duration);
@@ -96,6 +99,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
 
 
   useEffect(() => {
+    if (!hasBrief) { setLoading(false); return; }
     let cancelled = false;
     setLoading(true);
     setExtractingNarration(false);
@@ -134,7 +138,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
       setLoadError(reason instanceof Error ? reason.message : "Could not load this motion project.");
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [reload, request, project.id, project.story, project.defaultNarratorVoice?.engine, project.defaultNarratorVoice?.elevenVoiceId]);
+  }, [hasBrief, reload, request, project.id, project.story, project.defaultNarratorVoice?.engine, project.defaultNarratorVoice?.elevenVoiceId]);
   useEffect(() => {
     if (!spoken) return;
     let cancelled = false;
@@ -312,7 +316,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     : spoken && !selectedVoice ? "Choose a voice to continue."
     : stale ? "Update the plan to include your changes."
     : "You’ll review the scenes before creating the video.";
-  const step = !state.prepared || stale ? 1 : state.versions.length ? 3 : 2;
+  const step = !hasBrief ? 0 : !state.prepared || stale ? 1 : state.versions.length ? 3 : 2;
   const cost = state.freeMotionRendersRemaining;
   const price = cost === undefined ? "" : cost ? cost + " free video" + (cost === 1 ? "" : "s") + " left" : "₦500 per version";
   return (
@@ -322,13 +326,25 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
         <span className="eyebrow"><Clapperboard size={15} /> MOTION GRAPHICS</span>
         <h1 id="motion-graphics-title">{project.title}</h1>
         <ol className="motion-steps" aria-label="Video progress">
-          {["Setup", "Review scenes", "Video"].map((label, i) =>
-            <li key={label} aria-current={step === i+1 ? "step" : undefined} data-done={step > i+1}>
-              <span>{step > i+1 ? <Check size={14}/> : i+1}</span>{label}
+          {["Brief", "Setup", "Review scenes", "Video"].map((label, i) =>
+            <li key={label} aria-current={step === i ? "step" : undefined} data-done={step > i}>
+              <span>{step > i ? <Check size={14}/> : i+1}</span>{label}
             </li>)}
         </ol>
-        {loadError && <div role="alert" className="motion-graphics-error">Couldn’t open this project. {loadError} <button type="button" className="secondary-button" onClick={() => setReload(n => n+1)}>Try again</button></div>}
-        <div className="motion-setup">
+        {!hasBrief && <section className="motion-panel motion-brief-entry">
+          <h2><PenLine size={18} /> Describe your video</h2>
+          <p className="motion-graphics-muted">What should this motion video show? Describe the concept, scenes, text, or story in your own words. We’ll turn it into a structured plan.</p>
+          <textarea autoFocus aria-label="Your video idea" value={rawPrompt} onChange={event => setRawPrompt(event.target.value)} maxLength={50000} rows={8} placeholder="e.g. A 30-second product launch video for wireless headphones. Start with the logo on a dark background, show three features with bold text and icons, end with the price and a call to action." />
+          <div className="motion-graphics-actions">
+            <button type="button" className="primary-button" disabled={!rawPrompt.trim() || savingBriefPrompt} onClick={async () => {
+              setSavingBriefPrompt(true);
+              try { await onSaveBrief(rawPrompt.trim()); } catch { setError("Could not save your brief. Try again."); }
+              finally { setSavingBriefPrompt(false); }
+            }}>{savingBriefPrompt ? <LoaderCircle className="motion-spin" size={16} /> : <ArrowRight size={16} />}{savingBriefPrompt ? "Saving…" : "Continue to setup"}</button>
+          </div>
+        </section>}
+        {loadError && hasBrief && <div role="alert" className="motion-graphics-error">Couldn’t open this project. {loadError} <button type="button" className="secondary-button" onClick={() => setReload(n => n+1)}>Try again</button></div>}
+        {hasBrief && <div className="motion-setup">
         <div className="motion-panel">
         <section className="motion-graphics-brief-panel" aria-labelledby="motion-graphics-brief-title">
           <div className="motion-graphics-brief-heading"><h2 id="motion-graphics-brief-title">Project brief</h2>{!editingBrief && <button type="button" className="text-button" onClick={() => setEditingBrief(true)}>Edit brief</button>}</div>
@@ -411,9 +427,9 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           <p className="motion-hint" role="status">{hint}</p>
           <div className="motion-graphics-actions"><button type="button" className="primary-button" disabled={locked || (spoken ? !narration.trim() || !selectedVoice : !validDuration)} onClick={() => void prepare()}>{busy === "prepare" ? <LoaderCircle className="motion-spin" size={16} /> : <Sparkles size={16} />}{busy === "prepare" ? "Preparing scenes…" : !spoken ? (state.prepared ? "Update scene plan" : "Create scene plan") : state.prepared ? "Update voice-over & plan" : "Create voice-over & plan"}</button></div>
         </section>
-        </div>
-        {error && busy !== "render" && busy !== "revise" && <p ref={alert} tabIndex={-1} className="motion-graphics-error" role="alert">{error}</p>}
-        {state.plan && <section ref={review} tabIndex={-1} aria-label="Review scenes" className="motion-panel motion-review">
+        </div>}
+        {hasBrief && error && busy !== "render" && busy !== "revise" && <p ref={alert} tabIndex={-1} className="motion-graphics-error" role="alert">{error}</p>}
+        {hasBrief && state.plan && <section ref={review} tabIndex={-1} aria-label="Review scenes" className="motion-panel motion-review">
           <h2>Scenes</h2>
           {stale && <p role="status">This plan uses your previous settings. Update it above before creating a video.</p>}
           <MotionSceneReview key={JSON.stringify(state.plan)} plan={state.plan} narrated={Boolean(state.narration)} />
@@ -432,7 +448,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
             </div>
           )}
         </section>}
-        {state.versions.length > 0 && <section ref={results} tabIndex={-1} aria-label="Video versions" className="motion-panel motion-review">
+        {hasBrief && state.versions.length > 0 && <section ref={results} tabIndex={-1} aria-label="Video versions" className="motion-panel motion-review">
           <h2>Video versions</h2>
           <div className="motion-version-list">{state.versions.map(version => <article className="motion-version" key={version.id}>
             <div className="motion-version-title"><div><strong>Version {version.revision}</strong>{version.instruction && <p>“{version.instruction}”</p>}</div><span data-status={version.status}>{version.status === "rendering" ? `${version.progress}%` : version.status}</span></div>
@@ -442,12 +458,12 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           </article>)}</div>
         </section>}
 
-        {state.versions.some(version => version.status === "completed") && <section className="motion-graphics-section">
+        {hasBrief && state.versions.some(version => version.status === "completed") && <section className="motion-graphics-section">
           <h2>Edit your video</h2><label className="motion-graphics-label" htmlFor="motion-revision">What should change?</label>
           <textarea id="motion-revision" value={instruction} onChange={event => setInstruction(event.target.value)} maxLength={1200} rows={3} placeholder="Describe a change" />
           <button type="button" className="secondary-button" disabled={locked || stale || !instruction.trim()} onClick={() => void render(instruction.trim())}>{busy === "revise" ? <LoaderCircle className="motion-spin" size={16} /> : <RefreshCw size={15} />}Create edited version</button> {price}
         </section>}
-        {active && !pipelineStep && <div className="motion-graphics-status" role="status">Rendering on GPU…</div>}
+        {hasBrief && active && !pipelineStep && <div className="motion-graphics-status" role="status">Rendering on GPU…</div>}
       </div>
     </section>
   );
