@@ -36,6 +36,16 @@ export async function POST(request: Request) {
     if (error) throw error;
     if (!session) throw new Error("Create a scene plan before rendering.");
 
+    const existingCache = session.render_cache as Record<string, unknown> | null;
+    if (existingCache?.pipeline_step) {
+      const startedAt = existingCache.pipeline_started_at as string | undefined;
+      const elapsed = startedAt ? Date.now() - new Date(startedAt).getTime() : 0;
+      if (elapsed < 10 * 60 * 1000)
+        return Response.json({ error: "A render is already in progress. Please wait for it to finish." }, { status: 409 });
+      await db.from("comfyTR_motion_graphics_projects").update({ render_cache: null, updated_at: new Date().toISOString() })
+        .eq("project_id", input.projectId).eq("owner_id", user.id);
+    }
+
     if (!isPlatformAdmin(user)) {
       const { count, error: claimErr } = await db.from("comfyTR_free_motion_claims")
         .select("id", { count: "exact", head: true }).eq("owner_id", user.id);
@@ -94,6 +104,16 @@ export async function POST(request: Request) {
           startHeartbeat();
           const words = session.narration_manifest.words as Array<{ text: string; start: number; end: number }>;
           const plan = session.creative_plan;
+          const pipelineStartedAt = new Date().toISOString();
+          const persistStep = (step: string) =>
+            db.from("comfyTR_motion_graphics_projects").update({
+              render_cache: { pipeline_step: step, pipeline_started_at: pipelineStartedAt },
+              updated_at: new Date().toISOString(),
+            }).eq("project_id", input.projectId).eq("owner_id", user.id);
+          const clearPipeline = () =>
+            db.from("comfyTR_motion_graphics_projects").update({
+              render_cache: null, updated_at: new Date().toISOString(),
+            }).eq("project_id", input.projectId).eq("owner_id", user.id);
 
           type CachedRender = {
             sceneImages: Awaited<ReturnType<typeof generateSceneImages>>;
@@ -125,27 +145,33 @@ export async function POST(request: Request) {
             files = cache.files;
           } else {
             send("images", `${plan.scenes.length} scenes`);
+            await persistStep("images");
             sceneImages = input.generateSceneImages
               ? await generateSceneImages(plan.scenes, user.id, input.projectId) : [];
 
             if (input.animateScenes && sceneImages.length > 0) {
               send("videos", `${sceneImages.length} scenes`);
+              await persistStep("videos");
             }
             sceneVideos = input.animateScenes && sceneImages.length > 0
               ? await generateSceneVideos(sceneImages, plan.scenes, user.id, input.projectId) : [];
 
             const narrationDuration = Number((session.narration_manifest as { duration: number }).duration);
-            if (bgAudio) send("audio");
+            if (bgAudio) {
+              send("audio");
+              await persistStep("audio");
+            }
             backgroundAudio = bgAudio
               ? await generateBackgroundAudio(plan, narrationDuration, user.id, input.projectId) : undefined;
 
             send("source");
+            await persistStep("source");
             files = await generateRemotionFiles({ prompt: project.story, narration: session.narration_text, duration: Number(session.narration_manifest.duration),
               words, plan, instruction: input.instruction, previousFiles, references, sceneImages, sceneVideos, backgroundAudio },
               { distinctId: user.id, sessionId: input.projectId, traceId: crypto.randomUUID() });
 
             await db.from("comfyTR_motion_graphics_projects").update({
-              render_cache: { sceneImages, sceneVideos, backgroundAudio, files, instruction: input.instruction, animateScenes: input.animateScenes, bgAudio } satisfies CachedRender,
+              render_cache: { sceneImages, sceneVideos, backgroundAudio, files, instruction: input.instruction, animateScenes: input.animateScenes, bgAudio, pipeline_step: "source", pipeline_started_at: pipelineStartedAt } satisfies CachedRender & { pipeline_step: string; pipeline_started_at: string },
               updated_at: new Date().toISOString(),
             }).eq("project_id", input.projectId).eq("owner_id", user.id);
           }
@@ -160,6 +186,7 @@ export async function POST(request: Request) {
           const revision = (maxRev?.revision ?? session.current_revision as number) + 1;
 
           send("render");
+          await persistStep("render");
           const result = await submitMotionRender({ owner: user.id, projectId: input.projectId, revision,
             repairAttempt: 0, files, narrationPath: sound?.data?.storage_path ?? null,
             references: references.slice(0, 8).map(ref => ({ id: ref.id, storagePath: ref.storagePath })),
@@ -172,6 +199,7 @@ export async function POST(request: Request) {
           safeClose();
         } catch (error: unknown) {
           stopHeartbeat();
+          void clearPipeline();
           const raw = error instanceof Error ? error.message
             : typeof error === "object" && error !== null && "message" in error ? String((error as { message: unknown }).message)
             : typeof error === "string" ? error : "Motion graphics render failed.";

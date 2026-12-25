@@ -22,7 +22,7 @@ type Voice = { id: string; name: string; previewUrl?: string };
 type Plan = { title: string; visualDirection: string; selectedSkills?: string[]; scenes: Array<{ title: string; intent: string; startWord: number; endWord: number; onScreenText: string; visual: string }>; suggestedReferences: Array<{ name: string; description: string; category: "Character"|"Location"|"Object" }> };
 type Version = { id: string; revision: number; instruction: string; status: string; progress: number; repairAttempt: number; error: string | null; createdAt: string; videoUrl: string | null };
 type DeviceImage = { description?: string; id: string; name: string; url: string };
-type State = { duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; freeMotionRendersRemaining?: number; plan: Plan | null; versions: Version[] };
+type State = { duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; freeMotionRendersRemaining?: number; pipelineStep?: string | null; plan: Plan | null; versions: Version[] };
 const empty: State = { prepared: false, narration: null, voiceId: null, plan: null, versions: [] };
 
 export function MotionGraphicsProject({ project, references, onBack, accessToken, onDetach, onSaveBrief }: {
@@ -97,8 +97,10 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   const refresh = useCallback(async () => {
     const next = await request(`/api/motion-graphics/state?projectId=${encodeURIComponent(project.id)}`, "GET") as State;
     setState(next);
+    if (next.pipelineStep) { setPipelineStep(next.pipelineStep as PipelineStep); setBusy("render"); }
+    else if (busy === "render" && !next.versions.some(v => v.status === "queued" || v.status === "rendering")) { setPipelineStep(null); setBusy(""); }
     if (!narrationTouched.current && next.narration) setNarration(next.narration);
-  }, [project.id, request]);
+  }, [project.id, request, busy]);
 
 
   useEffect(() => {
@@ -128,6 +130,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
       if (cancelled) return;
       const value = next as State;
       setState(value);
+      if (value.pipelineStep) { setPipelineStep(value.pipelineStep as PipelineStep); setBusy("render"); }
       if (value.voiceId && !narrationTouched.current) setVoiceId(value.voiceId);
       if (value.prepared && value.backgroundAudioEnabled !== undefined) setBackgroundAudio(value.backgroundAudioEnabled);
       if (!narrationTouched.current) {
@@ -158,10 +161,10 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     if (!editingBrief) setBrief(project.story);
   }, [editingBrief, project.story]);
   useEffect(() => {
-    if (!active) { setPipelineStep(null); return; }
+    if (!active && !pipelineStep) return;
     const timer = window.setTimeout(() => { void refresh().catch(() => undefined); }, 5000);
     return () => window.clearTimeout(timer);
-  }, [active, refresh, state.versions]);
+  }, [active, pipelineStep, refresh, state.versions]);
 
   useEffect(() => {
     const audio = voicePreviewAudio.current;

@@ -111,9 +111,12 @@ export async function GET(request: Request) {
     })));
     const { count: freeMotionUsed } = await db.from("comfyTR_free_motion_claims")
       .select("id", { count: "exact", head: true }).eq("owner_id", user.id);
+    const renderCache = state.data?.render_cache as Record<string, unknown> | null;
+    const pipelineStep = renderCache?.pipeline_step as string | null ?? null;
     return Response.json({ images: await previewImages(store), duration: state.data?.narration_manifest?.duration, prepared: Boolean(state.data), narration: state.data?.narration_text ?? null, voiceId: state.data?.voice_id ?? null,
       backgroundAudioEnabled: state.data?.background_audio_enabled ?? true,
       freeMotionRendersRemaining: Math.max(0, 3 - (freeMotionUsed ?? 0)),
+      pipelineStep,
       plan: state.data?.creative_plan ?? null, versions: output }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) { return apiError(error); }
 }
