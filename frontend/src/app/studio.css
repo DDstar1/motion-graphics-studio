@@ -6293,17 +6293,28 @@ textarea::placeholder {
 .motion-suggestion > div { min-width: 0; }
 .motion-suggestion > div > span { margin-left: 9px; color: var(--muted, #777); font-size: .78rem; }
 .motion-suggestion p { margin: 5px 0 0; color: var(--muted, #666); line-height: 1.45; }
-.motion-version-list { display: grid; gap: 12px; margin-top: 20px; }
-.motion-version { padding: 15px; border: 1px solid var(--line, #e3e1da); border-radius: 14px; background: var(--surface-soft, #faf9f6); }
-.motion-version-title { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-.motion-version-title > span { flex: none; padding: 4px 8px; border-radius: 999px; background: #e8e7e0; color: #555; font-size: .76rem; text-transform: capitalize; }
-.motion-version-title > span[data-status="completed"] { background: #e2f0e1; color: #315c38; }
-.motion-version-title > span[data-status="failed"] { background: #f9e4e1; color: #8b3d32; }
-.motion-version-title p { margin: 5px 0; color: var(--muted, #666); }
-.motion-version video { display: block; width: min(100%, 420px); max-height: 620px; margin: 14px auto 0; border-radius: 12px; background: #111; }
-.motion-progress { overflow: hidden; height: 6px; margin-top: 12px; border-radius: 9px; background: #e7e5df; }
+.motion-version-scroll { display: flex; gap: 14px; margin-top: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+.motion-version-scroll::-webkit-scrollbar { height: 6px; }
+.motion-version-scroll::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+.motion-version-card { flex: 0 0 280px; scroll-snap-align: start; padding: 14px; border: 1px solid var(--line, #e3e1da); border-radius: 14px; background: var(--surface-soft, #faf9f6); display: flex; flex-direction: column; }
+.motion-version-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.motion-version-header > span:first-child { padding: 3px 8px; border-radius: 999px; background: #e8e7e0; color: #555; font-size: .72rem; text-transform: capitalize; }
+.motion-version-header > span[data-status="completed"] { background: #e2f0e1; color: #315c38; }
+.motion-version-header > span[data-status="failed"] { background: #f9e4e1; color: #8b3d32; }
+.motion-version-tag { font-weight: 700; font-size: .82rem; color: var(--muted, #555); }
+.motion-version-card video { display: block; width: 100%; max-height: 360px; margin: 0 auto; border-radius: 10px; background: #111; }
+.motion-version-instruction { margin: 6px 0 0; color: var(--muted, #666); font-size: .82rem; line-height: 1.4; }
+.motion-version-edit { margin-top: auto; padding-top: 8px; }
+.motion-version-edit textarea { width: 100%; font-size: .85rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line, #d4d2cc); resize: vertical; min-height: 48px; }
+.motion-version-edit-actions { display: flex; gap: 6px; margin-top: 6px; }
+.motion-version-edit-actions .secondary-button { font-size: .8rem; padding: 6px 12px; gap: 4px; }
+.motion-version-cancel { background: none; border: none; color: var(--muted, #777); font-size: .8rem; cursor: pointer; padding: 6px 8px; }
+.motion-version-cancel:hover { color: #333; }
+.motion-version-edit-btn { display: flex; align-items: center; gap: 5px; background: none; border: 1px solid var(--line, #d4d2cc); border-radius: 8px; padding: 6px 12px; font-size: .8rem; color: #555; cursor: pointer; width: 100%; justify-content: center; }
+.motion-version-edit-btn:hover { background: var(--surface-soft, #f0efeb); color: #333; }
+.motion-progress { overflow: hidden; height: 6px; margin-bottom: 8px; border-radius: 9px; background: #e7e5df; }
 .motion-progress span { display: block; height: 100%; border-radius: inherit; background: #536e4b; transition: width .3s ease; }
-.motion-version-error, .motion-graphics-error { color: #963f33; line-height: 1.5; }
+.motion-version-error, .motion-graphics-error { color: #963f33; line-height: 1.5; font-size: .82rem; }
 .motion-graphics-error { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: #fff0ed; }
 .motion-spin { animation: motion-graphics-spin 1s linear infinite; }
 @keyframes motion-graphics-spin { to { transform: rotate(360deg); } }

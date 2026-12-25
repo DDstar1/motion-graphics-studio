@@ -50,6 +50,8 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   const [animateScenes, setAnimateScenes] = useState(false);
 
   const [instruction, setInstruction] = useState("");
+  const [editingVersionId, setEditingVersionId] = useState<string | null>(null);
+  const [versionInstruction, setVersionInstruction] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [pipelineStep, setPipelineStep] = useState<PipelineStep | null>(null);
@@ -250,14 +252,14 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not prepare narration and plan."); }
     finally { setBusy(""); }
   }
-  async function render(edit = "") {
+  async function render(edit = "", fromVersionId?: string) {
     setError(""); setBusy(edit ? "revise" : "render"); setPipelineStep("images");
     try {
       const token = await accessToken();
       const response = await fetch("/api/motion-graphics/render", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ projectId: project.id, instruction: edit, backgroundAudioEnabled: backgroundAudio, animateScenes }),
+        body: JSON.stringify({ projectId: project.id, instruction: edit, backgroundAudioEnabled: backgroundAudio, animateScenes, ...(fromVersionId ? { fromVersionId } : {}) }),
       });
       if (!response.ok || !response.body) {
         const payload = await response.json().catch(() => ({}));
@@ -284,7 +286,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
         }
       }
       if (renderError) throw new Error(renderError);
-      await refresh(); setInstruction("");
+      await refresh(); setInstruction(""); setEditingVersionId(null); setVersionInstruction("");
       requestAnimationFrame(() => results.current?.focus());
     } catch (reason) {
       notify(reason instanceof Error ? reason.message : "Could not start the render.", "error");
@@ -448,20 +450,31 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
             </div>
           )}
         </section>}
-        {hasBrief && state.versions.length > 0 && <section ref={results} tabIndex={-1} aria-label="Video versions" className="motion-panel motion-review">
+        {hasBrief && state.versions.length > 0 && <section ref={results} tabIndex={-1} aria-label=”Video versions” className=”motion-panel motion-review”>
           <h2>Video versions</h2>
-          <div className="motion-version-list">{state.versions.map(version => <article className="motion-version" key={version.id}>
-            <div className="motion-version-title"><div><strong>Version {version.revision}</strong>{version.instruction && <p>“{version.instruction}”</p>}</div><span data-status={version.status}>{version.status === "rendering" ? `${version.progress}%` : version.status}</span></div>
-            {(version.status === "queued" || version.status === "rendering") && <div className="motion-progress"><span style={{ width: `${Math.max(4, version.progress)}%` }} /></div>}
-            {version.videoUrl && <video controls preload="metadata" src={version.videoUrl} />}
-            {version.error && <p className="motion-version-error">{version.error} {version.repairAttempt > 0 && `Repair attempts: ${version.repairAttempt}/2.`}</p>}
+          <div className=”motion-version-scroll”>{state.versions.map(version => <article className=”motion-version-card” key={version.id}>
+            <div className=”motion-version-header”>
+              <span data-status={version.status}>{version.status === “rendering” ? `${version.progress}%` : version.status}</span>
+              <span className=”motion-version-tag”>V{version.revision}</span>
+            </div>
+            {(version.status === “queued” || version.status === “rendering”) && <div className=”motion-progress”><span style={{ width: `${Math.max(4, version.progress)}%` }} /></div>}
+            {version.videoUrl && <video controls preload=”metadata” src={version.videoUrl} />}
+            {version.error && <p className=”motion-version-error”>{version.error} {version.repairAttempt > 0 && `Repair attempts: ${version.repairAttempt}/2.`}</p>}
+            {version.instruction && <p className=”motion-version-instruction”>”{version.instruction}”</p>}
+            {version.status === “completed” && <div className=”motion-version-edit”>
+              {editingVersionId === version.id ? <>
+                <textarea value={versionInstruction} onChange={e => setVersionInstruction(e.target.value)} maxLength={1200} rows={2} placeholder=”Describe a change…” />
+                <div className=”motion-version-edit-actions”>
+                  <button type=”button” className=”secondary-button” disabled={locked || stale || !versionInstruction.trim()} onClick={() => void render(versionInstruction.trim(), version.id)}>
+                    {busy === “revise” ? <LoaderCircle className=”motion-spin” size={14} /> : <RefreshCw size={13} />} Create
+                  </button>
+                  <button type=”button” className=”motion-version-cancel” onClick={() => { setEditingVersionId(null); setVersionInstruction(“”); }}>Cancel</button>
+                </div>
+              </> : <button type=”button” className=”motion-version-edit-btn” onClick={() => { setEditingVersionId(version.id); setVersionInstruction(“”); }}>
+                <PenLine size={13} /> Edit this version
+              </button>}
+            </div>}
           </article>)}</div>
-        </section>}
-
-        {hasBrief && state.versions.some(version => version.status === "completed") && <section className="motion-graphics-section">
-          <h2>Edit your video</h2><label className="motion-graphics-label" htmlFor="motion-revision">What should change?</label>
-          <textarea id="motion-revision" value={instruction} onChange={event => setInstruction(event.target.value)} maxLength={1200} rows={3} placeholder="Describe a change" />
-          <button type="button" className="secondary-button" disabled={locked || stale || !instruction.trim()} onClick={() => void render(instruction.trim())}>{busy === "revise" ? <LoaderCircle className="motion-spin" size={16} /> : <RefreshCw size={15} />}Create edited version</button> {price}
         </section>}
         {hasBrief && active && !pipelineStep && <div className="motion-graphics-status" role="status">Rendering on GPU…</div>}
       </div>
