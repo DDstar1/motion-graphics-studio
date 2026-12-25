@@ -3942,6 +3942,7 @@ function Workspace({
           project={project}
           userLabel={userLabel}
           saveError={saveError}
+          navigate={navigate}
         />
         {userId && (
           <RenderNotifications

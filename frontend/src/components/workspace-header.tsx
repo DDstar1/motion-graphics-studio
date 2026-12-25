@@ -1,24 +1,38 @@
 "use client";
 
-import Link from "next/link";
 import { ChevronRight, CreditCard, Menu } from "lucide-react";
 import type { Project } from "@/lib/studio-model";
+import { studioUrl, type StudioRoute } from "@/lib/studio-route";
 import { useStudioStore } from "@/lib/studio-store";
 
 export function WorkspaceHeader({
   project,
   userLabel,
   saveError,
+  navigate,
 }: {
   project: Project | undefined;
   userLabel: string;
   saveError: string;
+  navigate: (route: StudioRoute) => void;
 }) {
   const route = useStudioStore((s) => s.route);
   const user = useStudioStore((s) => s.user);
   const wallet = useStudioStore((s) => s.wallet);
   const setDialog = useStudioStore((s) => s.setDialog);
   const setMobileNav = useStudioStore((s) => s.setMobileNav);
+
+  const parentRoute: StudioRoute = { view: "projects" };
+  const parentLabel = "Motion Studio";
+
+  function handleNav(target: StudioRoute) {
+    return (event: React.MouseEvent) => {
+      if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        navigate(target);
+      }
+    };
+  }
 
   return (
     <header className="topbar">
@@ -30,39 +44,9 @@ export function WorkspaceHeader({
         >
           <Menu size={20} />
         </button>
-        <Link href="/studio">Workspace</Link>
+        <a href={studioUrl({ view: "projects" })} onClick={handleNav({ view: "projects" })}>Workspace</a>
         <ChevronRight size={14} />
-        <Link
-          href={
-            route.view === "library"
-              ? "/studio/library"
-              : route.view === "voices"
-                ? "/studio/voices"
-                : route.view === "background-sounds"
-                  ? "/studio/background-sounds"
-                  : route.view === "ai-edits" || (route.view === "studio" && project?.kind === "ai_edit")
-                    ? "/studio/ai-edits"
-                    : route.view === "video-enhance" || (route.view === "studio" && project?.kind === "video_enhance")
-                      ? "/studio/video-enhance"
-                      : route.view === "describe" || (route.view === "studio" && project?.kind === "describe")
-                        ? "/studio/describe"
-                        : "/studio"
-          }
-        >
-          {route.view === "library"
-            ? "Reference library"
-            : route.view === "voices"
-              ? "Voices"
-              : route.view === "background-sounds"
-                ? "Background sounds"
-                : route.view === "ai-edits" || (route.view === "studio" && project?.kind === "ai_edit")
-                  ? "Edit Videos"
-                  : route.view === "video-enhance" || (route.view === "studio" && project?.kind === "video_enhance")
-                    ? "Enhance Videos"
-                    : route.view === "describe" || (route.view === "studio" && project?.kind === "describe")
-                      ? "Describe Videos"
-                      : "Motion Studio"}
-        </Link>
+        <a href={studioUrl(parentRoute)} onClick={handleNav(parentRoute)}>{parentLabel}</a>
         {project && (
           <>
             <ChevronRight size={14} />
