@@ -4,7 +4,7 @@ import { previewImages } from "../references/storage";
 import { z } from "zod";
 import { apiError, authorizedProject } from "../shared";
 import { adminClient } from "@/lib/server/admin";
-import { pollWorker, submitMotionRender } from "@/lib/server/motion-graphics-worker";
+import { destroyIdleMotionWorkers, pollWorker, submitMotionRender } from "@/lib/server/motion-graphics-worker";
 import { generateRemotionFiles } from "@/lib/server/motion-graphics";
 import { signedMediaUrl } from "@/lib/server/video-storage";
 
@@ -59,6 +59,9 @@ export async function GET(request: Request) {
         if (abandoned) await expire(row, abandoned);
       }
     }
+
+    const noActiveRenders = rows.every(r => !["queued", "rendering"].includes(r.status));
+    if (noActiveRenders) void destroyIdleMotionWorkers();
 
     // A worker failure is returned to OpenAI with the previous generated files.
     // Each repair is an immutable next version; a single failed source gets at most two repairs.

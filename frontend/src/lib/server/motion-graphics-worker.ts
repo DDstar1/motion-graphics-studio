@@ -255,6 +255,23 @@ export async function submitMotionRender(input: {
   return { id: inserted.data.id, revision: input.revision, jobId: result.job_id, sourcePath };
 }
 
+export async function destroyIdleMotionWorkers() {
+  try {
+    const db = adminClient();
+    const { count } = await db.from("comfyTR_motion_graphics_versions")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["queued", "rendering"]);
+    if (count && count > 0) return;
+    const endpointId = motionEndpointId();
+    const label = `${MOTION_LABEL_PREFIX}${endpointId}`;
+    const instances = await listMotionInstances();
+    for (const instance of instances) {
+      if (instance.label !== label || instance.status !== "running") continue;
+      await vastJson(`${VAST_API}/instances/${instance.id}/`, undefined, "DELETE").catch(() => {});
+    }
+  } catch {}
+}
+
 export async function pollWorker(jobId: string, savedWorkerUrl?: string | null) {
   let url: string, key: string;
   if (savedWorkerUrl) {
