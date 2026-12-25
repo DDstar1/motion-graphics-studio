@@ -3316,16 +3316,16 @@ function Workspace({
       setOpeningSettingsProjectId(null);
     }
   }
-  function startNewProject() {
+  async function startNewProject() {
     const draft = {
       ...newProject("Untitled project", "", { ratio: "16:9", quality: "standard" }),
-      draftOnly: true,
       kind: "motion_graphics" as const,
       clips: [],
     };
     setProjects((current) => [draft, ...current.filter((item) => item.id !== draft.id)]);
     setLoadedProjectId(draft.id);
     setDialog(null);
+    await persistProjectNow(draft);
     navigate({ view: "studio", projectId: draft.id });
   }
   function createProject(p: Project) {

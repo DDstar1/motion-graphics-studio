@@ -61,7 +61,7 @@ export function WorkspaceHeader({
                     ? "Enhance Videos"
                     : route.view === "describe" || (route.view === "studio" && project?.kind === "describe")
                       ? "Describe Videos"
-                      : "Create Stories"}
+                      : "Motion Studio"}
         </Link>
         {project && (
           <>
