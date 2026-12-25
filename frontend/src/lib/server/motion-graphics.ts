@@ -201,7 +201,11 @@ export async function generateSceneVideos(
           prompt: scene?.intent?.slice(0, 200) ?? "Cinematic ambient motion, slow camera movement",
         }),
       });
-      if (!response.ok) throw new Error(`fal.ai queue submit failed for scene ${si.sceneIndex}: HTTP ${response.status}`);
+      if (!response.ok) {
+        const body = await response.text().catch(() => "");
+        console.error(`[motion-render] fal.ai submit failed: HTTP ${response.status} — ${body.slice(0, 500)}`);
+        throw new Error(`fal.ai queue submit failed for scene ${si.sceneIndex}: HTTP ${response.status}`);
+      }
       const queued = await response.json() as { request_id: string; status_url?: string };
       const statusUrl = queued.status_url ?? `https://queue.fal.run/fal-ai/minimax/video-01-live/image-to-video/requests/${queued.request_id}/status`;
       const resultUrl = `https://queue.fal.run/fal-ai/minimax/video-01-live/image-to-video/requests/${queued.request_id}`;
@@ -216,7 +220,11 @@ export async function generateSceneVideos(
       }
       if (!completed) throw new Error(`Scene ${si.sceneIndex} video generation timed out on fal.ai after 10 minutes.`);
       const resultRes = await fetch(resultUrl, { headers: { Authorization: `Key ${falKey}` } });
-      if (!resultRes.ok) throw new Error(`Could not fetch scene ${si.sceneIndex} video result from fal.ai.`);
+      if (!resultRes.ok) {
+        const body = await resultRes.text().catch(() => "");
+        console.error(`[motion-render] fal.ai result fetch failed: HTTP ${resultRes.status} ${resultRes.statusText} — ${body.slice(0, 500)}`);
+        throw new Error(`Could not fetch scene ${si.sceneIndex} video result from fal.ai.`);
+      }
       const result = await resultRes.json() as { video?: { url: string } };
       const videoUrl = result.video?.url;
       if (!videoUrl) throw new Error(`Scene ${si.sceneIndex} video returned no output from fal.ai.`);
