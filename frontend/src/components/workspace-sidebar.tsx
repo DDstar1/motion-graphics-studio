@@ -123,27 +123,6 @@ export function WorkspaceSidebar({
             )}
           </a>
         </nav>
-        <span className="nav-caption">RESOURCES</span>
-        <nav aria-label="Resources">
-          <a
-            href={studioUrl({ view: "library" })}
-            className={`nav-item ${route.view === "library" ? "active" : ""}`}
-            onClick={(event) => {
-              if (
-                !event.ctrlKey &&
-                !event.metaKey &&
-                !event.shiftKey &&
-                !event.altKey
-              ) {
-                event.preventDefault();
-                navigate({ view: "library" });
-              }
-            }}
-          >
-            <ImageIcon size={19} />
-            <span>Reference library</span>
-          </a>
-        </nav>
         <div className="recent-nav">
           <span className="nav-caption">RECENT PROJECTS</span>
           {projectSummaries.slice(0, 4).map((p) => (
