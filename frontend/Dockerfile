@@ -11,7 +11,9 @@ RUN --mount=type=secret,id=public_build_env,target=/app/.env.production npm run 
 
 FROM node:24-bookworm-slim AS runtime
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 \
+    NEXT_PUBLIC_VIDEO_R2_PUBLIC_URL=https://pub-ce43d268a61b4f31bd2ede37d9f2e129.r2.dev \
+    NEXT_PUBLIC_MEDIA_R2_PUBLIC_URL=https://pub-ce43d268a61b4f31bd2ede37d9f2e129.r2.dev
 RUN groupadd --gid 10001 motionweave && useradd --uid 10001 --gid 10001 --create-home motionweave
 COPY --from=build --chown=10001:10001 /app/.next/standalone ./
 COPY --from=build --chown=10001:10001 /app/.next/static ./.next/static

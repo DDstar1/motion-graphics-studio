@@ -419,11 +419,19 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           <div className="motion-mode" role="group" aria-label="Voice-over">
             {[false, true].map(value => <button key={String(value)} type="button" aria-pressed={spoken === value}
               disabled={loading || Boolean(busy) || active} onClick={() => {
-                narrationTouched.current = true;
                 voicePreviewAudio.current?.pause();
                 setVoicePreviewPlaying(false);
                 if (!state.prepared) setBackgroundAudio(value);
                 setSpoken(value);
+                if (value && !narration.trim() && hasBrief) {
+                  setExtractingNarration(true);
+                  void request("/api/motion-graphics/extract-narration", "POST", { brief: project.story }).then(result => {
+                    const extracted = result as { narration?: string };
+                    if (extracted.narration?.trim()) setNarration(extracted.narration);
+                  }).catch(() => {}).finally(() => setExtractingNarration(false));
+                } else {
+                  narrationTouched.current = true;
+                }
               }}>{value ? "With voice-over" : "No voice-over"}</button>)}
           </div>
           {extractingNarration && !spoken && !narrationTouched.current && <p className="motion-hint" role="status">Checking your brief for a script…</p>}

@@ -44,9 +44,13 @@ export async function publicNarrationVoices(): Promise<PublicVoice[]> {
     receipts.data ?? [],
     new Set(provider.map((v: { id: string }) => v.id)),
   );
-  const migrated: PublicVoice[] = (platform.data ?? []).flatMap(voice =>
-    voice.elevenlabs_sync_status === "ready" && provider.some((item: {id: string}) => item.id === voice.elevenlabs_voice_id)
-      ? [{ id: voice.elevenlabs_voice_id, name: voice.name, platformVoiceId: voice.id }] : []);
+  const migrated: PublicVoice[] = (platform.data ?? []).flatMap(voice => {
+    if (voice.elevenlabs_sync_status !== "ready") return [];
+    const pv = provider.find((item: { id: string }) => item.id === voice.elevenlabs_voice_id);
+    if (!pv) return [];
+    return [{ id: voice.elevenlabs_voice_id, name: voice.name, platformVoiceId: voice.id,
+      ...(pv.previewUrl ? { previewUrl: pv.previewUrl } : {}) }];
+  });
   const voices: PublicVoice[] = [
     ...migrated,
     ...shared.filter(voice => !migrated.some(item => item.platformVoiceId === voice.platformVoiceId)).map((voice) => {
@@ -98,6 +102,14 @@ export async function narrationCatalogue(owner?: string) {
       elevenNarrationAvailable(),
       owner ? Promise.all([publicNarrationVoices(), ownedNarrationVoices(owner)]).then(([shared, own]) => [...shared, ...own]) : publicNarrationVoices(),
     ]);
+    const needPreview = voices.filter(v => !v.previewUrl);
+    if (needPreview.length) {
+      const allProvider = await elevenVoices();
+      for (const v of needPreview) {
+        const pv = allProvider.find((p: { id: string; previewUrl?: string }) => p.id === v.id);
+        if (pv?.previewUrl) v.previewUrl = pv.previewUrl;
+      }
+    }
     return {
       available: available && voices.length > 0,
       voices,
