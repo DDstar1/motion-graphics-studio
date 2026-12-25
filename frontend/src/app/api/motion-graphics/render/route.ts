@@ -100,9 +100,10 @@ export async function POST(request: Request) {
           heartbeat = setInterval(() => safeEnqueue(enc.encode("\n")), 15_000);
         };
         const stopHeartbeat = () => clearInterval(heartbeat);
+        const prefs = { animate_scenes_enabled: input.animateScenes };
         const clearPipeline = () =>
           db.from("comfyTR_motion_graphics_projects").update({
-            render_cache: null, updated_at: new Date().toISOString(),
+            render_cache: prefs, updated_at: new Date().toISOString(),
           }).eq("project_id", input.projectId).eq("owner_id", user.id);
         try {
           startHeartbeat();
@@ -111,7 +112,7 @@ export async function POST(request: Request) {
           const pipelineStartedAt = new Date().toISOString();
           const persistStep = (step: string) =>
             db.from("comfyTR_motion_graphics_projects").update({
-              render_cache: { pipeline_step: step, pipeline_started_at: pipelineStartedAt },
+              render_cache: { ...prefs, pipeline_step: step, pipeline_started_at: pipelineStartedAt },
               updated_at: new Date().toISOString(),
             }).eq("project_id", input.projectId).eq("owner_id", user.id);
 
@@ -172,7 +173,7 @@ export async function POST(request: Request) {
               { distinctId: user.id, sessionId: input.projectId, traceId: crypto.randomUUID() });
 
             await db.from("comfyTR_motion_graphics_projects").update({
-              render_cache: { sceneImages, sceneVideos, backgroundAudio, files, instruction: input.instruction, animateScenes: input.animateScenes, bgAudio, pipeline_step: "source", pipeline_started_at: pipelineStartedAt } satisfies CachedRender & { pipeline_step: string; pipeline_started_at: string },
+              render_cache: { ...prefs, sceneImages, sceneVideos, backgroundAudio, files, instruction: input.instruction, animateScenes: input.animateScenes, bgAudio, pipeline_step: "source", pipeline_started_at: pipelineStartedAt } satisfies CachedRender & { pipeline_step: string; pipeline_started_at: string } & Record<string, unknown>,
               updated_at: new Date().toISOString(),
             }).eq("project_id", input.projectId).eq("owner_id", user.id);
           }
@@ -193,7 +194,7 @@ export async function POST(request: Request) {
             references: references.slice(0, 8).map(ref => ({ id: ref.id, storagePath: ref.storagePath })),
             sceneImages, sceneVideos, words, plan, instruction: input.instruction, backgroundAudioEnabled: bgAudio, backgroundAudio });
 
-          await db.from("comfyTR_motion_graphics_projects").update({ render_cache: null, updated_at: new Date().toISOString() })
+          await db.from("comfyTR_motion_graphics_projects").update({ render_cache: prefs, updated_at: new Date().toISOString() })
             .eq("project_id", input.projectId).eq("owner_id", user.id);
           stopHeartbeat();
           safeEnqueue(enc.encode(JSON.stringify({ ...result, status: "queued" }) + "\n"));

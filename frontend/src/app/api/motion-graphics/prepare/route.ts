@@ -8,11 +8,11 @@ import { apiError, authorizedProject, checkOrigin } from "../shared";
 export const runtime = "nodejs";
 export const maxDuration = 240;
 const ttsSchema = z.object({ projectId: z.uuid(), narration: z.string().trim().min(1).max(5000),
-  voiceId: z.string().min(1).max(100), backgroundAudioEnabled: z.boolean().default(true), confirmed: z.literal(true) }).strict();
+  voiceId: z.string().min(1).max(100), backgroundAudioEnabled: z.boolean().default(true), animateScenes: z.boolean().default(false), confirmed: z.literal(true) }).strict();
 const voiceoverSchema = z.object({ projectId: z.uuid(), voiceoverSoundId: z.uuid(),
-  backgroundAudioEnabled: z.boolean().default(true), confirmed: z.literal(true) }).strict();
+  backgroundAudioEnabled: z.boolean().default(true), animateScenes: z.boolean().default(false), confirmed: z.literal(true) }).strict();
 const visualSchema = z.object({ projectId: z.uuid(), duration: z.number().int().min(1).max(300),
-  backgroundAudioEnabled: z.boolean().default(false), confirmed: z.literal(true) }).strict();
+  backgroundAudioEnabled: z.boolean().default(false), animateScenes: z.boolean().default(false), confirmed: z.literal(true) }).strict();
 const schema = z.union([ttsSchema, voiceoverSchema, visualSchema]);
 
 export async function POST(request: Request) {
@@ -58,7 +58,8 @@ export async function POST(request: Request) {
     const saved = await db.from("comfyTR_motion_graphics_projects").upsert({
       project_id: input.projectId, owner_id: user.id, narration_text: narrationText, voice_id: voiceId,
       narration_sound_id: soundId, narration_manifest: manifest, creative_plan: plan,
-      background_audio_enabled: input.backgroundAudioEnabled, render_cache: null,
+      background_audio_enabled: input.backgroundAudioEnabled,
+      render_cache: input.animateScenes ? { animate_scenes_enabled: true } : null,
       updated_at: new Date().toISOString(),
     }, { onConflict: "project_id" });
     if (saved.error) throw saved.error;

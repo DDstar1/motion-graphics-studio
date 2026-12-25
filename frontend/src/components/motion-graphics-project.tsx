@@ -22,7 +22,7 @@ type Voice = { id: string; name: string; previewUrl?: string };
 type Plan = { title: string; visualDirection: string; selectedSkills?: string[]; scenes: Array<{ title: string; intent: string; startWord: number; endWord: number; onScreenText: string; visual: string; animate?: boolean }>; suggestedReferences: Array<{ name: string; description: string; category: "Character"|"Location"|"Object" }> };
 type Version = { id: string; revision: number; instruction: string; status: string; progress: number; repairAttempt: number; error: string | null; createdAt: string; videoUrl: string | null };
 type DeviceImage = { description?: string; id: string; name: string; url: string };
-type State = { duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; freeMotionRendersRemaining?: number; pipelineStep?: string | null; plan: Plan | null; versions: Version[] };
+type State = { duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; animateScenesEnabled?: boolean; freeMotionRendersRemaining?: number; pipelineStep?: string | null; plan: Plan | null; versions: Version[] };
 const empty: State = { prepared: false, narration: null, voiceId: null, plan: null, versions: [] };
 
 export function MotionGraphicsProject({ project, references, onBack, accessToken, onDetach, onSaveBrief }: {
@@ -134,6 +134,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
       if (value.pipelineStep) { setPipelineStep(value.pipelineStep as PipelineStep); setBusy("render"); }
       if (value.voiceId && !narrationTouched.current) setVoiceId(value.voiceId);
       if (value.prepared && value.backgroundAudioEnabled !== undefined) setBackgroundAudio(value.backgroundAudioEnabled);
+      if (value.prepared && value.animateScenesEnabled !== undefined) setAnimateScenes(value.animateScenesEnabled);
       if (!narrationTouched.current) {
         setSpoken(Boolean(value.narration));
         setNarration(value.narration ?? "");
@@ -263,7 +264,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     narrationTouched.current = true;
     setError(""); setBusy("prepare");
     try {
-      const result = await request("/api/motion-graphics/prepare", "POST", { projectId: project.id, ...(spoken ? { narration: narration.trim(), voiceId } : { duration: seconds }), backgroundAudioEnabled: backgroundAudio, confirmed: true });
+      const result = await request("/api/motion-graphics/prepare", "POST", { projectId: project.id, ...(spoken ? { narration: narration.trim(), voiceId } : { duration: seconds }), backgroundAudioEnabled: backgroundAudio, animateScenes, confirmed: true });
       setPlanBrief(project.story);
       requestAnimationFrame(() => review.current?.focus());
       setState(current => ({ ...current, prepared: true, narration: result.narration, duration: result.manifest.duration, voiceId: spoken ? voiceId : null, plan: result.plan }));
