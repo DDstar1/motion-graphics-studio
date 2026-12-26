@@ -84,6 +84,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   const [imageError, setImageError] = useState("");
   const [removingId, setRemovingId] = useState<string | null>(null);
   const active = state.versions.some(version => version.status === "queued" || version.status === "rendering" || (version as any).repairState === "queued" || (version as any).repairState === "running" || (version as any).repairState === "submitted");
+  const creatingVideo = active || busy === "render" || busy === "revise" || Boolean(state.pipelineStep);
   const request = useCallback(async (path: string, method: "GET"|"POST"|"PATCH"|"DELETE", body?: unknown) => {
     const token = await accessToken();
     const form = body instanceof FormData;
@@ -329,14 +330,14 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   function renderVersionEditor(version: Version) {
     return version.status === "completed" ? (
               editingVersionId === version.id ? <>
-                <textarea aria-label={`Changes for video version ${version.revision}`} value={versionInstruction} onChange={e => setVersionInstruction(e.target.value)} maxLength={1200} rows={2} placeholder="Describe a change…" />
+                <textarea disabled={creatingVideo} aria-label={`Changes for video version ${version.revision}`} value={versionInstruction} onChange={e => setVersionInstruction(e.target.value)} maxLength={1200} rows={2} placeholder="Describe a change…" />
                 <div className="motion-version-edit-actions">
-                  <button type="button" className="secondary-button" disabled={locked || stale || !versionInstruction.trim()} onClick={() => void render(versionInstruction.trim(), version.id)}>
+                  <button type="button" className="secondary-button" disabled={creatingVideo || locked || stale || !versionInstruction.trim()} onClick={() => void render(versionInstruction.trim(), version.id)}>
                     {busy === "revise" ? <LoaderCircle className="motion-spin" size={14} /> : <RefreshCw size={13} />} Create new version
                   </button>
-                  <button type="button" className="motion-version-cancel" onClick={() => { setEditingVersionId(null); setVersionInstruction(""); }}>Cancel</button>
+                  <button type="button" className="motion-version-cancel" disabled={creatingVideo} onClick={() => { setEditingVersionId(null); setVersionInstruction(""); }}>Cancel</button>
                 </div>
-              </> : <button type="button" className="motion-version-edit-btn" onClick={() => { setEditingVersionId(version.id); setVersionInstruction(""); }}>
+              </> : <button type="button" className="motion-version-edit-btn" disabled={creatingVideo} onClick={() => { setEditingVersionId(version.id); setVersionInstruction(""); }}>
                 <PenLine size={13} /> Edit this version
               </button>
             ) : null;
@@ -370,12 +371,13 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
             </li>)}
         </ol>
         <p className="motion-stage-guide">{!hasBrief ? "Start with your idea. You can add brand references and choose timing in the next step." : active ? "Your video is being created. Follow the progress below; you can return to this project later." : stale ? "Your settings have changed. Update the scene plan before rendering a new video." : state.prepared ? "Review each scene below, then choose your render options. Your existing versions stay available." : "Add optional brand references, then choose a duration or voice-over. You’ll review the scenes before rendering."}</p>
+        {creatingVideo && <p className="motion-graphics-muted" role="status">Editing is paused while your video is being created.</p>}
         {!hasBrief && <section className="motion-panel motion-brief-entry">
           <h2><PenLine size={18} /> Describe your video</h2>
           <p className="motion-graphics-muted">What should this motion video show? Describe the concept, scenes, text, or story in your own words. We’ll turn it into a structured plan.</p>
-          <textarea autoFocus aria-label="Your video idea" value={rawPrompt} onChange={event => setRawPrompt(event.target.value)} maxLength={50000} rows={8} placeholder="e.g. A 30-second product launch video for wireless headphones. Start with the logo on a dark background, show three features with bold text and icons, end with the price and a call to action." />
+          <textarea disabled={creatingVideo} autoFocus aria-label="Your video idea" value={rawPrompt} onChange={event => setRawPrompt(event.target.value)} maxLength={50000} rows={8} placeholder="e.g. A 30-second product launch video for wireless headphones. Start with the logo on a dark background, show three features with bold text and icons, end with the price and a call to action." />
           <div className="motion-graphics-actions">
-            <button type="button" className="primary-button" disabled={!rawPrompt.trim() || savingBriefPrompt} onClick={async () => {
+            <button type="button" className="primary-button" disabled={creatingVideo || !rawPrompt.trim() || savingBriefPrompt} onClick={async () => {
               setError("");
               setSavingBriefPrompt(true);
               try { await onSaveBrief(rawPrompt.trim()); } catch { setError("Could not save your brief. Try again."); }
@@ -386,21 +388,21 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
         {loadError && hasBrief && <div role="alert" className="motion-graphics-error">Couldn’t open this project. {loadError} <button type="button" className="secondary-button" onClick={() => setReload(n => n+1)}>Try again</button></div>}
         {hasBrief && <div className="motion-setup">
         <section className="motion-panel motion-brief-summary motion-graphics-brief-panel" aria-labelledby="motion-graphics-brief-title">
-          <div className="motion-graphics-brief-heading"><div className="motion-section-heading"><span className="motion-section-number" aria-hidden="true">01</span><div><h2 id="motion-graphics-brief-title">Project brief</h2><p>The idea and direction for your video.</p></div></div>{!editingBrief && <button type="button" className="text-button motion-brief-edit" onClick={() => setEditingBrief(true)}><PenLine size={14} aria-hidden="true" />Edit brief</button>}</div>
-          {editingBrief ? <><textarea aria-label="Project brief" value={brief} onChange={event => setBrief(event.target.value)} maxLength={50000} rows={7} />
-            <div className="motion-graphics-actions"><button type="button" className="secondary-button" disabled={busy === "brief"} onClick={() => { setBrief(project.story); setEditingBrief(false); }}>Cancel</button><button type="button" className="primary-button" disabled={busy === "brief" || !brief.trim()} onClick={() => void saveBrief()}>{busy === "brief" ? <LoaderCircle className="motion-spin" size={15} /> : <Check size={15} />}Save brief</button></div>
+          <div className="motion-graphics-brief-heading"><div className="motion-section-heading"><span className="motion-section-number" aria-hidden="true">01</span><div><h2 id="motion-graphics-brief-title">Project brief</h2><p>The idea and direction for your video.</p></div></div>{!editingBrief && <button type="button" className="text-button motion-brief-edit" disabled={creatingVideo} onClick={() => setEditingBrief(true)}><PenLine size={14} aria-hidden="true" />Edit brief</button>}</div>
+          {editingBrief ? <><textarea disabled={creatingVideo} aria-label="Project brief" value={brief} onChange={event => setBrief(event.target.value)} maxLength={50000} rows={7} />
+            <div className="motion-graphics-actions"><button type="button" className="secondary-button" disabled={creatingVideo || busy === "brief"} onClick={() => { setBrief(project.story); setEditingBrief(false); }}>Cancel</button><button type="button" className="primary-button" disabled={creatingVideo || busy === "brief" || !brief.trim()} onClick={() => void saveBrief()}>{busy === "brief" ? <LoaderCircle className="motion-spin" size={15} /> : <Check size={15} />}Save brief</button></div>
           </> : <><p className="motion-graphics-brief">{briefPreview}</p>{briefIsLong && <button type="button" className="motion-graphics-read-more" aria-expanded={briefExpanded} onClick={() => setBriefExpanded(value => !value)}>{briefExpanded ? "Read less" : "Read more"}</button>}</>}
         </section>
         <section className="motion-panel motion-reference-section" aria-labelledby="motion-reference-title">
           <div className="motion-section-heading"><span className="motion-section-number" aria-hidden="true">02</span><div><h2 id="motion-reference-title">Reference images <span className="motion-graphics-count">{imageCount}/8</span></h2><p>Optional. Add your logo, products, or visual references.</p></div></div>
-          <input hidden type="file" multiple accept="image/jpeg,image/png,image/webp" ref={picker}
+          <input disabled={creatingVideo} hidden type="file" multiple accept="image/jpeg,image/png,image/webp" ref={picker}
             onChange={event => {
               const files = Array.from(event.target.files ?? []);
               event.target.value = "";
               void uploadImages(files);
             }} />
           <div className="motion-graphics-actions">
-            <button type="button" className="secondary-button" disabled={locked || imageCount >= 8} onClick={() => picker.current?.click()}>
+            <button type="button" className="secondary-button" disabled={creatingVideo || locked || imageCount >= 8} onClick={() => picker.current?.click()}>
               {busy === "upload" ? <LoaderCircle className="motion-spin" size={16}/> : <Upload size={16}/>}
               {busy === "upload" ? "Uploading…" : "Upload from device"}
             </button>
@@ -413,23 +415,23 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
                 <strong>{ref.name}</strong>
                 {ref.description && <span className="motion-image-description">{ref.description}</span>}
                 {!project.referenceIds.includes(ref.id) && <button type="button" className="motion-graphics-read-more"
-                  disabled={locked} aria-label={`${ref.description ? "Edit" : "Add"} image brief for ${ref.name}`}
+                  disabled={creatingVideo || locked} aria-label={`${ref.description ? "Edit" : "Add"} image brief for ${ref.name}`}
                   onClick={() => { setImageError(""); setImageDraft({ image: ref, text: ref.description ?? "" }); }}>
                   {ref.description ? "Edit image brief" : "+ Add image brief"}
                 </button>}
               </figcaption>
-              <button type="button" disabled={Boolean(busy || loading || loadError || active || editingBrief || imageDraft)} aria-label={`Remove ${ref.name} from project`} onClick={() => void removeImage(ref.id)}><X size={16}/></button>
+              <button type="button" disabled={creatingVideo || Boolean(busy || loading || loadError || active || editingBrief || imageDraft)} aria-label={`Remove ${ref.name} from project`} onClick={() => void removeImage(ref.id)}><X size={16}/></button>
             </figure>)}
           </div>}
           {imageDraft && <div className="motion-image-editor">
             <label className="motion-graphics-label" htmlFor="motion-image-brief">Image brief for {imageDraft.image.name}</label>
             <textarea autoFocus id="motion-image-brief" rows={4} maxLength={1000} value={imageDraft.text}
-              disabled={Boolean(busy)} placeholder="How should we use this image? For example, show this logo on the final screen."
+              disabled={creatingVideo || Boolean(busy)} placeholder="How should we use this image? For example, show this logo on the final screen."
               onChange={event => setImageDraft({ ...imageDraft, text: event.target.value })} />
             <div className="motion-graphics-actions">
-              <button type="button" className="secondary-button" disabled={Boolean(busy)}
+              <button type="button" className="secondary-button" disabled={creatingVideo || Boolean(busy)}
                 onClick={() => { setImageDraft(null); setImageError(""); }}>Cancel</button>
-              <button type="button" className="primary-button" disabled={Boolean(busy) || imageDraft.text.trim() === (imageDraft.image.description ?? "")}
+              <button type="button" className="primary-button" disabled={creatingVideo || Boolean(busy) || imageDraft.text.trim() === (imageDraft.image.description ?? "")}
                 onClick={() => void saveImageBrief()}>{busy === "image-brief" ? "Saving…" : "Save image brief"}</button>
             </div>
           </div>}
@@ -439,7 +441,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           <div className="motion-section-heading"><span className="motion-section-number" aria-hidden="true">03</span><div><h2 id="motion-timing-title">Timing &amp; voice-over</h2><p>Choose how your story is told and how long it runs.</p></div></div>
           <div className="motion-mode" role="group" aria-label="Voice-over">
             {[false, true].map(value => <button key={String(value)} type="button" aria-pressed={spoken === value}
-              disabled={loading || Boolean(busy) || active} onClick={() => {
+              disabled={creatingVideo || loading || Boolean(busy) || active} onClick={() => {
                 voicePreviewAudio.current?.pause();
                 setVoicePreviewPlaying(false);
                 if (!state.prepared) setBackgroundAudio(value);
@@ -458,19 +460,19 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           {extractingNarration && !spoken && !narrationTouched.current && <p className="motion-hint" role="status">Checking your brief for a script…</p>}
           {!spoken ? <>
             <label className="motion-graphics-label" htmlFor="motion-duration">Duration in seconds</label>
-            <input id="motion-duration" type="number" min="1" max="300" step="1" value={duration} disabled={loading || Boolean(busy)}
+            <input id="motion-duration" type="number" min="1" max="300" step="1" value={duration} disabled={creatingVideo || loading || Boolean(busy)}
               onChange={event => { narrationTouched.current = true; setDuration(event.target.value); }} />
             <p className="motion-hint">Use visuals and text to tell your story. You can add music and sound effects after reviewing the scenes.</p>
           </> : <>
 
           <label className="motion-graphics-label" htmlFor="motion-narration">Script</label><span className="motion-limit">{narration.length} / 5,000</span>
-          <textarea disabled={busy === "prepare"} id="motion-narration" value={narration} onChange={event => { narrationTouched.current = true; setNarration(event.target.value); }} maxLength={5000} rows={6} placeholder={extractingNarration ? "Extracting narration…" : "Type or paste exactly what the narrator should say…"} />
+          <textarea disabled={creatingVideo || busy === "prepare"} id="motion-narration" value={narration} onChange={event => { narrationTouched.current = true; setNarration(event.target.value); }} maxLength={5000} rows={6} placeholder={extractingNarration ? "Extracting narration…" : "Type or paste exactly what the narrator should say…"} />
           {extractingNarration && <p className="motion-graphics-muted motion-graphics-extracting" role="status"><LoaderCircle className="motion-spin" size={14} /> Extracting from brief…</p>}
-          <div className="motion-graphics-form-row"><label className="motion-graphics-label" htmlFor="motion-voice">Narrator</label><div className="motion-voice-picker"><select disabled={loading || busy === "prepare"} id="motion-voice" value={voiceId} onChange={event => { narrationTouched.current = true; setVoiceId(event.target.value); }}><option value="">Choose a voice</option>{voices.map(voice => <option key={voice.id} value={voice.id}>{voice.name}</option>)}</select><VoicePreviewButton className={`motion-voice-preview${voicePreviewPlaying ? " is-playing" : ""}`} name={selectedVoice?.name ?? "selected voice"} isPlaying={voicePreviewPlaying} isLoading={voicePreviewLoading} disabled={!selectedVoice?.previewUrl} onClick={() => void toggleVoicePreview()} /><audio ref={voicePreviewAudio} src={selectedVoice?.previewUrl} preload="none" onEnded={() => setVoicePreviewPlaying(false)} onPause={() => setVoicePreviewPlaying(false)} /></div></div>
+          <div className="motion-graphics-form-row"><label className="motion-graphics-label" htmlFor="motion-voice">Narrator</label><div className="motion-voice-picker"><select disabled={creatingVideo || loading || busy === "prepare"} id="motion-voice" value={voiceId} onChange={event => { narrationTouched.current = true; setVoiceId(event.target.value); }}><option value="">Choose a voice</option>{voices.map(voice => <option key={voice.id} value={voice.id}>{voice.name}</option>)}</select><VoicePreviewButton className={`motion-voice-preview${voicePreviewPlaying ? " is-playing" : ""}`} name={selectedVoice?.name ?? "selected voice"} isPlaying={voicePreviewPlaying} isLoading={voicePreviewLoading} disabled={creatingVideo || !selectedVoice?.previewUrl} onClick={() => void toggleVoicePreview()} /><audio ref={voicePreviewAudio} src={selectedVoice?.previewUrl} preload="none" onEnded={() => setVoicePreviewPlaying(false)} onPause={() => setVoicePreviewPlaying(false)} /></div></div>
           {voiceError && <p role="alert">{voiceError} <button className="text-button" onClick={() => setReload(n => n+1)}>Retry</button></p>}
           </>}
           <p id="motion-setup-hint" className="motion-hint" role="status">{hint}</p>
-          <div className="motion-graphics-actions"><button type="button" className="primary-button" aria-describedby="motion-setup-hint" disabled={locked || (spoken ? !narration.trim() || !selectedVoice : !validDuration)} onClick={() => void prepare()}>{busy === "prepare" ? <LoaderCircle className="motion-spin" size={16} /> : <Sparkles size={16} />}{busy === "prepare" ? "Preparing scenes…" : !spoken ? (state.prepared ? "Update scene plan" : "Create scene plan") : state.prepared ? "Update voice-over & plan" : "Create voice-over & plan"}</button></div>
+          <div className="motion-graphics-actions"><button type="button" className="primary-button" aria-describedby="motion-setup-hint" disabled={creatingVideo || locked || (spoken ? !narration.trim() || !selectedVoice : !validDuration)} onClick={() => void prepare()}>{busy === "prepare" ? <LoaderCircle className="motion-spin" size={16} /> : <Sparkles size={16} />}{busy === "prepare" ? "Preparing scenes…" : !spoken ? (state.prepared ? "Update scene plan" : "Create scene plan") : state.prepared ? "Update voice-over & plan" : "Create voice-over & plan"}</button></div>
         </section>
         </div>}
         {error && busy !== "render" && busy !== "revise" && <p ref={alert} tabIndex={-1} className="motion-graphics-error" role="alert">{error}</p>}
@@ -482,13 +484,13 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           <h3>Render options</h3>
           <p className="motion-graphics-muted">Choose the finishing touches, then create your video.</p>
           <div className="motion-options">
-          <label className="motion-graphics-toggle"><input type="checkbox" checked={backgroundAudio} disabled={busy === "render" || busy === "revise"} onChange={event => setBackgroundAudio(event.target.checked)} /><Music size={15} /> Music &amp; effects</label>
-          <label className="motion-graphics-toggle"><input type="checkbox" checked={animateScenes} disabled={busy === "render" || busy === "revise"} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds</label>
+          <label className="motion-graphics-toggle"><input type="checkbox" checked={backgroundAudio} disabled={creatingVideo} onChange={event => setBackgroundAudio(event.target.checked)} /><Music size={15} /> Music &amp; effects</label>
+          <label className="motion-graphics-toggle"><input type="checkbox" checked={animateScenes} disabled={creatingVideo} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds</label>
 
           </div>
           {pipelineStep || active ? <PipelineProgress step={pipelineStep ?? "done"} detail={pipelineDetail} animateScenes={animateScenes} backgroundAudio={backgroundAudio} active={active} progress={state.versions.find(v => v.status === "queued" || v.status === "rendering")?.progress} /> : (
             <div className="motion-render-action">
-              <button type="button" className="primary-button motion-render-button" disabled={locked || stale || !state.prepared} onClick={() => void render()}>
+              <button type="button" className="primary-button motion-render-button" disabled={creatingVideo || locked || stale || !state.prepared} onClick={() => void render()}>
                 <Play size={18} />
                 {state.versions.length ? "Create another video" : "Create video"}
               </button>
