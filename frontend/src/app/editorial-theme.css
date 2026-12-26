@@ -8,9 +8,9 @@
   --muted: #62675f;
   --border: #deddd3;
   --control-border: #a8aca1;
-  --olive: #2954cb;
-  --olive-dark: #2044aa;
-  --olive-light: #e6edff;
+  --olive: #c14920;
+  --olive-dark: #a73915;
+  --olive-light: #fff0e8;
   --ochre: #be4b24;
   --ochre-light: #fff0e8;
   --accent: #c14920;
@@ -75,7 +75,7 @@
   background: #eeeee5;
 }
 .create-banner {
-  background: #e6edff;
+  background: #fff0e8;
   border-color: #d2dcf7;
   border-radius: 9px;
 }
@@ -93,7 +93,7 @@
   letter-spacing: -0.05em;
 }
 .create-banner p {
-  color: #4e5a75;
+  color: #62675f;
   max-width: 400px;
   font-size: 14px;
 }
@@ -162,25 +162,26 @@
   color: #2954cb;
 }
 .motion-steps [aria-current] span {
-  color: #fff;
-  background: #2954cb;
+  color: #20221f;
+  background: #f06b3d;
 }
 .motion-steps [data-done="true"] span {
   color: #2044aa;
   background: #e6edff;
 }
 .motion-mode button[aria-pressed="true"] {
-  background: #e6edff;
-  border-color: #2954cb;
-  color: #2044aa;
+  background: #fff0e8;
+  border-color: #edb79f;
+  color: #a73915;
 }
 .motion-graphics-project .primary-button {
-  background: #2954cb;
-  border-color: #2954cb;
-  color: #fff;
+  background: #f06b3d;
+  border-color: #f06b3d;
+  color: #20221f;
 }
 .motion-graphics-project .primary-button:hover:not(:disabled) {
-  background: #2044aa;
+  background: #fa845b;
+  border-color: #fa845b;
 }
 .motion-hint,
 .motion-graphics-muted,
@@ -299,6 +300,7 @@
 .motion-graphics-project .motion-panel {
   padding: clamp(22px, 3cqw, 34px);
   border: 1px solid #d6d8cd;
+  border-top: 3px solid #b6c7f1;
   border-radius: 12px;
   box-shadow: 0 5px 18px #38372805;
 }
@@ -353,8 +355,9 @@
   margin-top: 30px;
   padding: 24px;
   border: 1px solid #d2dcf7;
+  border-top: 3px solid #b6c7f1;
   border-radius: 9px;
-  background: #f0f4ff;
+  background: #f7f6ef;
 }
 .motion-render-settings h3 {
   margin: 0 0 7px;
@@ -413,4 +416,25 @@
   .motion-graphics-project .motion-graphics-brief-heading {
     flex-direction: column;
   }
+}
+
+/* Orange carries the action hierarchy; blue remains an edge, marker or focus accent. */
+.app-shell .button.primary,
+.modal .button.primary {
+  background: #f06b3d;
+  border-color: #f06b3d;
+  color: #20221f;
+}
+.app-shell .button.primary:hover:not(:disabled):not([aria-disabled="true"]),
+.modal .button.primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #fa845b;
+  border-color: #fa845b;
+}
+.app-shell :is(button, a, input, textarea, select):focus-visible,
+.modal :is(button, a, input, textarea, select):focus-visible {
+  outline-color: #2954cb;
+}
+.nav-item.active,
+.nav-item.nav-primary.active {
+  box-shadow: inset 3px 0 #b6c7f1;
 }
