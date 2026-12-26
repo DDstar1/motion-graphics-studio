@@ -1,124 +1,257 @@
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUpRight,
   Check,
-  ImagePlus,
-  Wand2,
+  Layers,
+  Sparkles,
 } from "lucide-react";
 import LandingAuthButton from "@/components/landing-auth-button";
 import LandingFooter from "@/components/landing-footer";
 import LandingNav from "@/components/landing-nav";
-import styles from "./landing.module.css";
+import MotionHero from "@/components/motion-hero";
+import styles from "./motion-home.module.css";
 
-export default async function Home() {
+const projects = [
+  {
+    name: "Charlie’s Gym",
+    category: "Brand promo",
+    file: "charlies-gym",
+    number: "01",
+  },
+  {
+    name: "Tradologie",
+    category: "Product story",
+    file: "tradologie-promo",
+    number: "02",
+  },
+  {
+    name: "GlowUp Skincare",
+    category: "Product launch",
+    file: "glowup-skincare",
+    number: "03",
+  },
+];
+
+export default function Home() {
   return (
     <main className={styles.page}>
+      <a className={styles.skip} href="#main-content">
+        Skip to content
+      </a>
       <LandingNav />
-
-      <section className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>
-            <span /> AI-powered motion graphics
-          </p>
-          <h1>
-            One brief. <em>A fully rendered motion video.</em>
-          </h1>
-          <p className={styles.lede}>
-            Create animated promos, explainers, and product stories from a
-            simple text brief. Weavemotion plans the scenes, generates narration,
-            and renders a polished motion graphics video.
-          </p>
-          <div className={styles.heroActions}>
-            <LandingAuthButton className={styles.primary}>
-              Get started free <ArrowRight size={18} />
-            </LandingAuthButton>
-            <a href="#how-it-works" className={styles.secondary}>
-              See how it works
-            </a>
+      <section
+        className={styles.hero}
+        id="main-content"
+        aria-labelledby="hero-title"
+      >
+        <div className={styles.heroTop}>
+          <span>
+            <i /> THE MOTION GRAPHICS STUDIO
+          </span>
+          <span>BIG IDEAS. IN MOTION.</span>
+        </div>
+        <div className={styles.heroGrid}>
+          <div className={styles.heroCopy}>
+            <h1 id="hero-title">
+              Good ideas
+              <br />
+              deserve to
+              <br />
+              <span>move.</span>
+              <span className={styles.asterisk} aria-hidden="true">
+                ✷
+              </span>
+            </h1>
+            <p>
+              Turn a simple brief into a motion graphics video. Your story, your
+              brand — brought to life with AI.
+            </p>
+            <div className={styles.actions}>
+              <LandingAuthButton className={styles.primary}>
+                Start creating <ArrowUpRight size={19} />
+              </LandingAuthButton>
+              <a className={styles.textLink} href="#examples">
+                Explore the work <ArrowDown size={16} />
+              </a>
+            </div>
+            <div className={styles.heroNote}>
+              <Check size={13} /> Free to start <span>•</span> 3 free motion
+              renders
+            </div>
           </div>
+          <MotionHero />
+        </div>
+        <div className={styles.heroBottom}>
+          <span>FROM FIRST THOUGHT TO FINAL FRAME</span>
+          <span>
+            SCROLL TO EXPLORE <ArrowDown size={13} />
+          </span>
         </div>
       </section>
-
-      <section className={styles.how} id="how-it-works">
-        <div className={styles.sectionHeading} data-process-heading>
-          <p className={styles.eyebrow}>
-            <span /> How it works
-          </p>
-          <h2>
-            Describe it. Review it. Render it.
+      <div
+        className={styles.ticker}
+        aria-label="Create brand films, product launches, social content and explainers"
+      >
+        <div>
+          {[0, 1].map((n) => (
+            <span key={n} aria-hidden={n === 1}>
+              BRAND FILMS <b>✷</b> PRODUCT LAUNCHES <b>✷</b> SOCIAL CONTENT{" "}
+              <b>✷</b> EXPLAINERS <b>✷</b>{" "}
+            </span>
+          ))}
+        </div>
+      </div>
+      <section
+        className={styles.work}
+        id="examples"
+        aria-labelledby="work-title"
+      >
+        <div className={styles.sectionTop}>
+          <span className={styles.label}>01 / IN THE WILD</span>
+          <span className={styles.label}>MADE WITH WEAVEMOTION</span>
+        </div>
+        <div className={styles.sectionHeading}>
+          <h2 id="work-title">
+            Less imagining.
+            <br />
+            <span>More making.</span>
           </h2>
-          <p className={styles.sectionCopy}>
-            Write a brief, upload reference images, and let Weavemotion handle
-            the rest — scene planning, narration, music, and final render.
-          </p>
-        </div>
-        <div className={styles.motionGrid}>
-          <div className={styles.toolCard}>
-            <span className={styles.toolIcon}><Wand2 size={24} /></span>
-            <strong>1. Write a brief</strong>
-            <p>Describe what you want — a gym promo, a product launch, an explainer.</p>
-          </div>
-          <div className={styles.toolCard}>
-            <span className={styles.toolIcon}><ImagePlus size={24} /></span>
-            <strong>2. Add references</strong>
-            <p>Upload logos, product shots, or brand images to guide the visuals.</p>
-          </div>
-          <div className={styles.toolCard}>
-            <span className={styles.toolIcon}><Check size={24} /></span>
-            <strong>3. Review & render</strong>
-            <p>Preview the scene plan, choose narration, then submit for rendering.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.motionShowcase} id="examples" aria-labelledby="motion-showcase-title">
-        <div className={styles.examplesHeading}>
-          <p className={styles.eyebrow}>
-            <span /> Made with Weavemotion
-          </p>
-          <h2 id="motion-showcase-title">See what people are creating.</h2>
           <p>
-            Animated promos and explainers — all from a simple text brief.
+            A gym. A marketplace. A skincare brand.
+            <br />
+            Different stories. One creative starting point.
           </p>
         </div>
-        <div className={styles.motionGrid}>
-          <article className={styles.motionCard}>
-            <video controls playsInline preload="none" poster="/landing/motion/charlies-gym.jpg" aria-label="Motion graphics showcase: Charlie's Gym">
-              <source src="https://pub-ce43d268a61b4f31bd2ede37d9f2e129.r2.dev/videos/showcase/charlies-gym.mp4" type="video/mp4" />
-              Your browser does not support HTML video.
-            </video>
-            <div className={styles.motionCardCopy}><h3>Charlie&apos;s Gym</h3><p>Gym promotion</p></div>
-          </article>
-          <article className={styles.motionCard}>
-            <video controls playsInline preload="none" poster="/landing/motion/tradologie-promo.jpg" aria-label="Motion graphics showcase: Tradologie">
-              <source src="https://pub-ce43d268a61b4f31bd2ede37d9f2e129.r2.dev/videos/showcase/tradologie-promo.mp4" type="video/mp4" />
-              Your browser does not support HTML video.
-            </video>
-            <div className={styles.motionCardCopy}><h3>Tradologie</h3><p>Platform promotion</p></div>
-          </article>
-          <article className={styles.motionCard}>
-            <video controls playsInline preload="none" poster="/landing/motion/glowup-skincare.jpg" aria-label="Motion graphics showcase: GlowUp Skincare">
-              <source src="https://pub-ce43d268a61b4f31bd2ede37d9f2e129.r2.dev/videos/showcase/glowup-skincare.mp4" type="video/mp4" />
-              Your browser does not support HTML video.
-            </video>
-            <div className={styles.motionCardCopy}><h3>GlowUp Skincare</h3><p>Skincare promotion</p></div>
-          </article>
+        <div className={styles.projects}>
+          {projects.map((project) => (
+            <article className={styles.project} key={project.file}>
+              <div className={styles.projectMedia}>
+                <video
+                  controls
+                  playsInline
+                  preload="none"
+                  poster={`/landing/motion/${project.file}.jpg`}
+                  aria-label={`Motion graphics showcase: ${project.name}`}
+                >
+                  <source
+                    src={`https://pub-ce43d268a61b4f31bd2ede37d9f2e129.r2.dev/videos/showcase/${project.file}.mp4`}
+                    type="video/mp4"
+                  />
+                  Your browser does not support HTML video.
+                </video>
+              </div>
+              <div className={styles.projectCaption}>
+                <div>
+                  <span>{project.category}</span>
+                  <h3>{project.name}</h3>
+                </div>
+                <span className={styles.projectNumber}>/{project.number}</span>
+              </div>
+            </article>
+          ))}
         </div>
-        <a href="/studio" className={styles.motionCta}>Create your first video <ArrowRight size={17} /></a>
       </section>
-
-      <section className={styles.waitlistSection} id="get-started">
-        <div className={styles.waitlistIntro}>
-          <p className={styles.eyebrow}>
-            <span /> Free to start
-          </p>
-          <h2>Start creating with Weavemotion today.</h2>
+      <section
+        className={styles.process}
+        id="how-it-works"
+        aria-labelledby="process-title"
+      >
+        <div className={styles.sectionTop}>
+          <span className={styles.label}>02 / THE PROCESS</span>
+          <Layers size={20} />
+        </div>
+        <div className={styles.sectionHeading}>
+          <h2 id="process-title">
+            You bring the idea.
+            <br />
+            <span>We bring the motion.</span>
+          </h2>
           <p>
-            Create a free account and get 3 free motion renders to try it out.
+            No blank timeline. No complicated tools.
+            <br />
+            Just a clear path from brief to video.
           </p>
         </div>
-        <LandingAuthButton className={styles.primary}>Create a free account</LandingAuthButton>
+        <div className={styles.steps}>
+          <article>
+            <span className={styles.stepNumber}>01</span>
+            <div className={styles.briefArt} aria-hidden="true">
+              <span>YOUR NEXT BIG THING</span>
+              <p>
+                A bold launch video for
+                <br />
+                my new coffee brand<span className={styles.cursor}>│</span>
+              </p>
+              <i>
+                <Sparkles size={15} /> Make it happen <ArrowUpRight size={15} />
+              </i>
+            </div>
+            <h3>Put it into words.</h3>
+            <p>
+              A product launch, a brand story, an explainer. Tell us what you
+              have in mind.
+            </p>
+          </article>
+          <article>
+            <span className={styles.stepNumber}>02</span>
+            <div className={styles.referenceArt} aria-hidden="true">
+              <div>
+                Aa<span>YOUR TYPE</span>
+              </div>
+              <div>
+                ✷<span>YOUR BRAND</span>
+              </div>
+              <div>
+                <i />
+                <span>YOUR COLOURS</span>
+              </div>
+            </div>
+            <h3>Make it feel like you.</h3>
+            <p>
+              Add your logo, product shots, and references. Give your video its
+              own visual world.
+            </p>
+          </article>
+          <article>
+            <span className={styles.stepNumber}>03</span>
+            <div className={styles.timelineArt} aria-hidden="true">
+              <div>
+                <span>01 / INTRO</span>
+                <span>02 / THE STORY</span>
+                <span>03 / OUTRO</span>
+              </div>
+              <i />
+              <p>
+                YOUR IDEA, FRAME BY FRAME <Check size={15} />
+              </p>
+            </div>
+            <h3>Review. Render. Repeat.</h3>
+            <p>
+              Review the scene plan, choose narration, and render a video ready
+              to share.
+            </p>
+          </article>
+        </div>
       </section>
-
+      <section className={styles.finalCta} id="get-started">
+        <span className={styles.label}>YOUR NEXT GREAT VIDEO STARTS HERE</span>
+        <h2>
+          Make something
+          <br />
+          <span>worth watching.</span>
+          <Sparkles aria-hidden="true" />
+        </h2>
+        <div>
+          <p>Start with an idea. See where it moves you.</p>
+          <LandingAuthButton className={styles.primary}>
+            Create a free account <ArrowRight size={18} />
+          </LandingAuthButton>
+        </div>
+        <span className={styles.ctaNote}>
+          3 free motion renders. A little room to play.
+        </span>
+      </section>
       <LandingFooter />
     </main>
   );
