@@ -26,7 +26,10 @@ export type NarrationManifest = { version: 1; owner: string; project: string; vo
   duration: number; words: NarrationWord[] };
 const manifestPath = (owner: string, sound: string) => `r2:audio/background-sounds/${owner}/${sound}/narration-manifest.json`;
 export async function readNarrationManifest(owner: string, project: string, sound: string) {
-  const parsed = JSON.parse(Buffer.from(await downloadMediaBounded(manifestPath(owner, sound), 256000)).toString("utf8")) as NarrationManifest;
+  let bytes: Uint8Array;
+  try { bytes = await downloadMediaBounded(`r2:audio/background-sounds/${owner}/${sound}/narration-${project}.json`, 256000); }
+  catch { bytes = await downloadMediaBounded(manifestPath(owner, sound), 256000); }
+  const parsed = JSON.parse(Buffer.from(bytes).toString("utf8")) as NarrationManifest;
   if (parsed.version !== 1 || parsed.owner !== owner || parsed.project !== project || !Array.isArray(parsed.words)
       || !Number.isFinite(parsed.duration) || parsed.duration <= 0 || typeof parsed.text !== "string")
     throw new ElevenLabsError("This narration does not belong to this project.", 409);
@@ -117,30 +120,36 @@ export async function transcribeVoiceover(owner: string, project: string, soundI
   const { data: sound, error } = await db.from(BACKGROUND_SOUNDS_TABLE).select("*")
     .eq("id", soundId).eq("owner_id", owner).eq("status", "ready").single();
   if (error || !sound?.storage_path) throw new ElevenLabsError("The uploaded voiceover audio is unavailable.", 404);
-  if ((sound.duration ?? 0) > 300) throw new ElevenLabsError("Voiceover must be five minutes or shorter.", 400);
+  try {
+    const manifest = await readNarrationManifest(owner, project, soundId);
+    if (manifest.voice === "voiceover") return { sound: await soundForClient(sound as BackgroundSoundRow), manifest, transcription: manifest.text };
+  } catch { /* No project-scoped transcription has been saved yet. */ }
+  if (!Number.isFinite(sound.duration) || (sound.duration ?? 0) <= 0 || (sound.duration ?? 0) > 300) throw new ElevenLabsError("Voiceover must be five minutes or shorter.", 400);
   const audioBytes = await downloadMediaBounded(sound.storage_path, 25 * 1024 * 1024);
   const form = new FormData();
   form.append("file", new Blob([audioBytes], { type: sound.content_type || "audio/mpeg" }), "voiceover.m4a");
   form.append("model_id", "scribe_v2");
   form.append("timestamps_granularity", "word");
   const response = await elevenRequest("/v1/speech-to-text", form, 180000);
-  const result = scribeResponseSchema.parse(await response.json());
+  const result = scribeResponseSchema.parse(await boundedProviderJson(response));
   if (!result.text.trim()) throw new ElevenLabsError("No speech was detected in the uploaded audio.", 400);
-  const duration = result.audio_duration_secs ?? (sound.duration as number) ?? 0;
+  const duration = sound.duration as number;
+  const narrationText = result.text.trim();
   const words: NarrationWord[] = [];
   let charOffset = 0;
   for (const w of result.words) {
-    if (w.type !== "word") { charOffset += w.text.length; continue; }
-    const start = w.start ?? 0, end = w.end ?? start;
-    words.push({ text: w.text, start, end, from: charOffset, to: charOffset + w.text.length });
-    charOffset += w.text.length;
-    const nextWord = result.words[result.words.indexOf(w) + 1];
-    if (nextWord?.type === "spacing") charOffset += nextWord.text.length;
+    if (w.type !== "word") continue;
+    const from = narrationText.indexOf(w.text, charOffset);
+    const start = w.start, end = w.end;
+    if (from < 0 || start == null || end == null || !Number.isFinite(start) || !Number.isFinite(end)
+        || start < 0 || end < start || end > duration + 0.25 || (words.length && start < words[words.length - 1].start))
+      throw new ElevenLabsError("The transcription timing could not be read. Try another recording.", 503);
+    words.push({ text: w.text, start: Math.min(start, duration), end: Math.min(end, duration), from, to: from + w.text.length });
+    charOffset = from + w.text.length;
   }
   if (!words.length) throw new ElevenLabsError("No words were detected in the uploaded audio.", 400);
-  const narrationText = result.text.trim();
   const root = `r2:audio/background-sounds/${owner}/${soundId}`;
   const manifest: NarrationManifest = { version: 1, owner, project, voice: "voiceover", text: narrationText, duration, words };
-  await uploadMedia(manifestPath(owner, soundId), Buffer.from(JSON.stringify(manifest)), "application/json");
+  await uploadMedia(`${root}/narration-${project}.json`, Buffer.from(JSON.stringify(manifest)), "application/json");
   return { sound: await soundForClient(sound as BackgroundSoundRow), manifest, transcription: narrationText };
 }

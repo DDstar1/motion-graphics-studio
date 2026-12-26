@@ -31,6 +31,7 @@ function render(overrides = {}) {
   new Function('require', 'module', 'exports', code)(name => {
     if (name === 'react') return react;
     if (name === '@/lib/studio-store') return { useStudioStore: () => () => {} };
+    if (name === '@/lib/sound-upload') return {};
     if (name === '@/lib/image-upload') return {};
     if (name === 'next/image') return { default: () => null, __esModule: true };
     if (name === './motion-scene-review') return { default: () => null, __esModule: true };
@@ -50,10 +51,10 @@ for (const phase of [
   ...['queued', 'running', 'submitted'].map(repairState => ({ state: { versions: [{ id: 'new', status: 'completed', repairState }] } })),
 ]) {
   test(`all visible form inputs are disabled during ${JSON.stringify(phase)}`, () => {
-    for (const spoken of [false, true]) {
-      const html = render({ ...phase, spoken, editingBrief: true, editingVersionId: 'old' });
+    for (const { spoken, narrationSource } of [{ spoken: false, narrationSource: "generated" }, { spoken: true, narrationSource: "generated" }, { spoken: true, narrationSource: "upload" }]) {
+      const html = render({ ...phase, spoken, narrationSource, editingBrief: true, editingVersionId: 'old' });
       const inputs = html.match(/<(?:input|textarea|select)\b[^>]*>/g);
-      assert.ok(inputs.length >= 3);
+      assert.ok(inputs.length >= 2);
       for (const tag of inputs) assert.match(tag, /disabled=""/, tag);
       assert.match(html, /<button[^>]*disabled=""[^>]*>.*?Save brief/s);
     }

@@ -1,7 +1,7 @@
 export function soundUploadPaths(uploadPath: string) {
   // Nine 3 MiB parts cover the 25 MiB file limit; delete every possible part
   // even after byte_size has been replaced by the normalized output size.
-  return [uploadPath, ...Array.from({ length: 9 }, (_, index) => `${uploadPath}.part-${index}`)];
+  return [uploadPath, `${uploadPath}.scope.json`, ...Array.from({ length: 9 }, (_, index) => `${uploadPath}.part-${index}`)];
 }
 
 export type FreedSound = { id: string; storage_path: string | null; upload_path: string | null };

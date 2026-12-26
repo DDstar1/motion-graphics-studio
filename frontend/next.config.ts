@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   ...(process.env.MOTIONWEAVE_DOCKER_BUILD === "true" || process.env.CLIPWEAVE_DOCKER_BUILD === "true" ? { output: "standalone" as const, cacheMaxMemorySize: 0 } : {}),
   serverExternalPackages: ["ffmpeg-static"],
   outputFileTracingIncludes: {
+    "/api/motion-graphics/narration-upload": ["./node_modules/ffmpeg-static/**/*"],
     "/api/projects/merge": ["./node_modules/ffmpeg-static/**/*"],
     "/api/videos/edit": ["./node_modules/ffmpeg-static/**/*", "./src/lib/server/fonts/**/*"],
     "/api/renders": ["./node_modules/ffmpeg-static/**/*", "./src/lib/server/fonts/**/*"],

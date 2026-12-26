@@ -112,7 +112,15 @@ export async function GET(request: Request) {
       .select("id", { count: "exact", head: true }).eq("owner_id", user.id);
     const renderCache = state.data?.render_cache as Record<string, unknown> | null;
     const pipelineStep = renderCache?.pipeline_step as string | null ?? null;
-    return Response.json({ images: await previewImages(store), duration: state.data?.narration_manifest?.duration, prepared: Boolean(state.data), narration: state.data?.narration_text ?? null, voiceId: state.data?.voice_id ?? null,
+    let uploadedNarration = null;
+    if (state.data?.voice_id === "voiceover" && state.data.narration_sound_id) {
+      const sound = await db.from("comfyTR_background_sounds").select("id,name,duration,storage_path")
+        .eq("id", state.data.narration_sound_id).eq("owner_id", user.id).eq("status", "ready").maybeSingle();
+      if (sound.error) throw sound.error;
+      if (sound.data?.storage_path) uploadedNarration = { id: sound.data.id, name: sound.data.name,
+        duration: sound.data.duration, audioUrl: await signedMediaUrl(sound.data.storage_path) };
+    }
+    return Response.json({ uploadedNarration, images: await previewImages(store), duration: state.data?.narration_manifest?.duration, prepared: Boolean(state.data), narration: state.data?.narration_text ?? null, voiceId: state.data?.voice_id ?? null,
       backgroundAudioEnabled: state.data?.background_audio_enabled ?? true,
       animateScenesEnabled: renderCache?.animate_scenes_enabled === true,
       freeMotionRendersRemaining: Math.max(0, 3 - (freeMotionUsed ?? 0)),
