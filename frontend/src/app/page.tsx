@@ -15,19 +15,19 @@ import styles from "./motion-home.module.css";
 const projects = [
   {
     name: "Charlie’s Gym",
-    category: "Brand promo",
+    category: "Promote an offer",
     file: "charlies-gym",
     number: "01",
   },
   {
     name: "Tradologie",
-    category: "Product story",
+    category: "Explain your value",
     file: "tradologie-promo",
     number: "02",
   },
   {
     name: "GlowUp Skincare",
-    category: "Product launch",
+    category: "Build brand recognition",
     file: "glowup-skincare",
     number: "03",
   },
@@ -47,32 +47,30 @@ export default function Home() {
       >
         <div className={styles.heroTop}>
           <span>
-            <i /> THE MOTION GRAPHICS STUDIO
+            <i /> MAKE YOUR BRAND HARD TO IGNORE
           </span>
-          <span>BIG IDEAS. IN MOTION.</span>
+          <span>MORE THAN ANOTHER POST.</span>
         </div>
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
             <h1 id="hero-title">
-              Good ideas
+              Get your
               <br />
-              deserve to
+              brand
               <br />
-              <span>move.</span>
-              <span className={styles.asterisk} aria-hidden="true">
-                ✷
-              </span>
+              <span>noticed.</span>
             </h1>
             <p>
-              Turn a simple brief into a motion graphics video. Your story, your
-              brand — brought to life with AI.
+              Give people a reason to stop scrolling, understand your offer, and
+              remember your name. Create branded videos for your next launch,
+              campaign, or everyday marketing.
             </p>
             <div className={styles.actions}>
               <LandingAuthButton className={styles.primary}>
-                Start creating <ArrowUpRight size={19} />
+                Create my first video <ArrowUpRight size={19} />
               </LandingAuthButton>
               <a className={styles.textLink} href="#examples">
-                Explore the work <ArrowDown size={16} />
+                See what’s possible <ArrowDown size={16} />
               </a>
             </div>
             <div className={styles.heroNote}>
@@ -83,7 +81,7 @@ export default function Home() {
           <MotionHero />
         </div>
         <div className={styles.heroBottom}>
-          <span>FROM FIRST THOUGHT TO FINAL FRAME</span>
+          <span>TURN ATTENTION INTO A REASON TO CHOOSE YOU</span>
           <span>
             SCROLL TO EXPLORE <ArrowDown size={13} />
           </span>
@@ -91,13 +89,13 @@ export default function Home() {
       </section>
       <div
         className={styles.ticker}
-        aria-label="Create brand films, product launches, social content and explainers"
+        aria-label="Get noticed, explain your offer, build recognition and give customers a next step"
       >
         <div>
           {[0, 1].map((n) => (
             <span key={n} aria-hidden={n === 1}>
-              BRAND FILMS <b>✷</b> PRODUCT LAUNCHES <b>✷</b> SOCIAL CONTENT{" "}
-              <b>✷</b> EXPLAINERS <b>✷</b>{" "}
+              GET NOTICED <b>✷</b> EXPLAIN YOUR OFFER <b>✷</b> BUILD YOUR BRAND{" "}
+              <b>✷</b> INVITE ACTION <b>✷</b>{" "}
             </span>
           ))}
         </div>
@@ -108,19 +106,19 @@ export default function Home() {
         aria-labelledby="work-title"
       >
         <div className={styles.sectionTop}>
-          <span className={styles.label}>01 / IN THE WILD</span>
+          <span className={styles.label}>01 / PUT YOUR MESSAGE TO WORK</span>
           <span className={styles.label}>MADE WITH WEAVEMOTION</span>
         </div>
         <div className={styles.sectionHeading}>
           <h2 id="work-title">
-            Less imagining.
+            Your business.
             <br />
-            <span>More making.</span>
+            <span>A stronger story.</span>
           </h2>
           <p>
-            A gym. A marketplace. A skincare brand.
+            Show why your offer matters.
             <br />
-            Different stories. One creative starting point.
+            Make your next promotion a reason to pay attention.
           </p>
         </div>
         <div className={styles.projects}>
@@ -163,14 +161,14 @@ export default function Home() {
         </div>
         <div className={styles.sectionHeading}>
           <h2 id="process-title">
-            You bring the idea.
+            From what you sell
             <br />
-            <span>We bring the motion.</span>
+            <span>to why it matters.</span>
           </h2>
           <p>
-            No blank timeline. No complicated tools.
+            You know your business.
             <br />
-            Just a clear path from brief to video.
+            Bring that knowledge. We’ll help put it in motion.
           </p>
         </div>
         <div className={styles.steps}>
@@ -187,10 +185,10 @@ export default function Home() {
                 <Sparkles size={15} /> Make it happen <ArrowUpRight size={15} />
               </i>
             </div>
-            <h3>Put it into words.</h3>
+            <h3>Start with your goal.</h3>
             <p>
-              A product launch, a brand story, an explainer. Tell us what you
-              have in mind.
+              Launching something new? Explaining a service? Tell us who you
+              want to reach and what you want them to do.
             </p>
           </article>
           <article>
@@ -207,10 +205,10 @@ export default function Home() {
                 <span>YOUR COLOURS</span>
               </div>
             </div>
-            <h3>Make it feel like you.</h3>
+            <h3>Be recognisably you.</h3>
             <p>
-              Add your logo, product shots, and references. Give your video its
-              own visual world.
+              Bring your logo, products, and brand colours, so your content
+              builds recognition instead of blending into the feed.
             </p>
           </article>
           <article>
@@ -226,30 +224,35 @@ export default function Home() {
                 YOUR IDEA, FRAME BY FRAME <Check size={15} />
               </p>
             </div>
-            <h3>Review. Render. Repeat.</h3>
+            <h3>Give them a next step.</h3>
             <p>
-              Review the scene plan, choose narration, and render a video ready
-              to share.
+              Shape the message, review your scenes, and finish with a clear
+              invitation to visit, enquire, book, or buy.
             </p>
           </article>
         </div>
       </section>
       <section className={styles.finalCta} id="get-started">
-        <span className={styles.label}>YOUR NEXT GREAT VIDEO STARTS HERE</span>
+        <span className={styles.label}>
+          YOUR BRAND HAS SOMETHING WORTH SAYING
+        </span>
         <h2>
-          Make something
+          Be the brand
           <br />
-          <span>worth watching.</span>
+          <span>they remember.</span>
           <Sparkles aria-hidden="true" />
         </h2>
         <div>
-          <p>Start with an idea. See where it moves you.</p>
+          <p>
+            Put your next offer in front of people with a video worth their
+            attention.
+          </p>
           <LandingAuthButton className={styles.primary}>
             Create a free account <ArrowRight size={18} />
           </LandingAuthButton>
         </div>
         <span className={styles.ctaNote}>
-          3 free motion renders. A little room to play.
+          Try your first campaign idea with 3 free motion renders.
         </span>
       </section>
       <LandingFooter />

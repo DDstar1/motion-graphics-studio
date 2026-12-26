@@ -16,7 +16,8 @@ export default function LandingNav() {
   useEffect(() => {
     if (!accountOpen) return;
     const closeOnOutsidePress = (event: MouseEvent) => {
-      if (!accountMenuRef.current?.contains(event.target as Node)) setAccountOpen(false);
+      if (!accountMenuRef.current?.contains(event.target as Node))
+        setAccountOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setAccountOpen(false);
@@ -40,13 +41,24 @@ export default function LandingNav() {
           onClick={() => setAccountOpen(false)}
         />
       )}
-      <nav className={`${styles.nav} ${accountOpen ? styles.navMenuOpen : ""}`} aria-label="Main navigation">
-        <Link href="/" className={styles.brand} aria-label="Weavemotion home" data-loading-feedback="off">
-          <span className={styles.brandName}>Weave<span>motion</span></span>
+      <nav
+        className={`${styles.nav} ${accountOpen ? styles.navMenuOpen : ""}`}
+        aria-label="Main navigation"
+      >
+        <Link
+          href="/"
+          className={styles.brand}
+          aria-label="Weavemotion home"
+          data-loading-feedback="off"
+        >
+          <span className={styles.brandName}>
+            Weave<span>motion</span>
+          </span>
         </Link>
 
         <div className={styles.navActions}>
           <Link href="/#how-it-works">How it works</Link>
+          <Link href="/guide">Prompt guide</Link>
           <Link href="/contact">Contact</Link>
         </div>
 
@@ -60,26 +72,82 @@ export default function LandingNav() {
             aria-controls="landing-account-menu"
             onClick={() => setAccountOpen((value) => !value)}
           >
-            {signedIn && initials ? <span className={styles.accountInitials} aria-hidden="true">{initials}</span> : <CircleUserRound size={21} aria-hidden="true" />}
-            <ChevronDown className={styles.accountChevron} size={16} aria-hidden="true" />
+            {signedIn && initials ? (
+              <span className={styles.accountInitials} aria-hidden="true">
+                {initials}
+              </span>
+            ) : (
+              <CircleUserRound size={21} aria-hidden="true" />
+            )}
+            <ChevronDown
+              className={styles.accountChevron}
+              size={16}
+              aria-hidden="true"
+            />
           </button>
           {accountOpen && (
-            <div className={styles.accountPopover} id="landing-account-menu" role="menu">
+            <div
+              className={styles.accountPopover}
+              id="landing-account-menu"
+              role="menu"
+            >
               <div className={styles.mobileAccountLinks}>
-                <Link href="/#how-it-works" role="menuitem" onClick={() => setAccountOpen(false)}>How it works</Link>
-                <Link href="/contact" role="menuitem" onClick={() => setAccountOpen(false)}>Contact</Link>
+                <Link
+                  href="/#how-it-works"
+                  role="menuitem"
+                  onClick={() => setAccountOpen(false)}
+                >
+                  How it works
+                </Link>
+                <Link
+                  href="/guide"
+                  role="menuitem"
+                  onClick={() => setAccountOpen(false)}
+                >
+                  Prompt guide
+                </Link>
+                <Link
+                  href="/contact"
+                  role="menuitem"
+                  onClick={() => setAccountOpen(false)}
+                >
+                  Contact
+                </Link>
               </div>
               {signedIn ? (
                 <>
                   <div className={styles.accountStudioNav}>
-                    <a href="/studio" role="menuitem" className={styles.accountMenuItem} onClick={() => setAccountOpen(false)}><Wand2 size={16} /> Motion Studio</a>
+                    <Link
+                      href="/studio"
+                      role="menuitem"
+                      className={styles.accountMenuItem}
+                      onClick={() => setAccountOpen(false)}
+                    >
+                      <Wand2 size={16} /> Motion Studio
+                    </Link>
                   </div>
-                  <LandingAuthButton mode="signin" logoutWhenSignedIn className={`${styles.accountMenuItem} ${styles.accountMenuLogout}`}>Log out</LandingAuthButton>
+                  <LandingAuthButton
+                    mode="signin"
+                    logoutWhenSignedIn
+                    className={`${styles.accountMenuItem} ${styles.accountMenuLogout}`}
+                  >
+                    Log out
+                  </LandingAuthButton>
                 </>
               ) : (
                 <div className={styles.accountAuthRow}>
-                  <LandingAuthButton mode="signin" hideWhenSignedIn className={`${styles.accountMenuItem} ${styles.accountMenuGhost}`}>Sign in</LandingAuthButton>
-                  <LandingAuthButton className={`${styles.accountMenuItem} ${styles.accountMenuPrimary}`}>Create account</LandingAuthButton>
+                  <LandingAuthButton
+                    mode="signin"
+                    hideWhenSignedIn
+                    className={`${styles.accountMenuItem} ${styles.accountMenuGhost}`}
+                  >
+                    Sign in
+                  </LandingAuthButton>
+                  <LandingAuthButton
+                    className={`${styles.accountMenuItem} ${styles.accountMenuPrimary}`}
+                  >
+                    Create account
+                  </LandingAuthButton>
                 </div>
               )}
             </div>

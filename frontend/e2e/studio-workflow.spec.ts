@@ -6,7 +6,7 @@ test("signed-out visitors are directed to sign in before using the studio", asyn
   await page.goto("/studio");
   await expect(page).toHaveURL(/\/$/);
   await page
-    .getByRole("button", { name: "Start creating", exact: true })
+    .getByRole("button", { name: "Create my first video", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");

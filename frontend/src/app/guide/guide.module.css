@@ -1,0 +1,267 @@
+.guide {
+  max-width: 1200px;
+  margin: auto;
+  padding: 64px 28px 88px;
+}
+.header {
+  padding-bottom: 48px;
+  border-bottom: 1px solid #deddd3;
+}
+.eyebrow {
+  font:
+    10px var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.12em;
+  color: #2954cb;
+  margin: 0 0 18px;
+}
+.header h1 {
+  font-size: clamp(40px, 5vw, 68px);
+  font-weight: 550;
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+  margin: 0 0 24px;
+}
+.header h1 span {
+  color: #727d66;
+}
+.header > p:not(.eyebrow) {
+  max-width: 670px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: #62675f;
+}
+.actions {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 12px 18px;
+  border: 1px solid #f06b3d;
+  border-radius: 5px;
+  background: #f06b3d;
+  color: #20221f;
+  font-weight: 650;
+  font-size: 13px;
+  cursor: pointer;
+}
+.primary:hover {
+  background: #fa845b;
+}
+.primary:focus-visible,
+.guide a:focus-visible,
+.example summary:focus-visible {
+  outline: 3px solid #2954cb;
+  outline-offset: 4px;
+}
+.copyControl {
+  display: grid;
+  gap: 8px;
+}
+.copyControl > span {
+  font-size: 12px;
+  color: #62675f;
+  max-width: 360px;
+}
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 46px;
+  color: #2954cb;
+}
+.readingLayout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 60px;
+  margin-top: 45px;
+}
+.contents {
+  position: sticky;
+  top: 120px;
+  align-self: start;
+  display: grid;
+  gap: 16px;
+  font-size: 13px;
+}
+.contents > span {
+  font:
+    9px var(--font-geist-mono),
+    monospace;
+  color: #62675f;
+  margin-bottom: 8px;
+}
+.contents > a {
+  color: #62675f;
+}
+.contents > a:hover {
+  color: #2954cb;
+}
+.article {
+  min-width: 0;
+}
+.article section {
+  scroll-margin-top: 110px;
+  margin-bottom: 54px;
+}
+.article h2 {
+  font-size: 27px;
+  line-height: 1.2;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  margin: 0 0 17px;
+}
+.article p,
+.steps {
+  color: #62675f;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.steps {
+  list-style: decimal;
+  padding-left: 22px;
+  display: grid;
+  gap: 15px;
+  margin: 22px 0;
+}
+.steps strong {
+  color: #20221f;
+}
+.contractHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #e6edff;
+  padding: 16px;
+  border: 1px solid #d2dcf7;
+  border-radius: 6px 6px 0 0;
+  margin-top: 24px;
+  color: #2954cb;
+  font:
+    9px var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.04em;
+}
+.contractHeading > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.contractHeading > a {
+  white-space: nowrap;
+}
+.contract {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  font:
+    12px/1.85 var(--font-geist-mono),
+    monospace;
+  background: #fffefa;
+  border: 1px solid #deddd3;
+  padding: 25px;
+  color: #343a31;
+  margin: 0;
+  tab-size: 2;
+}
+.article .copyControl {
+  margin-top: 20px;
+}
+.example {
+  margin-top: 20px;
+  border: 1px solid #deddd3;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.example > summary {
+  cursor: pointer;
+  padding: 19px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #f0eee5;
+}
+.example .contract {
+  border: 0;
+  border-top: 1px solid #deddd3;
+}
+.article .handoff {
+  background: #e6edff;
+  padding: 28px;
+  border: 1px solid #d2dcf7;
+  border-radius: 8px;
+}
+.handoff > svg {
+  color: #2954cb;
+  margin-bottom: 16px;
+}
+.handoff p {
+  color: #4e5a75;
+}
+.handoff .textLink {
+  margin-top: 10px;
+}
+@media (max-width: 760px) {
+  .guide {
+    padding: 38px 20px 54px;
+  }
+  .readingLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    margin-top: 26px;
+  }
+  .contents {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    border-bottom: 1px solid #deddd3;
+    padding-bottom: 24px;
+  }
+  .contents > span {
+    width: 100%;
+    margin-bottom: 0;
+  }
+  .header {
+    padding-bottom: 30px;
+  }
+  .header h1 {
+    font-size: 43px;
+  }
+  .header > p:not(.eyebrow) {
+    font-size: 14px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .article h2 {
+    font-size: 25px;
+  }
+  .contract {
+    padding: 18px;
+    font-size: 11px;
+  }
+  .contractHeading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .article .handoff {
+    padding: 22px;
+  }
+  .article section {
+    margin-bottom: 38px;
+  }
+  .primary {
+    width: 100%;
+  }
+}
