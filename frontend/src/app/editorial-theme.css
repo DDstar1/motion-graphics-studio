@@ -438,3 +438,243 @@
 .nav-item.nav-primary.active {
   box-shadow: inset 3px 0 #b6c7f1;
 }
+
+/* Taller previews and a full-view player that keeps the version editor available. */
+.motion-version-card {
+  max-height: 300px;
+}
+.motion-version-inline {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+.motion-version-card .motion-version-preview {
+  height: 170px;
+  min-height: 170px;
+  max-height: 170px;
+  flex: none;
+}
+.motion-version-full-view {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  background: #fffefa;
+  border: 1px solid #deddd3;
+  box-shadow: 0 2px 8px #0002;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  align-self: flex-end;
+  gap: 6px;
+  min-height: 32px;
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 5px;
+  color: #343a31;
+  font-size: 11px;
+}
+.motion-version-full-view:hover {
+  background: #e6edff;
+  color: #2044aa;
+}
+.motion-version-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #faf8f1;
+  color: #20221f;
+  overflow: hidden;
+}
+.motion-version-dialog::backdrop {
+  background: #151714c9;
+}
+.motion-version-surface {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #faf8f1;
+  color: #20221f;
+}
+.motion-version-surface:fullscreen {
+  width: 100vw;
+  height: 100dvh;
+}
+.motion-version-view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex: none;
+  padding: 18px 24px;
+  border-bottom: 1px solid #deddd3;
+}
+.motion-version-view-header > div > span {
+  font:
+    9px var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.1em;
+  color: #62675f;
+}
+.motion-version-view-header h2 {
+  margin: 5px 0 0 !important;
+  font-size: 20px !important;
+}
+.motion-version-view-actions {
+  display: flex;
+  gap: 8px;
+}
+.motion-version-view-actions button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #deddd3;
+  border-radius: 6px;
+}
+.motion-version-view-actions button:hover {
+  background: #e6edff;
+}
+.motion-version-view-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  flex: 1;
+  min-height: 0;
+}
+.motion-version-watch {
+  min-width: 0;
+  min-height: 0;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #111;
+}
+.motion-version-watch video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  object-fit: contain;
+  background: #111;
+  border-radius: 0;
+}
+.motion-version-editor-pane {
+  min-width: 0;
+  padding: 26px 22px;
+  border-left: 1px solid #deddd3;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.motion-version-editor-pane h3 {
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+}
+.motion-version-editor-pane > p {
+  color: #62675f;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.motion-version-editor-pane .motion-version-edit {
+  margin-top: 20px;
+  padding-top: 0;
+}
+.motion-version-editor-pane textarea {
+  min-height: 180px;
+  color: #20221f;
+  background: #fffefa;
+}
+.motion-version-dialog .motion-version-edit-btn {
+  min-height: 44px;
+  font-size: 13px;
+  color: #20221f;
+  background: #fffefa;
+}
+.motion-version-dialog .motion-version-edit-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.motion-version-dialog .motion-version-edit-actions .secondary-button {
+  color: #20221f;
+  background: #f06b3d;
+  border-color: #f06b3d;
+  min-height: 42px;
+}
+.motion-version-dialog :is(button, textarea):focus-visible {
+  outline: 3px solid #2954cb;
+  outline-offset: 3px;
+}
+.motion-version-fullscreen-note {
+  flex: none;
+  padding: 10px 24px;
+  font-size: 12px;
+  color: #62675f;
+  border-bottom: 1px solid #deddd3;
+}
+@media (max-width: 700px) {
+  .motion-version-view-header {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .motion-version-view-header h2 {
+    font-size: 17px !important;
+  }
+  .motion-version-view-body {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .motion-version-watch {
+    flex: 1 0 38dvh;
+    min-height: 220px;
+    padding: 10px;
+  }
+  .motion-version-watch video {
+    height: 38dvh;
+  }
+  .motion-version-editor-pane {
+    flex: none;
+    padding: 20px 18px max(20px, env(safe-area-inset-bottom));
+    overflow: visible;
+    border-left: 0;
+    border-top: 3px solid #b6c7f1;
+  }
+  .motion-version-editor-pane textarea {
+    min-height: 110px;
+  }
+  .motion-version-fullscreen-note {
+    padding-inline: 16px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .motion-version-view-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 35%);
+    overflow: hidden;
+  }
+  .motion-version-watch {
+    min-height: 0;
+  }
+  .motion-version-watch video {
+    height: 100%;
+  }
+  .motion-version-editor-pane {
+    overflow-y: auto;
+  }
+}
+
+.motion-version-preview::-webkit-media-controls-fullscreen-button,
+.motion-version-watch video::-webkit-media-controls-fullscreen-button {
+  display: none;
+}

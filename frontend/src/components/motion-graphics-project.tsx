@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, Check, Clapperboard, X, LoaderCircle, Music, PenLine, Play, RefreshCw, Sparkles, Upload, Video, ImageIcon, Code, Wand2 } from "lucide-react";
 import type { Project, ReferenceImage } from "@/lib/studio-model";
 import MotionSceneReview from "./motion-scene-review";
+import MotionVersionPlayer from "./motion-version-player";
 import { VoicePreviewButton } from "./voice-preview-button";
 import { useStudioStore } from "@/lib/studio-store";
 
@@ -325,6 +326,22 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     } finally { setBusy(""); }
   }
 
+  function renderVersionEditor(version: Version) {
+    return version.status === "completed" ? (
+              editingVersionId === version.id ? <>
+                <textarea aria-label={`Changes for video version ${version.revision}`} value={versionInstruction} onChange={e => setVersionInstruction(e.target.value)} maxLength={1200} rows={2} placeholder="Describe a change…" />
+                <div className="motion-version-edit-actions">
+                  <button type="button" className="secondary-button" disabled={locked || stale || !versionInstruction.trim()} onClick={() => void render(versionInstruction.trim(), version.id)}>
+                    {busy === "revise" ? <LoaderCircle className="motion-spin" size={14} /> : <RefreshCw size={13} />} Create new version
+                  </button>
+                  <button type="button" className="motion-version-cancel" onClick={() => { setEditingVersionId(null); setVersionInstruction(""); }}>Cancel</button>
+                </div>
+              </> : <button type="button" className="motion-version-edit-btn" onClick={() => { setEditingVersionId(version.id); setVersionInstruction(""); }}>
+                <PenLine size={13} /> Edit this version
+              </button>
+            ) : null;
+  }
+
   const stale = state.prepared && (planBrief !== project.story || (spoken
     ? narration.trim() !== state.narration?.trim() || voiceId !== state.voiceId
     : Boolean(state.narration) || seconds !== state.duration));
@@ -488,22 +505,14 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
               <span className="motion-version-tag">V{version.revision}</span>
             </div>
             {(version.status === "queued" || version.status === "rendering") && <div className="motion-progress"><span style={{ width: `${Math.max(4, version.progress)}%` }} /></div>}
-            {version.videoUrl && <video controls preload="metadata" src={version.videoUrl} />}
-            {version.error && <p className="motion-version-error">{version.error}</p>}
-            {version.instruction && <p className="motion-version-instruction">"{version.instruction}"</p>}
-            {version.status === "completed" && <div className="motion-version-edit">
-              {editingVersionId === version.id ? <>
-                <textarea value={versionInstruction} onChange={e => setVersionInstruction(e.target.value)} maxLength={1200} rows={2} placeholder="Describe a change…" />
-                <div className="motion-version-edit-actions">
-                  <button type="button" className="secondary-button" disabled={locked || stale || !versionInstruction.trim()} onClick={() => void render(versionInstruction.trim(), version.id)}>
-                    {busy === "revise" ? <LoaderCircle className="motion-spin" size={14} /> : <RefreshCw size={13} />} Create new version
-                  </button>
-                  <button type="button" className="motion-version-cancel" onClick={() => { setEditingVersionId(null); setVersionInstruction(""); }}>Cancel</button>
-                </div>
-              </> : <button type="button" className="motion-version-edit-btn" onClick={() => { setEditingVersionId(version.id); setVersionInstruction(""); }}>
-                <PenLine size={13} /> Edit this version
-              </button>}
-            </div>}
+            {version.videoUrl ? <MotionVersionPlayer src={version.videoUrl} revision={version.revision} renderEditor={() => renderVersionEditor(version)}>
+              {version.error && <p className="motion-version-error">{version.error}</p>}
+              {version.instruction && <p className="motion-version-instruction">&ldquo;{version.instruction}&rdquo;</p>}
+            </MotionVersionPlayer> : <>
+              {version.error && <p className="motion-version-error">{version.error}</p>}
+              {version.instruction && <p className="motion-version-instruction">&ldquo;{version.instruction}&rdquo;</p>}
+              <div className="motion-version-edit">{renderVersionEditor(version)}</div>
+            </>}
           </article>)}</div>
         </section>}
         {hasBrief && active && !pipelineStep && <div className="motion-graphics-status" role="status">Rendering on GPU…</div>}
