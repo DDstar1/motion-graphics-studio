@@ -1,113 +1,97 @@
-# ClipWeave Motion Graphics Worker
-Last updated: 2026-12-18
+# Weavemotion Render Worker
 
-This is a separate build context for the future Motion Graphics VPS. It accepts
-an authenticated render job containing a generated Remotion source archive,
-validates and extracts the files, then renders them in a disposable container.
-It does not deploy itself or change the existing video processor.
+Last updated: 2026-12-26
 
-## Build and run when the VPS is ready
+Flattened Remotion renderer for Weavemotion motion graphics. Runs on Vast.ai CPU instances rented on-demand. No Docker-in-Docker -- Remotion runs directly with Chromium and FFmpeg built into the image.
 
-Install Docker Engine and Compose on the VPS, copy `.env.example` to `.env`,
-set a long random `MOTION_WORKER_API_KEY`, then run:
+## Image
 
-```sh
-docker compose -f compose.yaml up --build -d
-```
+`ghcr.io/ddstar1/motion-graphics-studio-worker:latest`
 
-Create the directories named by `MOTION_HOST_DATA_DIR` and
-`MOTION_HOST_SCRATCH_DIR` before starting. They must be absolute host paths;
-the API container and host Docker daemon share them so sandbox bind mounts
-resolve correctly. Restrict their permissions to the worker service account.
+Built from `node:22-bookworm-slim` with:
+- Chromium (for Remotion's headless browser)
+- FFmpeg (for video encoding)
+- Python 3 + FastAPI (for the job API)
+- Remotion 4.0.550 + React 19.2.0 (pre-installed in `/opt/renderer/`)
 
-The API listens only on `127.0.0.1:8010`. Keep it behind an HTTPS reverse
-proxy and expose it only to the ClipWeave server. The API container needs the
-Docker socket to launch sandboxes; treat it as a privileged service, keep it
-private, and do not give users its key. The render sandbox gets no Docker
-socket, network, capabilities, or write access to its source. It has CPU,
-memory, process, temporary disk and wall clock limits.
+The image is built and pushed by `.github/workflows/publish-packages.yml` on push to `master`.
 
-The renderer image pins Remotion/React/TypeScript versions. Generated
-`package.json` files are ignored and no project dependency installation or
-network access occurs. Source archives are limited to 100 files, 2 MB per source
-or image file (25 MB for narration), and 48 MB compressed or expanded.
-A render is unique per owner, project,
-and revision. Re-submitting the same revision and source hash is idempotent;
-different source for an existing revision is rejected.
+## How it works
+
+1. The Weavemotion app submits a job via `POST /v1/jobs` with a source archive (Remotion project files) and a signed R2 upload URL
+2. The worker extracts the archive, validates file types and sizes
+3. The render script (`/usr/local/bin/render-motion`, sourced from `render.sh`) calls the Remotion CLI directly
+4. Progress is reported incrementally by parsing Remotion's frame output (regex on `N/M` frame counts)
+5. The completed MP4 is uploaded directly to R2 via the signed URL
+6. Job status is updated in the worker's local SQLite database
 
 ## API
 
-- `GET /healthz` is liveness only.
-- `POST /v1/jobs` requires `Authorization: Bearer <MOTION_WORKER_API_KEY>` and
-  fields described by `RenderRequest` in `app/main.py`.
-- `GET /v1/jobs/{job_id}` returns status, progress, attempts and a bounded error.
-- The application supplies a short-lived signed R2 upload URL per revision.
-  The worker streams the completed MP4 straight to private R2; it never returns
-  the video through the app or browser. The app serves an owner-scoped signed
-  playback URL after checking project ownership.
+All endpoints require `Authorization: Bearer <MOTION_WORKER_API_KEY>`.
 
-The generated project entry contract is `src/index.ts` registering a
-composition named `Motion` from `src/Root.tsx`. `render-input.json` is mounted
-beside the source. Use only local assets included in the archive because the
-sandbox has no network. Reference images and narration should be downloaded by
-the trusted app and bundled before job submission.
+- `GET /healthz` -- liveness check (no auth required)
+- `POST /v1/jobs` -- submit a render job (fields defined by `RenderRequest` in `app/main.py`)
+- `GET /v1/jobs/{job_id}` -- poll job status, progress, and error
 
-## Current integration boundary
+## File limits
 
-The worker is wired to the ClipWeave Motion Graphics API. The app creates
-timestamped narration, plans and source, bundles private assets, submits jobs,
-polls status, stores revisions and render diagnostics, and makes up to two
-automatic OpenAI repair revisions. The worker uploads output directly to R2
-through an app-signed, short-lived upload URL. The database migrations and app
-environment settings listed in `docs/motion-graphics/README.md` are still
-required before a deployment can use the feature.
+| Type | Max size |
+|------|----------|
+| `.mp4` video files (animated backgrounds) | 50 MB |
+| `public/assets/narration.m4a` (narration audio) | 25 MB |
+| All other files (`.tsx`, `.ts`, `.css`, `.png`, `.jpg`, etc.) | 2 MB |
+
+Allowed extensions: `.tsx`, `.ts`, `.jsx`, `.js`, `.json`, `.css`, `.svg`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.mp3`, `.m4a`, `.wav`, `.txt`, `.mp4`
+
+## Render script
+
+`render.sh` (installed as `/usr/local/bin/render-motion`) runs:
+
+```bash
+remotion render "$INPUT/src/index.ts" Motion "$OUTPUT" \
+  --props="$INPUT/render-input.json" \
+  --public-dir="$INPUT/public" \
+  --codec=h264 \
+  --log=verbose \
+  --concurrency=2 \
+  --disable-web-security
+```
+
+The `--log=verbose` flag is required for the worker to parse frame progress. The worker reads stdout line by line and matches `N/M` patterns to calculate render percentage.
+
+## Progress reporting
+
+The worker updates job progress in its local SQLite DB. The Weavemotion app polls `GET /v1/jobs/{job_id}` and mirrors the progress to the `comfyTR_motion_graphics_versions` table in Supabase. The UI polls the state endpoint to show progress to the user.
+
+Progress stages:
+- 5%: job accepted, render starting
+- 6-99%: incremental frame progress from Remotion output
+- 100%: render complete, MP4 uploaded to R2
+
+## Project entry contract
+
+The generated Remotion project must have:
+- `src/index.ts` registering a composition named `Motion` from `src/Root.tsx`
+- `render-input.json` mounted beside the source (passed via `--props`)
+- All assets in `public/` (images, audio, video files)
+- No network access -- all assets must be bundled in the archive
+
+## Deployment
+
+The worker runs on Vast.ai CPU instances. The Weavemotion app handles:
+- Renting instances via `motion-graphics-worker.ts` (allocateMotionWorker)
+- Health checking via `GET /healthz`
+- Destroying idle instances via `destroyIdleMotionWorkers()`
+
+Cleanup runs in two places:
+1. The vast-cleanup cron job (`/api/cron/vast-cleanup`)
+2. The state polling endpoint (`/api/motion-graphics/state`) when no renders are active
 
 ## Local checks
 
-Per the repository root `AGENTS.md`, do not run this image, Docker, Remotion,
-Chromium or real renders on the developer computer. Static Python syntax checks
-and synthetic unit tests are appropriate:
+Do not run this image, Docker, Remotion, Chromium or real renders on a developer machine. Static checks only:
 
-```sh
+```bash
 python -m py_compile app/main.py
 python -m unittest discover -s tests -v
 ```
-
-These checks validate source archive paths, checksums, entry files and a
-synthetic 3 MB narration asset. They do not start Docker or call providers.
-
-## Handoff for another Codex/Claude agent
-
-Use this checklist when continuing the deployment. Do not print or copy any
-`.env` values into chat, logs or source control.
-
-1. From `frontend/`, run `npx tsc --noEmit`, targeted ESLint for
-   `src/app/api/motion-graphics`, `src/lib/server/motion-graphics*.ts` and
-   `src/components/motion-graphics-project.tsx`, the two project-intent tests,
-   and `npm run build`.
-2. From this folder, run the Python checks above. Do not build or run the real
-   Remotion image on the developer computer; build and render on hosted CI or
-   the target VPS only.
-3. Before the app deployment, confirm both migration files from the motion
-   graphics guide are applied, and app-server `MOTION_WORKER_URL` and
-   `MOTION_WORKER_API_KEY` are set. The app must keep the key server-only.
-4. On the VPS, configure matching worker key and data/scratch directories,
-   build Compose, then verify authenticated `/healthz` and a synthetic source
-   render. Confirm the video lands in private R2 and app status returns an
-   owner-scoped playback link.
-5. Prompt-routing examples to check in a network-enabled app environment:
-   animated infographic/kinetic typography → `motion_graphics`; acted cinematic
-   scene → `scene`; supplied narration with illustrative footage → `narration`;
-   generic company video → `unclear` with one format question. If outbound
-   OpenAI access fails, report that live classification was not tested; the
-   local contract tests use mocked completions and must not be described as an
-   AI accuracy test.
-6. Test narration and a full render in a user project only with explicit
-   narration-generation consent. Use short synthetic copy and references, and
-   confirm source repair diagnostics and each immutable version are visible.
-
-The current workspace has no live OpenAI connectivity; a direct classification
-request was refused at the network connection. The API key is configured, but
-the model's real prompt decisions have not been verified from this environment.
-
-<!-- Pushing worker image -->

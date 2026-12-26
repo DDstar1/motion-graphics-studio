@@ -7,6 +7,7 @@ import { internalRenderHeaders } from "@/lib/server/internal-render";
 import { failStalledVastJob, dispatchVastJob } from "@/lib/server/vast-dispatch";
 import { VAST_RENDER_IDLE_MS } from "@/lib/vast-idle-policy";
 import { recoverVastWorkers } from "@/lib/server/vast-worker-recovery";
+import { destroyIdleMotionWorkers } from "@/lib/server/motion-graphics-worker";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -106,6 +107,10 @@ export async function GET() {
     const idleMinutes = Math.floor((Date.now() - lastActivity) / 60_000);
     if (idleMinutes < IDLE_MINUTES)
       return Response.json({ status: "recent", idleMinutes, parksAfterMinutes: IDLE_MINUTES });
+
+    await destroyIdleMotionWorkers().catch(error => {
+      console.error("Motion worker cleanup deferred", error instanceof Error ? error.message : error);
+    });
 
     const [videoWorkers, voiceWorkers] = await Promise.all([
       parkVastWorkers(),

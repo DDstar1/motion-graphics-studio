@@ -1,144 +1,135 @@
-# MotionWeave
+# Weavemotion
 
-**Motion graphics design & rendering studio** — Build, preview, and render cinematic motion graphics with Remotion.
+**Motion graphics studio** at [weavemotion.xyz](https://weavemotion.xyz) -- a subset of ClipWeave, sharing the same Supabase backend but branded and deployed separately.
 
-> **Status**: Separated from ClipWeave ✅ | Docker builds work ✅ | VPS deployment in progress 🚧
-> **Last Updated**: 2026-12-25
+Last updated: 2026-12-26
 
-## Overview
+## Architecture
 
-MotionWeave is a minimalist studio for creating and rendering motion graphics projects. Design scenes, manage assets, and render videos—all from one clean interface.
+- **Frontend**: Next.js app in `frontend/`, deployed to VPS (216.158.233.6) via Docker blue/green (ports 3004/3005)
+- **Database**: Supabase PostgreSQL (project `hjhvtnvffpppzpdzozbq`), shared with ClipWeave
+- **Render worker**: Remotion renderer on Vast.ai CPU instances, rented on-demand
+- **Media storage**: Cloudflare R2 (private bucket, signed URLs for playback)
+- **Payments**: Flutterwave + Hookdeck (tx_ref prefix `motionweave_`)
 
-This is a **completely separate product** from ClipWeave (long-form story videos), sharing infrastructure but independent branding and deployment.
+## Render pipeline
 
-## Current Status & Known Issues
+1. User writes a brief describing the video
+2. ElevenLabs generates voiceover narration
+3. OpenAI plans scenes (with `durationSeconds` per scene for timing)
+4. OpenAI generates scene images (`gpt-image-2.5-flare`, 1080x1920)
+5. fal.ai MiniMax generates animated background videos (480P, ~5s clips) when enabled
+6. OpenAI generates Remotion source code (TypeScript/React)
+7. Source archive submitted to Vast.ai worker for rendering
+8. Worker renders MP4 with Remotion and uploads directly to R2
 
-### ✅ Completed
-- Product separation from ClipWeave
-- Separate GitHub repository (`motion-graphics-studio`)
-- GitHub Actions workflows (build & deploy)
-- Docker image builds successfully
-- Supabase database integration
-- Hookdeck payment routing (tx_ref prefix: `motionweave_`)
-- SSH keys configured for VPS deployment
-- DNS configured (`weavemotion.xyz` → 216.158.233.6)
+## Worker
 
-### 🚧 In Progress / Issues
-- **VPS Deployment Script**: Failing because deployment helper files aren't in Docker image
-  - **Root Cause**: Files need to be copied into `/app/deployment/` during Docker build
-  - **Fix**: Ensure COPY statement in Dockerfile works: `COPY deploy-vps.sh retire-vps.sh ...`
-  - **Status**: Files exist in `frontend/` directory but Docker build context issue
+Image: `ghcr.io/ddstar1/motion-graphics-studio-worker:latest`
 
-### 📋 Next Steps for Next Agent
-1. **Verify Docker build includes deployment files**
-   ```bash
-   docker build -t test-motionweave frontend/
-   docker run --rm test-motionweave ls /app/deployment/
-   ```
-   Should show: `deploy-vps.sh`, `retire-vps.sh`, `env-control.py`, `monitor-vps.py`, `retain-vps.py`, `install-env-control.sh`
+Flattened Remotion renderer -- no Docker-in-Docker. Based on `node:22-bookworm-slim` with Chromium, FFmpeg, Python 3, and Remotion 4.0.550. Runs Remotion directly via `/usr/local/bin/render-motion` shell script. Reports incremental render progress by parsing Remotion's frame output.
 
-2. **If files missing**: Check Dockerfile COPY statement in `frontend/Dockerfile` line 20
-   - Build context is `frontend/` in GitHub Actions
-   - Paths must be relative to that context
+Source and Dockerfile are in `motion_graphics_worker/`. The image is built and pushed by `.github/workflows/publish-packages.yml`.
 
-3. **If files exist**: Run test deployment to debug actual error
-   ```bash
-   echo "test" | gzip | /usr/local/sbin/motionweave-deploy-web 2>&1
-   ```
+## Worker cleanup
 
-4. **Once deployment works**: Test full workflow
-   - Push to master → GitHub Actions builds → Deploys to weavemotion.xyz
-   - Verify at: `https://weavemotion.xyz/api/healthz`
+Idle Vast.ai instances are destroyed by:
+- The cron job at `/api/cron/vast-cleanup` (calls `destroyIdleMotionWorkers()`)
+- The state polling endpoint (`/api/motion-graphics/state`) when no renders are active
 
-## Stack
-
-- **Frontend**: Next.js + React (Remotion for video generation)
-- **Backend**: Node.js API routes
-- **Database**: Supabase (PostgreSQL) — shared with ClipWeave
-- **Rendering**: ComfyUI workers + Remotion
-- **Infrastructure**: VPS (216.158.233.6) + Vast.ai (GPU workers)
-- **Payments**: Flutterwave + Hookdeck (shared merchant, tx_ref routing)
-
-## Quick Start
-
-```bash
-# Install dependencies
-npm install
-
-# Set up environment
-cp .env.example .env.local
-
-# Run dev server
-npm run dev
-```
-
-Then open **http://localhost:3000**
-
-## Environment Variables
-
-```env
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-
-# OpenAI (for code generation)
-OPENAI_API_KEY=
-
-# Vast.ai (GPU provisioning)
-VAST_API_KEY=
-```
-
-## Features
-
-- 🎬 **Motion Graphics Editor** — Design scenes with full code control
-- 🎨 **Asset Management** — Upload images, videos, audio
-- ⚡ **Smart Rendering** — Distribute jobs to GPU workers
-- 🔧 **Auto Repair** — Failed renders regenerate with error context
-- 📊 **Real-time Status** — Watch renders progress live
-
-## Directory Structure
-
-```
-motion-graphics-studio/
-├── frontend/              # Next.js application
-│   ├── src/
-│   │   ├── app/          # API routes + pages
-│   │   ├── components/   # React components
-│   │   └── lib/          # Utilities
-├── workers/
-│   └── motion-render/    # GPU worker for rendering
-├── motion_graphics_worker/  # Standalone worker
-└── supabase/             # Database migrations
-```
+If neither fires (user closes browser, cron fails), the instance keeps running and billing. Check for orphaned instances with the Vast.ai API.
 
 ## Deployment
 
-**Frontend**: Deploy to Vercel
-```bash
-vercel deploy
+Push to `master` triggers GitHub Actions which:
+1. Builds the frontend Docker image and deploys to VPS via blue/green swap
+2. Builds and pushes the worker Docker image to GHCR
+
+Do NOT use manual SSH deploy -- the GitHub Actions workflow handles everything.
+
+## Directory structure
+
+```
+motion-graphics-studio/
+  frontend/                  # Next.js application
+    src/
+      app/                   # Pages + API routes
+        api/motion-graphics/ # Motion graphics endpoints (prepare, render, state)
+      components/            # React components
+      lib/
+        server/              # Server-side utilities
+          motion-graphics.ts           # Scene planning schema + OpenAI planner
+          motion-graphics-worker.ts    # Vast.ai worker allocation + job submission
+  motion_graphics_worker/    # Vast.ai worker (Dockerfile + Python FastAPI app)
+    app/main.py              # Worker API and render logic
+    render.sh                # Shell script that calls Remotion CLI
+    Dockerfile               # Flattened image with Chromium + FFmpeg + Remotion
+  supabase/                  # Database migrations
+  .github/workflows/         # CI/CD (deploy-vps.yml, publish-packages.yml)
 ```
 
-**Workers**: Push Docker image to container registry
-```bash
-docker build -t motion-graphics-studio workers/motion-render/
-docker push registry.example.com/motion-graphics-studio:latest
+## Key files
+
+| File | Purpose |
+|------|---------|
+| `frontend/src/lib/server/motion-graphics.ts` | Scene planning schema (Zod), OpenAI structured output for creative plan |
+| `frontend/src/lib/server/motion-graphics-worker.ts` | Vast.ai worker allocation, job submission, polling, cleanup |
+| `frontend/src/lib/motion-worker-allocation.ts` | Vast.ai rental body (image name, args, env) |
+| `frontend/src/app/api/motion-graphics/render/route.ts` | Render submission endpoint, free render tracking |
+| `frontend/src/app/api/motion-graphics/state/route.ts` | State polling, worker status, idle cleanup trigger |
+| `frontend/src/app/api/cron/vast-cleanup/route.ts` | Cron job for destroying idle Vast instances |
+| `frontend/src/components/motion-graphics-project.tsx` | Main project UI component |
+| `motion_graphics_worker/app/main.py` | Worker FastAPI app with render logic |
+| `motion_graphics_worker/render.sh` | Remotion CLI wrapper script |
+
+## Pricing
+
+- 3 free motion renders per account (tracked in `comfyTR_free_motion_claims`)
+- After free renders: N500 per version from wallet balance
+
+## Current state (2026-12-26)
+
+- Auto-repair is disabled during test phase (`repair_attempt < 1` in state route)
+- Animated background videos must NOT be looped in Remotion templates (play once, freeze on last frame)
+- Scene planning includes `durationSeconds` so templates know scene lengths
+- Incremental render progress is reported (worker parses Remotion frame output)
+
+## Environment variables
+
+```
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY
+SUPABASE_SERVICE_ROLE_KEY
+OPENAI_API_KEY            # Scene planning, image generation, source code generation
+FAL_API_KEY               # Animated background video generation (MiniMax)
+ELEVENLABS_API_KEY        # Voiceover narration
+VASTAI_API_KEY            # Vast.ai GPU/CPU worker provisioning
+VAST_MOTION_ENDPOINT_ID   # Vast.ai endpoint for motion workers
+R2_ACCESS_KEY_ID          # Cloudflare R2 storage
+R2_SECRET_ACCESS_KEY
+R2_BUCKET
+R2_ENDPOINT
 ```
 
-## Documentation
+## Quick start (local dev)
 
-- [Motion Graphics API](docs/rendering/)
-- [Render Service](docs/rendering/MOTION_REPAIR_HANDOFF.md)
-- [Architecture](docs/)
+```bash
+cd frontend
+npm install
+cp .env.example .env.local   # fill in keys
+npm run dev
+```
+
+Then open http://localhost:3000
+
+## Supabase access
+
+The Supabase MCP connector in this workspace is connected to a DIFFERENT project. To query Weavemotion's database, use the Supabase CLI:
+
+```bash
+npx supabase db query --remote hjhvtnvffpppzpdzozbq --read-only "SELECT ..."
+```
 
 ## License
 
-Proprietary — MotionWeave © 2024
-
----
-
-**Made with** ⚡ at ClipWeave Studios
-
-<!-- Build triggered: 2026-12-25 11:48:41 -->
-
-<!-- Testing auto-deploy -->
+Proprietary -- Weavemotion 2024

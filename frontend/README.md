@@ -1,4 +1,52 @@
-Last updated: 2026-12-25
+Last updated: 2026-12-26
+
+## Motion graphics system -- current state (2026-12-26)
+
+### Worker architecture
+
+The motion render worker is a flattened Remotion renderer (no Docker-in-Docker).
+Image: `ghcr.io/ddstar1/motion-graphics-studio-worker:latest`, built and pushed
+by `.github/workflows/publish-packages.yml`. See `motion_graphics_worker/README.md`
+for full worker documentation.
+
+### Scene planning
+
+- OpenAI structured output generates a creative plan with `durationSeconds` per scene
+- Schema in `src/lib/server/motion-graphics.ts` enforces `durationSeconds: z.number().min(0.5).max(60)` on each scene
+- Templates receive scene durations so they can time transitions correctly
+
+### Animated backgrounds
+
+- fal.ai MiniMax (`minimax/h3-max-turbo/image-to-video`) generates 480P ~5-second clips per scene
+- Templates must NEVER loop animated background videos -- play once and freeze on last frame
+- Scene videos are stored in `render_context->'sceneVideos'` on the versions table
+- `.mp4` files are accepted by the worker with a 50MB size limit
+
+### Render progress
+
+- Worker parses Remotion's frame output (`--log=verbose`) with regex to report incremental progress
+- Progress flows: worker SQLite -> app polls worker -> updates `comfyTR_motion_graphics_versions.progress` -> UI polls state endpoint
+- Stages: 5% (started) -> 6-99% (frames) -> 100% (done)
+
+### Auto-repair
+
+Disabled during test phase. The state route checks `repair_attempt < 1` (effectively zero attempts).
+Users see "Press 'Create another video' to try again" on failure.
+
+### Worker cleanup
+
+`destroyIdleMotionWorkers()` from `src/lib/server/motion-graphics-worker.ts` now runs
+in the vast-cleanup cron job (`src/app/api/cron/vast-cleanup/route.ts`) in addition to
+being called from the state polling endpoint. This prevents orphaned Vast instances when
+users close their browser after a render completes.
+
+### Free renders
+
+3 free motion renders per account, tracked in `comfyTR_free_motion_claims` table.
+After free renders are used: N500 per version charged from wallet.
+Logic in `src/app/api/motion-graphics/render/route.ts` (constant `FREE_MOTION_RENDERS = 3`).
+
+---
 
 Automatic repair work is unfinished. See [the repair handoff](../docs/rendering/MOTION_REPAIR_HANDOFF.md)
 for current code, drafts and continuation steps.
