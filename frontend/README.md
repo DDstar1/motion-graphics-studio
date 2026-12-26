@@ -35,10 +35,10 @@ Users see "Press 'Create another video' to try again" on failure.
 
 ### Worker cleanup
 
-`destroyIdleMotionWorkers()` from `src/lib/server/motion-graphics-worker.ts` now runs
-in the vast-cleanup cron job (`src/app/api/cron/vast-cleanup/route.ts`) in addition to
-being called from the state polling endpoint. This prevents orphaned Vast instances when
-users close their browser after a render completes.
+The Vast.ai serverless endpoint group (ID 50592) has a built-in `inactivity_timeout` of
+600 seconds (10 min) that auto-stops idle instances. As a fallback, `destroyIdleMotionWorkers()`
+runs in the Supabase cron job `weavemotion-vast-cleanup` (every 5 min) and in the state
+polling endpoint when no renders are active.
 
 ### Free renders
 

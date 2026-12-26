@@ -33,11 +33,13 @@ Source and Dockerfile are in `motion_graphics_worker/`. The image is built and p
 
 ## Worker cleanup
 
-Idle Vast.ai instances are destroyed by:
-- The cron job at `/api/cron/vast-cleanup` (calls `destroyIdleMotionWorkers()`)
-- The state polling endpoint (`/api/motion-graphics/state`) when no renders are active
+The motion worker runs inside a Vast.ai serverless endpoint group (ID 50592, name `clipweave-motion-render`). The group has a built-in `inactivity_timeout` of 600 seconds (10 minutes) -- Vast automatically stops idle instances after this period. This is the primary cleanup mechanism.
 
-If neither fires (user closes browser, cron fails), the instance keeps running and billing. Check for orphaned instances with the Vast.ai API.
+Fallback cleanup layers (in case the endpoint timeout doesn't fire):
+- Supabase cron job `weavemotion-vast-cleanup` calls `https://weavemotion.xyz/api/cron/vast-cleanup` every 5 minutes, which runs `destroyIdleMotionWorkers()`
+- The state polling endpoint (`/api/motion-graphics/state`) also calls `destroyIdleMotionWorkers()` when no renders are active
+
+Endpoint group settings: `max_workers: 1`, `cold_workers: 0`, `max_queue_time: 120s`. Workers are rented on-demand and destroyed when idle.
 
 ## Deployment
 

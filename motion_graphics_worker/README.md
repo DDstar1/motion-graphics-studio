@@ -78,14 +78,14 @@ The generated Remotion project must have:
 
 ## Deployment
 
-The worker runs on Vast.ai CPU instances. The Weavemotion app handles:
+The worker runs on Vast.ai CPU instances inside a serverless endpoint group (ID 50592, name `clipweave-motion-render`). The endpoint group has a built-in `inactivity_timeout` of 600 seconds (10 minutes) that auto-stops idle instances.
+
+The Weavemotion app handles:
 - Renting instances via `motion-graphics-worker.ts` (allocateMotionWorker)
 - Health checking via `GET /healthz`
-- Destroying idle instances via `destroyIdleMotionWorkers()`
+- Fallback cleanup via `destroyIdleMotionWorkers()` in the Supabase cron job `weavemotion-vast-cleanup` (every 5 min) and the state polling endpoint
 
-Cleanup runs in two places:
-1. The vast-cleanup cron job (`/api/cron/vast-cleanup`)
-2. The state polling endpoint (`/api/motion-graphics/state`) when no renders are active
+Endpoint group settings: `max_workers: 1`, `cold_workers: 0`, `max_queue_time: 120s`.
 
 ## Local checks
 
