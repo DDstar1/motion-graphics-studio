@@ -368,16 +368,14 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
         </section>}
         {loadError && hasBrief && <div role="alert" className="motion-graphics-error">Couldn’t open this project. {loadError} <button type="button" className="secondary-button" onClick={() => setReload(n => n+1)}>Try again</button></div>}
         {hasBrief && <div className="motion-setup">
-        <div className="motion-panel">
-        <section className="motion-graphics-brief-panel" aria-labelledby="motion-graphics-brief-title">
-          <div className="motion-graphics-brief-heading"><h2 id="motion-graphics-brief-title">Project brief</h2>{!editingBrief && <button type="button" className="text-button" onClick={() => setEditingBrief(true)}>Edit brief</button>}</div>
+        <section className="motion-panel motion-brief-summary motion-graphics-brief-panel" aria-labelledby="motion-graphics-brief-title">
+          <div className="motion-graphics-brief-heading"><div className="motion-section-heading"><span className="motion-section-number" aria-hidden="true">01</span><div><h2 id="motion-graphics-brief-title">Project brief</h2><p>The idea and direction for your video.</p></div></div>{!editingBrief && <button type="button" className="text-button" onClick={() => setEditingBrief(true)}>Edit brief</button>}</div>
           {editingBrief ? <><textarea aria-label="Project brief" value={brief} onChange={event => setBrief(event.target.value)} maxLength={50000} rows={7} />
             <div className="motion-graphics-actions"><button type="button" className="secondary-button" disabled={busy === "brief"} onClick={() => { setBrief(project.story); setEditingBrief(false); }}>Cancel</button><button type="button" className="primary-button" disabled={busy === "brief" || !brief.trim()} onClick={() => void saveBrief()}>{busy === "brief" ? <LoaderCircle className="motion-spin" size={15} /> : <Check size={15} />}Save brief</button></div>
           </> : <><p className="motion-graphics-brief">{briefPreview}</p>{briefIsLong && <button type="button" className="motion-graphics-read-more" aria-expanded={briefExpanded} onClick={() => setBriefExpanded(value => !value)}>{briefExpanded ? "Read less" : "Read more"}</button>}</>}
         </section>
-        <section className="motion-graphics-section">
-          <h2>Reference images <span className="motion-graphics-count">{imageCount}/8</span></h2>
-          <p className="motion-graphics-muted">Optional. Images are saved only to this project.</p>
+        <section className="motion-panel motion-reference-section" aria-labelledby="motion-reference-title">
+          <div className="motion-section-heading"><span className="motion-section-number" aria-hidden="true">02</span><div><h2 id="motion-reference-title">Reference images <span className="motion-graphics-count">{imageCount}/8</span></h2><p>Optional. Add your logo, products, or visual references.</p></div></div>
           <input hidden type="file" multiple accept="image/jpeg,image/png,image/webp" ref={picker}
             onChange={event => {
               const files = Array.from(event.target.files ?? []);
@@ -420,9 +418,8 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           </div>}
         </section>
 
-        </div>
-        <section className="motion-panel">
-          <h2>Video timing</h2>
+        <section className="motion-panel motion-timing-section" aria-labelledby="motion-timing-title">
+          <div className="motion-section-heading"><span className="motion-section-number" aria-hidden="true">03</span><div><h2 id="motion-timing-title">Timing &amp; voice-over</h2><p>Choose how your story is told and how long it runs.</p></div></div>
           <div className="motion-mode" role="group" aria-label="Voice-over">
             {[false, true].map(value => <button key={String(value)} type="button" aria-pressed={spoken === value}
               disabled={loading || Boolean(busy) || active} onClick={() => {
@@ -461,9 +458,12 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
         </div>}
         {error && busy !== "render" && busy !== "revise" && <p ref={alert} tabIndex={-1} className="motion-graphics-error" role="alert">{error}</p>}
         {hasBrief && state.plan && <section ref={review} tabIndex={-1} aria-label="Review scenes" className="motion-panel motion-review">
-          <h2>Scenes</h2>
+          <div className="motion-section-heading"><span className="motion-section-number" aria-hidden="true">04</span><div><h2>Review your scenes</h2><p>Check the story, on-screen text, and visual direction before creating your video.</p></div></div>
           {stale && <p role="status">This plan uses your previous settings. Update it above before creating a video.</p>}
           <MotionSceneReview key={JSON.stringify(state.plan)} plan={state.plan} narrated={Boolean(state.narration)} />
+          <div className="motion-render-settings">
+          <h3>Render options</h3>
+          <p className="motion-graphics-muted">Choose the finishing touches, then create your video.</p>
           <div className="motion-options">
           <label className="motion-graphics-toggle"><input type="checkbox" checked={backgroundAudio} disabled={busy === "render" || busy === "revise"} onChange={event => setBackgroundAudio(event.target.checked)} /><Music size={15} /> Music &amp; effects</label>
           <label className="motion-graphics-toggle"><input type="checkbox" checked={animateScenes} disabled={busy === "render" || busy === "revise"} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds</label>
@@ -478,9 +478,10 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
               <span className="motion-graphics-muted">{price}</span>
             </div>
           )}
+          </div>
         </section>}
         {hasBrief && state.versions.length > 0 && <section ref={results} tabIndex={-1} aria-label="Video versions" className="motion-panel motion-review">
-          <h2>Video versions</h2>
+          <div className="motion-section-heading"><span className="motion-section-number" aria-hidden="true">05</span><div><h2>Your video versions</h2><p>Preview your results or create a new version from an existing video.</p></div></div>
           <div className="motion-version-scroll">{state.versions.map(version => <article className="motion-version-card" key={version.id}>
             <div className="motion-version-header">
               <span data-status={version.status}>{version.status === "rendering" ? `${version.progress}%` : version.status}</span>
