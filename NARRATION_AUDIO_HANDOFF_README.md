@@ -6,6 +6,8 @@ Last updated: 2026-12-26. Read this before changing audio storage or deleting fi
 
 Link sounds/narrations produced by ElevenLabs to their stored R2 copies so the platform can automatically clear old, unused audio safely. Keep uploaded recordings and all audio still used by projects, clips, edits, or active jobs.
 
+The user also explicitly wants new generated audio safely stored in R2, then the matching generated item removed from the ElevenLabs account where the provider supports deletion. Background music and sound effects must have saved prompt briefs so existing R2 audio can be found and reused instead of regenerated.
+
 The user requested this handoff before further implementation. Provider receipt/linking changes described below are **not implemented yet**.
 
 ## Repository and workflow
@@ -125,7 +127,41 @@ Preserve the existing paid-operation reservation logic. A missing receipt after 
 - Keep a durable cleanup queue/tombstone containing exact paths before removing the library record, so R2 deletion failures can be retried after the record is gone.
 - Delete only exact owned objects or validated per-owner/per-sound prefixes, never a broad bucket or another owner's directory.
 - Repeated cleanup must be idempotent and missing R2 objects should be harmless.
-- Do not automatically delete ElevenLabs account history as part of local cleanup; that is separate from clearing this app's database and R2 copies.
+- Provider-account cleanup is now explicitly requested, but is a separate stage from deleting old unused R2 assets. Follow the verified-copy rules below; do not delete provider originals before the R2 copy is complete.
+
+### Provider-account cleanup after a verified R2 copy — newly requested
+
+This is authorized as future functionality, not already implemented:
+
+1. Receive the generated audio and capture its exact provider request/history identifiers.
+2. Save original audio when needed, normalized playback audio, timing/manifests and the provider receipt to private R2 storage.
+3. Verify the stored assets exist and are readable, with expected byte counts/checksums and valid timing. Persist the library/project links before source removal.
+4. Only then enqueue removal of the **matching generated item** from ElevenLabs, using the documented deletion endpoint where supported. Keep the R2 copy and its reusable library record.
+5. Persist deletion status, attempt count and retryable errors. A failed provider deletion must not trigger another paid generation. Treat an already-deleted provider item as success only for a known, correctly scoped identifier.
+
+Do not delete voice profiles, models, unrelated history, other users' assets, or account settings. Some products may not return deletable history IDs: inspect the supported API, record that limitation and retain the source rather than guessing. This request concerns ElevenLabs-generated assets; do not apply it to unrelated providers without identifying the intended scope.
+
+**Two independent lifecycles:** removing a verified provider source does not mean removing its R2 copy. Reusable background tracks/effects should remain in R2 until explicitly removed or covered by an agreed retention policy. The earlier cleanup of old unused generated narration is a different operation.
+
+### Reusable background music and sound-effect briefs — newly requested
+
+Create a searchable, reusable catalogue linked to the actual R2 asset. Store:
+
+- A clear name and short human-readable brief describing what the audio sounds like and where it fits.
+- The original generation prompt, when available, separately from the brief.
+- Type (background music or sound effect), mood, genre/style, instrumentation or effect category, approximate tempo when known, duration, intensity, vocals/no vocals and loop suitability.
+- Owner/access scope, stable sound ID, private R2 path, provider receipt, generation parameters and model/version where known.
+
+Examples of briefs (descriptions, not new audio-generation requests):
+
+- “Warm, light instrumental bed with soft piano and gentle percussion; suitable for a calm brand story.”
+- “Short airy whoosh for a title transition; no voice.”
+
+Before spending credits on new background audio, look for suitable authorised existing catalogue assets. Prefer reusing an appropriate recording, adapting its placement, volume, fades or loop where supported. Generate a new asset when no suitable match exists or the user explicitly requests something new. Do not charge for generation when merely reusing an existing R2 asset.
+
+Expose preview/select controls and editable briefs so the user can recognise and reuse tracks. Preserve originals; save any trimmed/looped derivatives with their own links. Reuse must respect audio ownership and licensing. Do not recreate recognisable protected music from reference titles or descriptions.
+
+For older assets, recover real prompts from stored job metadata when available. Never fabricate an “original prompt.” Label inferred descriptions as summaries and permit user correction. Do not automatically evict reusable background music/effects while cleaning narration.
 
 ### 3. Fix the upload/eviction gap
 
@@ -170,9 +206,9 @@ npx playwright test e2e/narration-upload.spec.ts --reporter=line
 
 That browser path belongs to this workspace; install/configure Chromium if absent in a fresh environment.
 
-Add meaningful coverage for provider receipt creation, retries without duplicate paid calls, reference protection (including motion projects), concurrent attachment/deletion, owner isolation, R2 failure/retry, manifests/receipts/previews, and an upload when the library is full of safely removable old generated audio.
+Add meaningful coverage for provider receipt creation, no provider deletion before R2 verification, source-deletion retries, catalogue ownership, brief/prompt persistence and reuse without paid regeneration, retries without duplicate paid calls, reference protection (including motion projects), concurrent attachment/deletion, owner isolation, R2 failure/retry, manifests/receipts/previews, and an upload when the library is full of safely removable old generated audio.
 
-Success means old unused generated audio can be cleared without breaking saved work, related R2 objects are tracked and eventually removed, and users can upload narration without manually cleaning an otherwise reclaimable library.
+Success means old unused generated narration can be cleared without breaking saved work, verified provider copies can be removed from ElevenLabs while their R2 assets remain available, and background music/effects can be found by saved briefs and reused without another generation purchase. Users can upload narration without manually cleaning an otherwise reclaimable library.
 
 ## Environment notes
 
