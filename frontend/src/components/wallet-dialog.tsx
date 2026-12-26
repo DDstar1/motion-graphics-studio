@@ -166,13 +166,13 @@ export function WalletDialog({
   if (unlimited)
     return (
       <Modal
-        title="Your generation wallet"
+        title="Your video balance"
         eyebrow="OWNER ACCESS"
         onClose={onClose}
       >
         <p>
-          Your account has unlimited generation credit. No wallet top-up is
-          required.
+          Your account includes unlimited video creation. You do not need to add
+          funds.
         </p>
         <ReferralPanel />
       </Modal>
@@ -180,13 +180,15 @@ export function WalletDialog({
   if (freeClipsRemaining > 0 || freeClipsReserved > 0)
     return (
       <Modal
-        title="Your free clip generations"
+        title="Your included video credits"
         eyebrow="WELCOME"
         onClose={onClose}
       >
         <div className="free-clips-content">
           <p>
-            <strong>{freeClipsRemaining} free clips remaining</strong>
+            <strong>
+              {freeClipsRemaining} included clip credits remaining
+            </strong>
           </p>
           {freeClipsReserved > 0 && (
             <p className="small muted">
@@ -194,17 +196,17 @@ export function WalletDialog({
             </p>
           )}
           <p>
-            Your account includes eight free 10-second Standard video
-            generations. Regenerations count too; failed or cancelled renders
-            return the allowance.
+            These credits apply to 10-second Standard clips. Each new version
+            uses a credit; failed or cancelled clip renders return that credit.
           </p>
           <p className="small muted">
-            You'll be asked to add credit after your free clips are used.
+            Motion graphics videos have a separate free-render allowance, shown
+            in your project before you create a video.
           </p>
           <p role="status">
             {verified
-              ? "Your email is verified. You're ready to generate."
-              : `Check your email${email ? ` (${email})` : ""} to unlock your 8 free clips. Click the confirmation link, then return here. Check spam or junk if it hasn't arrived.`}
+              ? "Your email is verified. You’re ready to create."
+              : `Check your email${email ? ` (${email})` : ""} to unlock your included video credits. Click the confirmation link, then return here. Check spam or junk if it hasn't arrived.`}
           </p>
           {verificationMessage && (
             <p className="small muted" role="status">
@@ -260,17 +262,20 @@ export function WalletDialog({
       </Modal>
     );
   return (
-    <Modal title="Your generation wallet" eyebrow="WALLET" onClose={onClose}>
+    <Modal title="Your video balance" eyebrow="VIDEO BALANCE" onClose={onClose}>
       <div className="wallet-balance">
-        <span>Available wallet credit</span>
+        <span>Available balance</span>
         <strong>${(balanceCents / 100).toFixed(2)}</strong>
         {reservedCents > 0 && (
           <small>
-            ${(reservedCents / 100).toFixed(2)} reserved
-            for active renders
+            ${(reservedCents / 100).toFixed(2)} set aside for videos in progress
           </small>
         )}
       </div>
+      <p className="modal-intro">
+        Add funds to create more motion graphics videos. Your project shows the
+        cost and any available free renders before you create a new version.
+      </p>
       <label className="field">
         Amount to add (NGN)
         <input
@@ -283,7 +288,7 @@ export function WalletDialog({
         />
       </label>
       <div className="small muted wallet-quote">
-        <span>Wallet credit</span>
+        <span>Video credit</span>
         <span>=</span>
         <span>
           {usdEquivalent === null || !Number.isFinite(usdEquivalent)
@@ -299,9 +304,10 @@ export function WalletDialog({
       </div>
       <ReferralPanel />
       <p className="small muted">
-        Shared clip renders are free. Dedicated GPU time uses the hourly rate shown before rental. Failed clips are refunded. Payments are collected by DTECH SOFTWARE LAB
-        ENTERPRISE (Nigeria); wallet credit is non-transferable, non-cash, and
-        Weavemotion-only.
+        Payments are made in NGN and added to your balance as the USD credit
+        shown above. Payments are collected by DTECH SOFTWARE LAB ENTERPRISE
+        (Nigeria). Your balance can only be used on Weavemotion and cannot be
+        transferred or withdrawn as cash.
       </p>
       {error && (
         <p className="form-error" role="alert">
@@ -329,18 +335,32 @@ export function WalletDialog({
   );
 }
 
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const money = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
 
-export function FreeWalletDialog({ balanceCents, reservedCents, onClose }: {
+export function FreeWalletDialog({
+  balanceCents,
+  reservedCents,
+  onClose,
+}: {
   balanceCents: number;
   reservedCents: number;
   onClose: () => void;
 }) {
   return (
-    <Modal title="Wallet" onClose={onClose}>
-      <p>Weavemotion is free to use. New jobs do not use your wallet balance.</p>
+    <Modal title="Your video balance" onClose={onClose}>
+      <p>
+        Your project shows any available free renders and the cost before you
+        create a new video version.
+      </p>
       <p>Available balance {money.format(balanceCents / 100)}</p>
-      {reservedCents > 0 && <p>Reserved for earlier jobs {money.format(reservedCents / 100)}</p>}
+      {reservedCents > 0 && (
+        <p>
+          Set aside for videos in progress {money.format(reservedCents / 100)}
+        </p>
+      )}
     </Modal>
   );
 }

@@ -441,7 +441,7 @@
 
 /* Taller previews and a full-view player that keeps the version editor available. */
 .motion-version-card {
-  max-height: 300px;
+  max-height: 350px;
 }
 .motion-version-inline {
   position: relative;
@@ -451,9 +451,9 @@
   flex-direction: column;
 }
 .motion-version-card .motion-version-preview {
-  height: 170px;
-  min-height: 170px;
-  max-height: 170px;
+  height: 220px;
+  min-height: 220px;
+  max-height: 220px;
   flex: none;
 }
 .motion-version-full-view {
@@ -677,4 +677,55 @@
 .motion-version-preview::-webkit-media-controls-fullscreen-button,
 .motion-version-watch video::-webkit-media-controls-fullscreen-button {
   display: none;
+}
+
+/* Keep the brief action compact beside its heading, including on mobile. */
+.motion-graphics-project .motion-graphics-brief-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+}
+.motion-graphics-project .motion-brief-edit {
+  position: relative;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 6px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #a73915;
+}
+.motion-brief-edit:hover {
+  background: #fff0e8;
+}
+.motion-graphics-project .motion-brief-summary .motion-graphics-brief {
+  margin-top: 16px;
+  padding-top: 14px;
+}
+@media (pointer: coarse) {
+  .motion-brief-edit::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+}
+
+/* Prompt and script fields should read clearly as editable inputs. */
+.motion-graphics-project textarea,
+.motion-version-editor-pane textarea {
+  background: #fff;
+  color: #20221f;
+  border: 1px solid #a8aca1;
+  box-shadow: inset 0 1px 2px #20221f08;
+}
+.motion-graphics-project textarea::placeholder,
+.motion-version-editor-pane textarea::placeholder {
+  color: #74796f;
+  opacity: 1;
 }

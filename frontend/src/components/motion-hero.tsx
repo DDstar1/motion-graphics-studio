@@ -26,6 +26,11 @@ export default function MotionHero() {
           <i />
           <i />
         </div>
+        <div className={styles.motionCrosshair} aria-hidden="true">
+          <i />
+          <i />
+          <span />
+        </div>
         <div className={styles.kinetic} aria-hidden="true">
           <span>MAKE</span>
           <span className={styles.outline}>

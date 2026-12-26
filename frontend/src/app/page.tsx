@@ -33,6 +33,14 @@ export default function Home() {
         </div>
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
+            <div className={styles.heroSketch} aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="45" />
+                <ellipse cx="60" cy="60" rx="20" ry="45" />
+                <path d="M15 60h90M25 31c20 16 50 16 70 0M25 89c20-16 50-16 70 0" />
+              </svg>
+              <span>LET YOUR BRAND TRAVEL.</span>
+            </div>
             <h1 id="hero-title">
               Get your
               <br />
@@ -59,6 +67,28 @@ export default function Home() {
             </div>
           </div>
           <MotionHero />
+        </div>
+        <div className={styles.signalStrip} aria-hidden="true">
+          <div>
+            <span className={styles.signalRing}>
+              <i />
+            </span>
+            <span>BE SEEN</span>
+          </div>
+          <div>
+            <span className={styles.signalBars}>
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>BE UNDERSTOOD</span>
+          </div>
+          <div>
+            <span className={styles.signalOrbit}>
+              <i />
+            </span>
+            <span>BE REMEMBERED</span>
+          </div>
         </div>
         <div className={styles.heroBottom}>
           <span>TURN ATTENTION INTO A REASON TO CHOOSE YOU</span>

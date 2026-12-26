@@ -125,3 +125,45 @@ test("reduced motion disables automatic movement but preserves navigation", asyn
     showcase.getByRole("button", { name: "Show Tradologie" }),
   ).toHaveAttribute("aria-current", "true");
 });
+
+test("showcases use portrait frames and include the SwiftHaul video", async ({
+  page,
+}) => {
+  const showcase = await openShowcase(page);
+  await expect(
+    showcase.getByRole("button", { name: "Show SwiftHaul" }),
+  ).toBeVisible();
+  await showcase.getByRole("button", { name: "Show SwiftHaul" }).click();
+  await expect(
+    showcase.getByRole("button", { name: "Show SwiftHaul" }),
+  ).toHaveAttribute("aria-current", "true");
+  const video = showcase
+    .getByRole("group", { name: "4 of 4: SwiftHaul" })
+    .locator("video");
+  await expect(video.locator("source")).toHaveAttribute(
+    "src",
+    /showcase\/swifthaul\.mp4$/,
+  );
+  await expect(video).toHaveAttribute(
+    "poster",
+    "/landing/motion/swifthaul.jpg",
+  );
+  const ratio = await video.evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    return rect.width / rect.height;
+  });
+  expect(ratio).toBeCloseTo(9 / 16, 2);
+  await expect(video).toHaveCSS("object-fit", "contain");
+});
+
+test("the hero pause control also pauses the added decorative motion", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const graphic = page.locator('svg[viewBox="0 0 120 120"]');
+  await expect(graphic).toHaveCSS("animation-play-state", "running");
+  await page.getByRole("button", { name: "Pause hero animation" }).click();
+  await expect(graphic).toHaveCSS("animation-play-state", "paused");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(graphic).toHaveCSS("animation-name", "none");
+});

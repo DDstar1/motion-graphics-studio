@@ -22,6 +22,11 @@ const projects = [
     category: "Build brand recognition",
     file: "glowup-skincare",
   },
+  {
+    name: "SwiftHaul",
+    category: "Make your service memorable",
+    file: "swifthaul",
+  },
 ];
 const motionQuery = "(prefers-reduced-motion: reduce)";
 function subscribeMotion(callback: () => void) {
@@ -237,7 +242,8 @@ export default function ShowcaseCarousel() {
           ))}
         </div>
         <span className={styles.carouselCount}>
-          {String(index + 1).padStart(2, "0")} / 03
+          {String(index + 1).padStart(2, "0")} /{" "}
+          {String(projects.length).padStart(2, "0")}
         </span>
       </div>
     </div>

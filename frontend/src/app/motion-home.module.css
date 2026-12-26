@@ -1074,6 +1074,7 @@
 }
 
 .carousel {
+  --showcase-width: 320px;
   min-width: 0;
 }
 .carouselToolbar {
@@ -1110,13 +1111,13 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  padding: 5px 14% 12px;
+  padding: 5px max(0px, calc((100% - var(--showcase-width)) / 2)) 12px;
 }
 .carouselTrack::-webkit-scrollbar {
   display: none;
 }
 .carouselSlide {
-  flex: 0 0 100%;
+  flex: 0 0 var(--showcase-width);
   min-width: 0;
   scroll-snap-align: center;
 }
@@ -1124,7 +1125,8 @@
   transform: none;
 }
 .carouselSlide video {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
 }
 .carouselControls {
   display: flex;
@@ -1182,8 +1184,10 @@
   color: #62675f;
 }
 @media (max-width: 700px) {
+  .carousel {
+    --showcase-width: min(290px, calc(100vw - 64px));
+  }
   .carouselTrack {
-    padding-inline: 0;
     gap: 16px;
   }
   .carouselToolbar {
@@ -1200,5 +1204,253 @@
   }
   .carouselControls {
     gap: 12px;
+  }
+}
+
+/* Small, deliberate motion studies carry the studio identity beyond the hero. */
+.heroSketch {
+  position: absolute;
+  top: 20px;
+  right: 8px;
+  width: 108px;
+  color: #3262df;
+  pointer-events: none;
+}
+.heroSketch svg {
+  display: block;
+  width: 100%;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  animation: sketchTurn 28s linear infinite;
+}
+.heroSketch > span {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  font:
+    6px var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.1em;
+}
+.signalStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  padding: 22px 0;
+  border-top: 1px solid #deddd3;
+}
+.signalStrip > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  font:
+    9px var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.13em;
+  color: #62675f;
+}
+.signalStrip > div + div {
+  border-left: 1px solid #deddd3;
+}
+.signalRing,
+.signalBars,
+.signalOrbit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.signalRing {
+  border: 1px solid #f06b3d;
+  border-radius: 50%;
+}
+.signalRing:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #f06b3d;
+  border-radius: 50%;
+  animation: signalPulse 4s ease-in-out infinite;
+}
+.signalRing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f06b3d;
+}
+.signalBars {
+  gap: 4px;
+}
+.signalBars i {
+  display: block;
+  width: 5px;
+  height: 22px;
+  border-radius: 2px;
+  background: #3262df;
+  transform-origin: bottom;
+  animation: signalScale 3s ease-in-out infinite;
+}
+.signalBars i:nth-child(2) {
+  animation-delay: -0.8s;
+  height: 30px;
+}
+.signalBars i:last-child {
+  animation-delay: -1.6s;
+  height: 17px;
+}
+.signalOrbit {
+  border: 1px solid #b0b79a;
+  border-radius: 50%;
+  animation: sketchTurn 12s linear infinite;
+}
+.signalOrbit:before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  background: #d7dcbb;
+  border-radius: 50%;
+}
+.signalOrbit i {
+  position: absolute;
+  top: -3px;
+  left: 12px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3262df;
+}
+.motionCrosshair {
+  position: absolute;
+  right: 26px;
+  top: 62px;
+  width: 34px;
+  height: 34px;
+  animation: crosshairDrift 10s ease-in-out infinite;
+}
+.motionCrosshair i {
+  position: absolute;
+  background: #191a1655;
+}
+.motionCrosshair i:first-child {
+  width: 1px;
+  height: 100%;
+  left: 50%;
+}
+.motionCrosshair i:nth-child(2) {
+  height: 1px;
+  width: 100%;
+  top: 50%;
+}
+.motionCrosshair span {
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #191a1655;
+  border-radius: 50%;
+}
+.referenceArt > div {
+  animation: graphicFloat 7s ease-in-out infinite;
+}
+.referenceArt > div:nth-child(2) {
+  animation-delay: -2s;
+}
+.referenceArt > div:nth-child(3) {
+  animation-delay: -4s;
+}
+.timelineArt > i {
+  animation: timelineScan 9s ease-in-out infinite;
+}
+.finalCta h2 > svg {
+  animation: graphicFloat 8s ease-in-out infinite;
+}
+@keyframes sketchTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes signalPulse {
+  0%,
+  100% {
+    transform: scale(0.65);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes signalScale {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes graphicFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+@keyframes crosshairDrift {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: -16px 24px;
+  }
+}
+@keyframes timelineScan {
+  0%,
+  100% {
+    left: 15%;
+  }
+  50% {
+    left: 83%;
+  }
+}
+@media (max-width: 1000px) {
+  .heroSketch {
+    width: 74px;
+    right: 0;
+  }
+}
+@media (max-width: 700px) {
+  .heroSketch {
+    top: 24px;
+    right: 4px;
+    width: 66px;
+  }
+  .heroSketch > span {
+    font-size: 4px;
+  }
+  .signalStrip {
+    gap: 8px;
+    padding-block: 18px;
+  }
+  .signalStrip > div {
+    flex-direction: column;
+    gap: 10px;
+    font-size: 6px;
+    letter-spacing: 0.05em;
+  }
+  .signalRing,
+  .signalBars,
+  .signalOrbit {
+    scale: 0.85;
+  }
+  .motionCrosshair {
+    right: 18px;
+    top: 45px;
+    scale: 0.8;
   }
 }
