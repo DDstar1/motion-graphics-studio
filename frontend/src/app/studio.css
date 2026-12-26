@@ -6296,13 +6296,13 @@ textarea::placeholder {
 .motion-version-scroll { display: flex; gap: 14px; margin-top: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
 .motion-version-scroll::-webkit-scrollbar { height: 6px; }
 .motion-version-scroll::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
-.motion-version-card { flex: 0 0 280px; scroll-snap-align: start; padding: 14px; border: 1px solid var(--line, #e3e1da); border-radius: 14px; background: var(--surface-soft, #faf9f6); display: flex; flex-direction: column; max-height: 130px; overflow-y: auto; }
+.motion-version-card { flex: 0 0 280px; scroll-snap-align: start; padding: 14px; border: 1px solid var(--line, #e3e1da); border-radius: 14px; background: var(--surface-soft, #faf9f6); display: flex; flex-direction: column; max-height: 200px; overflow-y: auto; }
 .motion-version-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .motion-version-header > span:first-child { padding: 3px 8px; border-radius: 999px; background: #e8e7e0; color: #555; font-size: .72rem; text-transform: capitalize; }
 .motion-version-header > span[data-status="completed"] { background: #e2f0e1; color: #315c38; }
 .motion-version-header > span[data-status="failed"] { background: #f9e4e1; color: #8b3d32; }
 .motion-version-tag { font-weight: 700; font-size: .82rem; color: var(--muted, #555); }
-.motion-version-card video { display: block; width: 100%; max-height: 360px; margin: 0 auto; border-radius: 10px; background: #111; }
+.motion-version-card video { display: block; width: 100%; max-height: 120px; margin: 0 auto; border-radius: 10px; background: #111; object-fit: contain; }
 .motion-version-instruction { margin: 6px 0 0; color: var(--muted, #666); font-size: .82rem; line-height: 1.4; }
 .motion-version-edit { margin-top: auto; padding-top: 8px; }
 .motion-version-edit textarea { width: 100%; font-size: .85rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line, #d4d2cc); resize: vertical; min-height: 48px; }
