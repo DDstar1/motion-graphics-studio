@@ -207,11 +207,6 @@ export default function MotionVersionPlayer({
                 className="motion-version-editor-pane"
                 aria-label="Video edit instructions"
               >
-                <h3>Watch. Note. Refine.</h3>
-                <p>
-                  Describe what you want to change while watching. Your notes
-                  stay with this version when you close full view.
-                </p>
                 {children}
                 <div className="motion-version-edit">{renderEditor(true)}</div>
               </aside>
