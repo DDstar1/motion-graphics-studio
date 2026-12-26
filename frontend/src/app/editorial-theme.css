@@ -441,7 +441,7 @@
 
 /* Taller previews and a full-view player that keeps the version editor available. */
 .motion-version-card {
-  max-height: 350px;
+  max-height: 450px;
 }
 .motion-version-inline {
   position: relative;
@@ -451,9 +451,9 @@
   flex-direction: column;
 }
 .motion-version-card .motion-version-preview {
-  height: 220px;
-  min-height: 220px;
-  max-height: 220px;
+  height: 320px;
+  min-height: 320px;
+  max-height: 320px;
   flex: none;
 }
 .motion-version-full-view {

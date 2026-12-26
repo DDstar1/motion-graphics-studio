@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
   ).toBeVisible();
 });
 
-test("preview uses the increased 220px height and editing-aware full-view control", async ({
+test("preview uses the increased 320px height and editing-aware full-view control", async ({
   page,
 }) => {
   await expect(
@@ -30,11 +30,11 @@ test("preview uses the increased 220px height and editing-aware full-view contro
   ).toBeInViewport();
   await expect(page.locator(".motion-version-preview")).toHaveCSS(
     "height",
-    "220px",
+    "320px",
   );
   await expect(page.locator(".motion-version-card")).toHaveCSS(
     "max-height",
-    "350px",
+    "450px",
   );
   await expect(page.locator(".motion-version-preview")).toHaveAttribute(
     "controlslist",
