@@ -1,0 +1,184 @@
+# Weavemotion narration and audio cleanup — AI agent handoff
+
+Last updated: 2026-12-26. Read this before changing audio storage or deleting files.
+
+## User's current goal
+
+Link sounds/narrations produced by ElevenLabs to their stored R2 copies so the platform can automatically clear old, unused audio safely. Keep uploaded recordings and all audio still used by projects, clips, edits, or active jobs.
+
+The user requested this handoff before further implementation. Provider receipt/linking changes described below are **not implemented yet**.
+
+## Repository and workflow
+
+- Repository: `DDstar1/motion-graphics-studio`; Next.js app: `frontend/`.
+- Last pushed application commit: `605daad` (`Polish narration upload UI and guide users when voice credits are unavailable`).
+- Local branch has been `work`; approved updates have been pushed with `git push origin HEAD:master`.
+- User prefers direct implementation, checks, then push. Do not use Superdesign.
+- Read `frontend/AGENTS.md` and the relevant installed Next.js documentation before editing application code.
+- Keep the existing ivory/orange studio design, with blue used for subtle borders and accents.
+- Never print credentials or commit environment files. Discover configured key names, not their values.
+
+## What is already complete
+
+### Narration uploads
+
+Users can choose **Timing & voice-over → With voice-over → Upload my narration**.
+
+- Private, authenticated uploads, split into 3 MiB chunks to avoid server request-size limits.
+- Maximum file size: 25 MiB. Maximum narration duration: five minutes.
+- Audio is decoded and normalized to M4A. Supported formats include OGG, MP3, WAV, M4A and FLAC.
+- The original recording, after normalization, becomes the video's voice-over. Do not regenerate its voice using TTS.
+- ElevenLabs `scribe_v2` transcribes the recording and provides word timestamps for scene planning.
+- Recording preview, replace/remove controls, transcript display, and reopening a prepared project are implemented.
+- Completed project transcriptions are cached, so updating scenes does not need another transcription purchase.
+- Form inputs, including the project brief, are disabled during active video creation.
+
+### Credit handling
+
+When generation is unavailable, the studio offers **Upload my recording**. If transcription itself is unavailable, show that the recording is saved and suggest retrying later or continuing without voice-over. Do not imply uploads bypass all provider billing.
+
+The prepare API exposes distinct codes:
+
+- `NARRATION_GENERATION_UNAVAILABLE`
+- `NARRATION_TRANSCRIPTION_UNAVAILABLE`
+
+A live Scribe test accepted a 30-second audio sample and charged **8 credits** on the connected account. That was an observed account-specific charge, not a universal pricing guarantee. Transcription consumes credits too. Avoid unnecessary paid provider tests.
+
+### Manual cleanup — already performed, do not repeat blindly
+
+The upload error was the app's library limit, not R2 capacity or ElevenLabs credits:
+
+- Before cleanup: 100 ready audio records; 95 generated narrations; no unfinished uploads.
+- Reviewed references from motion projects, clips, video edits, and dialogue jobs.
+- Found 11 unused generated recordings dated December 9, approximately 17 days old.
+- Deleted those **11 database records and 13 associated R2 objects**.
+- Immediately afterward: **89 audio records, 11 free slots**.
+- Uploaded recordings and referenced audio were preserved. Recheck current state before any new cleanup.
+
+Local audit artifacts, available only if this same workspace is retained:
+
+- `/workspace/scratch/audio-cleanup-review.json`
+- `/workspace/scratch/audio-cleanup-deleted-records.json`
+- `/workspace/scratch/inspect-audio-cleanup.mjs`
+- `/workspace/scratch/delete-old-unused-audio.mjs`
+
+These are not committed. The deletion script was a one-off operation: do not rerun it as a recurring task.
+
+## Why R2 storage did not prevent the error
+
+R2 holds the actual files. `comfyTR_background_sounds` holds ownership, status and paths. The reservation RPC enforces an application limit of 100 records per owner and five unfinished operations. Uploading bytes to R2 does not remove those database records or release library slots.
+
+Current normalized-audio roots:
+
+- `r2:audio/background-sounds/<owner>/<sound-id>/`
+- Upload staging: `r2:audio/background-uploads/<owner>/<sound-id>/`
+
+The sound record already links to the R2 output through `storage_path`. What is missing is a consistent, explicit ElevenLabs provider receipt and a complete, retryable cleanup lifecycle.
+
+## Important files
+
+| Area | File |
+| --- | --- |
+| Studio controls and upload client | `frontend/src/components/motion-graphics-project.tsx` |
+| Upload card styling | `frontend/src/app/editorial-theme.css` |
+| Reserve/chunks/complete/failed-upload removal | `frontend/src/app/api/motion-graphics/narration-upload/route.ts` |
+| TTS vs uploaded narration preparation | `frontend/src/app/api/motion-graphics/prepare/route.ts` |
+| Restoring recording and signed playback | `frontend/src/app/api/motion-graphics/state/route.ts` |
+| Audio, transcription and manifests | `frontend/src/lib/server/narration-audio.ts` |
+| Provider HTTP calls | `frontend/src/lib/server/elevenlabs.ts` |
+| Paid-operation identities | `frontend/src/lib/server/elevenlabs-id.ts` |
+| Credit reservations and uncertain outcomes | `frontend/src/lib/server/elevenlabs-budget.ts` |
+| Dialogue generation | `frontend/src/lib/server/dialogue-jobs.ts` |
+| Library records and abandoned uploads | `frontend/src/lib/server/background-sounds.ts` |
+| Existing eviction wrapper | `frontend/src/lib/server/sound-eviction.ts` |
+| Known object enumeration | `frontend/src/lib/server/sound-paths.ts` |
+| R2 operations | `frontend/src/lib/server/video-storage.ts` |
+| Existing library schema and reservation RPC | `supabase/migrations/20261024151835_comfytr_background_sound_library.sql` |
+| Existing generated-audio eviction RPC | `supabase/migrations/20261214130000_evict_old_generated_sounds.sql` |
+
+## Remaining work — recommended implementation
+
+### 1. Record an explicit provider-to-R2 link
+
+For new ElevenLabs audio, persist a receipt associated with the owner and stable sound ID:
+
+- Provider and operation kind: TTS, dialogue conversion, transcription, etc.
+- Existing application operation/idempotency ID.
+- ElevenLabs request ID and history-item ID **when actually supplied**. Inspect the real API response headers; do not invent IDs or assume every endpoint returns a history entry.
+- Model ID, voice ID where applicable, creation time, and source project/clip/job ID.
+- Stable private R2 paths for original source audio, normalized output, timing and manifests.
+- Checksums if useful; raw and normalized audio are different bytes and need separate checksums.
+
+Use a database mapping and/or a private per-sound R2 receipt. Do not store expiring signed URLs as canonical paths. Do not overwrite or fabricate historic provider IDs when backfilling older records. Existing storage paths can still be backfilled as known R2 links.
+
+Preserve the existing paid-operation reservation logic. A missing receipt after a timeout must not cause the same TTS request to be purchased again automatically.
+
+### 2. Make cleanup safe and retryable
+
+- Decide and document a retention policy. The manual cleanup selected unused recordings older than seven days; this is not yet an automatic policy.
+- Remove only old, ready, generated audio that is no longer referenced.
+- Preserve uploaded recordings, music, active jobs and uncertain paid operations.
+- Include motion-project narration references, clip narration audio, video-edit sound placements, and dialogue-job references.
+- `comfyTR_dialogue_jobs` has **no `owner_id` column**. Scope through owned clips (`clip_id`) rather than filtering a nonexistent owner column.
+- Review concurrent reference attachment and deletion; use database transactions/row locks where necessary.
+- Do not rely only on foreign-key failures. Some references are JSON sound IDs.
+- Keep a durable cleanup queue/tombstone containing exact paths before removing the library record, so R2 deletion failures can be retried after the record is gone.
+- Delete only exact owned objects or validated per-owner/per-sound prefixes, never a broad bucket or another owner's directory.
+- Repeated cleanup must be idempotent and missing R2 objects should be harmless.
+- Do not automatically delete ElevenLabs account history as part of local cleanup; that is separate from clearing this app's database and R2 copies.
+
+### 3. Fix the upload/eviction gap
+
+`makeRoomForGeneratedSounds` is used by TTS and dialogue generation, but the new narration upload reservation does not call it. Review safely making room for uploads too, or separating project narration capacity from the general sound library quota.
+
+The existing SQL eviction function excludes clip/edit/recent-dialogue references but does **not explicitly exclude motion-project narration IDs**. Motion narration has a foreign key to the sound table, which can cause the eviction transaction to fail instead of selecting another unused sound. Correct this in a reviewed migration before relying on eviction for all projects.
+
+Existing cleanup also has incomplete object enumeration:
+
+- `soundObjectPaths` knows common audio/source/alignment/manifest filenames.
+- Uploaded narration now has project-scoped `narration-<project-id>.json` transcription manifests.
+- Future provider receipts must be included too.
+- A scoped inventory or validated per-sound listing may be needed so these objects are not orphaned.
+- `deleteSoundObjects` currently catches preview-listing failure and continues, and failed R2 deletion has no durable retry queue. Improve that lifecycle.
+
+If changing database functions/schema, include migrations and verify they are applied to the connected deployment. A code push alone does not prove a database migration ran. No direct database password or Supabase management token was available in the inspected environment; do not claim migration application without evidence.
+
+### 4. Improve error clarity
+
+Distinguish a full library from too many unfinished uploads. The current combined error confused the user. Show actionable guidance and avoid blaming ElevenLabs credits for a local reservation rejection.
+
+## Checks and acceptance criteria
+
+Existing focused checks:
+
+```bash
+cd frontend
+node --test tests/narration-upload.test.mjs tests/motion-form-lock.test.mjs
+node --test tests/sound-eviction.test.mjs
+npm run build
+```
+
+The latest application change passed 22 focused tests, six desktop/mobile upload/fallback checks, and the production build. Older unrelated narration tests have missing route files or stale dependency mocks; do not describe the entire legacy suite as passing.
+
+Browser checks can run against mocked local fixtures without signing in, rendering a video, or spending provider credits:
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers \
+PLAYWRIGHT_BASE_URL=http://localhost:3005 \
+npx playwright test e2e/narration-upload.spec.ts --reporter=line
+```
+
+That browser path belongs to this workspace; install/configure Chromium if absent in a fresh environment.
+
+Add meaningful coverage for provider receipt creation, retries without duplicate paid calls, reference protection (including motion projects), concurrent attachment/deletion, owner isolation, R2 failure/retry, manifests/receipts/previews, and an upload when the library is full of safely removable old generated audio.
+
+Success means old unused generated audio can be cleared without breaking saved work, related R2 objects are tracked and eventually removed, and users can upload narration without manually cleaning an otherwise reclaimable library.
+
+## Environment notes
+
+- Secrets are injected; do not assume a `.env` file exists.
+- Supabase service key name observed: `SUPABASE_SERVICE_KEY` (not necessarily `SUPABASE_SERVICE_ROLE_KEY`).
+- Storage uses `CLOUDFLARE_*` settings, with optional `VIDEO_R2_*` overrides. See the actual storage module for names.
+- ElevenLabs uses `ELEVENLABS_API_KEY`.
+- In this cloud shell, Node network requests required `NODE_USE_ENV_PROXY=1` to honor the configured proxy.
+- Do not disable TLS verification or print secret values while diagnosing access.
