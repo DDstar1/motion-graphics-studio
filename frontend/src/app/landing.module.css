@@ -23,9 +23,9 @@
 .page,
 .nav,
 .mobileMenuBackdrop {
-  --cream: #f7f3e8;
-  --ink: #172019;
-  --green: #294f3b;
+  --cream: #faf8f1;
+  --ink: #20221f;
+  --green: #c14920;
   --lime: #d8f36b;
   --orange: #e96432;
 }
@@ -54,7 +54,7 @@
   gap: 24px;
   align-items: center;
   border-bottom: 1px solid #1d291d2e;
-  background: rgb(247 243 232 / 96%);
+  background: rgb(250 248 241 / 96%);
   box-shadow: 0 8px 24px rgb(23 32 25 / 10%);
 }
 .brand {
@@ -623,7 +623,7 @@
   padding: 26px 24px;
   border: 1px solid #b7c3ac;
   border-radius: 18px;
-  background: rgb(247 243 232 / 96%);
+  background: rgb(250 248 241 / 96%);
   box-shadow: 0 12px 28px rgb(42 55 39 / 7%);
   backdrop-filter: blur(10px);
 }

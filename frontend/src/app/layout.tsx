@@ -5,6 +5,7 @@ import AccountActions from "@/components/account-actions";
 import VersionReloader from "@/components/version-reloader";
 import "./studio.css";
 import "./background-sounds.css";
+import "./editorial-theme.css";
 import "swiper/css";
 import "swiper/css/effect-coverflow";
 import "swiper/css/pagination";

@@ -523,6 +523,7 @@ function Workspace({
   const ready = useStudioStore((s) => s.ready);
   const setReady = useStudioStore((s) => s.setReady);
   const saveQueue = useRef(Promise.resolve());
+  const creatingMotionProject = useRef(false);
   const deletingOrDeletedProjects = useRef(new Set<string>());
   // Last state known to match the database, keyed by project id. Project
   // objects are replaced immutably on edit, so identity is the change signal.
@@ -3319,16 +3320,30 @@ function Workspace({
     }
   }
   async function startNewProject() {
+    if (!userId || !supabase) {
+      setDialog("auth");
+      return;
+    }
+    if (creatingMotionProject.current) return;
+    creatingMotionProject.current = true;
+    notify("Creating your project…");
     const draft = {
       ...newProject("Untitled project", "", { ratio: "16:9", quality: "standard" }),
       kind: "motion_graphics" as const,
       clips: [],
     };
-    setProjects((current) => [draft, ...current.filter((item) => item.id !== draft.id)]);
-    setLoadedProjectId(draft.id);
-    setDialog(null);
-    await persistProjectNow(draft);
-    navigate({ view: "studio", projectId: draft.id });
+    try {
+      await persistProjectNow(draft);
+      setProjects((current) => [draft, ...current.filter((item) => item.id !== draft.id)]);
+      setLoadedProjectId(draft.id);
+      setDialog(null);
+      navigate({ view: "studio", projectId: draft.id });
+      notify("Project ready. Add your brief to get started.");
+    } catch {
+      notify("Could not create your project. Please try again.", "error");
+    } finally {
+      creatingMotionProject.current = false;
+    }
   }
   function createProject(p: Project) {
     trackEvent("project_created", {

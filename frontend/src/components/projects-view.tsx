@@ -1,14 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-} from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  Clapperboard,
   Grid2X2,
   List,
   LoaderCircle,
@@ -22,11 +17,10 @@ import {
   X,
 } from "lucide-react";
 import { studioUrl } from "@/lib/studio-route";
-import { sampleReferences, type ReferenceImage } from "@/lib/studio-model";
+import { type ReferenceImage } from "@/lib/studio-model";
 import type { ProjectSummary } from "@/lib/project-store";
 import { useStudioStore } from "@/lib/studio-store";
 import { ProjectCardCover } from "./project-card-cover";
-import { Photo } from "./ui";
 
 function CollectionLoading({ kind }: { kind: "projects" | "references" }) {
   return (
@@ -77,7 +71,7 @@ export function ProjectsView({
   const reduceMotion = useReducedMotion();
 
   const [listView, setListView] = useState(false);
-  const [filter, setFilter] = useState("All projects");
+  const [filter, setFilter] = useState("Your projects");
   const [query, setQuery] = useState("");
 
   const projectList = projectSummaries.filter(
@@ -113,32 +107,27 @@ export function ProjectsView({
     <>
       <div className="create-banner">
         <div>
-          <span className="eyebrow">YOUR NEXT CHAPTER</span>
-          <h2>It starts with a spark.</h2>
+          <span className="eyebrow">YOUR CREATIVE WORKSPACE</span>
+          <h2>Your next idea. In motion.</h2>
           <p>
-            Bring a passage from your book, or an idea that's entirely
-            yours.
+            Start with a brief. Add your references, review the scenes, and
+            render a video that feels like your brand.
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button
-              className="button primary"
-              onClick={createProject}
-            >
+            <button className="button primary" onClick={createProject}>
               Create a new project <ArrowRight size={16} />
             </button>
           </div>
         </div>
-        <div className="banner-art" aria-hidden="true">
-          <div className="art-frame back">
-            <Photo src={sampleReferences[3].url} alt="" />
-          </div>
-          <div className="art-frame front">
-            <Photo src={sampleReferences[1].url} alt="" />
-            <span>
-              <Clapperboard size={14} /> A story waiting to happen
-            </span>
-          </div>
-          <Sparkles className="art-sparkle" size={29} />
+        <div className="banner-art studio-banner-art" aria-hidden="true">
+          <span>YOUR IDEA, AMPLIFIED.</span>
+          <strong>
+            MAKE
+            <br />
+            IT MOVE
+            <Sparkles size={30} />
+          </strong>
+          <small>BRIEF → PLAN → VIDEO</small>
         </div>
       </div>
       <div className="section-heading projects-list-heading">
@@ -146,7 +135,7 @@ export function ProjectsView({
           <h2>
             Your projects{" "}
             <span className="count-inline">
-              {ready ? projectSummaries.length : "…"}
+              {ready ? projectList.length : "…"}
             </span>
           </h2>
           <p>Pick up where your imagination left off.</p>
@@ -172,7 +161,7 @@ export function ProjectsView({
       </div>
       <div className="filter-toolbar">
         <div className="filter-chips surface-tabs project-filter-tabs">
-          {["All projects", "Examples"].map((f) => (
+          {["Your projects", "Examples"].map((f) => (
             <button
               key={f}
               className={filter === f ? "active" : ""}
@@ -191,10 +180,7 @@ export function ProjectsView({
             onChange={(e) => setQuery(e.target.value)}
           />
           {query && (
-            <button
-              aria-label="Clear search"
-              onClick={() => setQuery("")}
-            >
+            <button aria-label="Clear search" onClick={() => setQuery("")}>
               <X size={14} />
             </button>
           )}
@@ -212,13 +198,11 @@ export function ProjectsView({
             {projectList.map((p) => {
               const cover = projectCardImage(p);
               const projectClips =
-                projects.find((project) => project.id === p.id)
-                  ?.clips ?? [];
+                projects.find((project) => project.id === p.id)?.clips ?? [];
               const activelyGenerating =
                 p.activelyGenerating ||
                 projectClips.some(
-                  (clip) =>
-                    renderStateFor(clip.id)?.status === "running",
+                  (clip) => renderStateFor(clip.id)?.status === "running",
                 ) ||
                 (p.id === storyProjectId &&
                   storyRun?.status === "running" &&
@@ -228,8 +212,7 @@ export function ProjectsView({
                 (p.generating ||
                   projectClips.some((clip) => isRendering(clip.id)) ||
                   (p.id === storyProjectId && storyRunStarting));
-              const generating =
-                activelyGenerating || pendingGeneration;
+              const generating = activelyGenerating || pendingGeneration;
               return (
                 <motion.div
                   className="project-card-wrap"
@@ -315,7 +298,8 @@ export function ProjectsView({
                         </span>
                         {p.clipCount ? (
                           <span className="project-card-duration">
-                            {p.clipCount} {p.clipCount === 1 ? "clip" : "clips"} · {formatProjectDuration(p.totalDuration ?? 0)}
+                            {p.clipCount} {p.clipCount === 1 ? "clip" : "clips"}{" "}
+                            · {formatProjectDuration(p.totalDuration ?? 0)}
                           </span>
                         ) : null}
                       </div>
@@ -375,14 +359,20 @@ export function ProjectsView({
                 <Plus size={26} />
               </span>
               <strong>A blank canvas.</strong>
-              <p>Make room for your next story.</p>
+              <p>Start a motion graphics video.</p>
             </motion.button>
           </AnimatePresence>
         </motion.div>
       )}
       {ready && !projectList.length && (
         <p className="search-empty">
-          No projects match this search. Try another name or filter.
+          {query.trim()
+            ? "No projects match this search. Try another name or clear your search."
+            : filter === "Examples"
+              ? "No example projects are available yet. Start a new project to explore your own idea."
+              : !userId
+                ? "Sign in to create your first project and keep your work saved in your account."
+                : "Your studio is ready. Create a new project to start with your first brief."}
         </p>
       )}
     </>

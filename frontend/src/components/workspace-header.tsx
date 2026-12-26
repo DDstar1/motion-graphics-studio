@@ -27,7 +27,12 @@ export function WorkspaceHeader({
 
   function handleNav(target: StudioRoute) {
     return (event: React.MouseEvent) => {
-      if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      if (
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.shiftKey &&
+        !event.altKey
+      ) {
         event.preventDefault();
         navigate(target);
       }
@@ -44,9 +49,16 @@ export function WorkspaceHeader({
         >
           <Menu size={20} />
         </button>
-        <a href={studioUrl({ view: "projects" })} onClick={handleNav({ view: "projects" })}>Workspace</a>
+        <a
+          href={studioUrl({ view: "projects" })}
+          onClick={handleNav({ view: "projects" })}
+        >
+          Workspace
+        </a>
         <ChevronRight size={14} />
-        <a href={studioUrl(parentRoute)} onClick={handleNav(parentRoute)}>{parentLabel}</a>
+        <a href={studioUrl(parentRoute)} onClick={handleNav(parentRoute)}>
+          {parentLabel}
+        </a>
         {project && (
           <>
             <ChevronRight size={14} />
@@ -59,7 +71,9 @@ export function WorkspaceHeader({
           <span />
           {saveError
             ? "Save needs attention"
-            : "Projects saved to Supabase"}
+            : user
+              ? "Changes sync automatically"
+              : "Sign in to save your work"}
         </span>
         {user && (
           <button
