@@ -120,7 +120,7 @@ def _validated_source(zip_bytes: bytes, expected_sha: str, destination: Path):
     (destination / "package.json").write_text('{"name":"generated-motion","private":true,"version":"1.0.0"}')
 
 
-def _run_render(job_id: str, payload: dict) -> str:
+def _run_render(job_id: str, payload: dict, on_progress: "None | (int) -> None" = None) -> str:
     """Run Remotion directly (no Docker-in-Docker)."""
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     output_dir = WORK_DIR / "results" / job_id
@@ -141,12 +141,31 @@ def _run_render(job_id: str, payload: dict) -> str:
             "narrationUrl": payload.get("narration_url"), "referenceUrls": payload["reference_urls"],
             **payload.get("render_props", {}),
         }))
-        result = subprocess.run(
+        total_frames = payload["duration_in_frames"]
+        proc = subprocess.Popen(
             ["/usr/local/bin/render-motion", "--input", str(source), "--output", str(out)],
-            capture_output=True, text=True, timeout=900, check=False,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
         )
-        details = (result.stdout + "\n" + result.stderr)[-12000:]
-        if result.returncode or not out.is_file() or out.stat().st_size == 0:
+        output_lines: list[str] = []
+        frame_re = re.compile(r"(\d+)/(\d+)")
+        try:
+            for line in proc.stdout:
+                output_lines.append(line)
+                if len(output_lines) > 6000:
+                    output_lines = output_lines[-3000:]
+                m = frame_re.search(line)
+                if m and on_progress:
+                    rendered = int(m.group(1))
+                    total = int(m.group(2)) or total_frames
+                    pct = max(5, min(95, int(rendered / total * 100)))
+                    on_progress(pct)
+            proc.wait(timeout=900)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+            raise RuntimeError("Remotion render timed out after 15 minutes")
+        details = "".join(output_lines)[-12000:]
+        if proc.returncode or not out.is_file() or out.stat().st_size == 0:
             raise RuntimeError("Remotion render failed: " + details)
         return str(out)
 
@@ -216,7 +235,15 @@ def _process_job(job: sqlite3.Row):
         payload = json.loads(job["payload"])
         version_id = payload.get("version_id", job_id)
         db.execute("UPDATE jobs SET status='rendering',progress=5,attempts=attempts+1,updated_at=? WHERE id=?", (time.time(), job_id)); db.commit()
-        output = _run_render(job_id, payload)
+        last_pct = [5]
+        def on_progress(pct: int):
+            if pct > last_pct[0]:
+                last_pct[0] = pct
+                try:
+                    db.execute("UPDATE jobs SET progress=?,updated_at=? WHERE id=?", (pct, time.time(), job_id)); db.commit()
+                except Exception:
+                    pass
+        output = _run_render(job_id, payload, on_progress=on_progress)
         _upload_output(payload["output_upload_url"], output)
         db.execute("UPDATE jobs SET status='completed',progress=100,output_path=NULL,error=NULL,updated_at=? WHERE id=?",
                    (time.time(), job_id)); db.commit()

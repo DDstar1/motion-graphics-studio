@@ -13,7 +13,7 @@ done
 cd /opt/renderer
 export NODE_PATH=/opt/renderer/node_modules
 /opt/renderer/node_modules/.bin/remotion render "$INPUT/src/index.ts" Motion "$OUTPUT" \
-  --props="$INPUT/render-input.json" --public-dir="$INPUT/public" --codec=h264 --log=error --concurrency=2 --disable-web-security
+  --props="$INPUT/render-input.json" --public-dir="$INPUT/public" --codec=h264 --log=verbose --concurrency=2 --disable-web-security
 [ -s "$OUTPUT" ]
 SIZE="$(stat -c %s "$OUTPUT")"
 [ "$SIZE" -le 536870912 ]
