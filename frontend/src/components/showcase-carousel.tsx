@@ -1,0 +1,245 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import styles from "@/app/motion-home.module.css";
+
+const projects = [
+  { name: "Charlie’s Gym", category: "Promote an offer", file: "charlies-gym" },
+  {
+    name: "Tradologie",
+    category: "Explain your value",
+    file: "tradologie-promo",
+  },
+  {
+    name: "GlowUp Skincare",
+    category: "Build brand recognition",
+    file: "glowup-skincare",
+  },
+];
+const motionQuery = "(prefers-reduced-motion: reduce)";
+function subscribeMotion(callback: () => void) {
+  const media = window.matchMedia(motionQuery);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+function reducedMotion() {
+  return window.matchMedia(motionQuery).matches;
+}
+
+export default function ShowcaseCarousel() {
+  const root = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const videos = useRef<Array<HTMLVideoElement | null>>([]);
+  const slides = useRef<Array<HTMLElement | null>>([]);
+  const current = useRef(0);
+  const hovering = useRef(false);
+  const visible = useRef(false);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reduceMotion = useSyncExternalStore(
+    subscribeMotion,
+    reducedMotion,
+    () => true,
+  );
+
+  const pauseVideos = useCallback(() => {
+    videos.current.forEach((video) => video?.pause());
+  }, []);
+
+  const showSlide = useCallback(
+    (next: number, manual = false) => {
+      const viewport = track.current;
+      const slide = slides.current[next];
+      if (!viewport || !slide) return;
+      if (manual) pauseVideos();
+      viewport.scrollTo({
+        left: slide.offsetLeft - (viewport.clientWidth - slide.clientWidth) / 2,
+        behavior: reduceMotion ? "instant" : "smooth",
+      });
+    },
+    [pauseVideos, reduceMotion],
+  );
+
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible.current = entry.isIntersecting;
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (paused || reduceMotion) return;
+    const timer = window.setInterval(() => {
+      if (
+        !visible.current ||
+        document.hidden ||
+        hovering.current ||
+        root.current?.contains(document.activeElement)
+      )
+        return;
+      if (
+        videos.current.some((video) => video && !video.paused && !video.ended)
+      )
+        return;
+      showSlide((current.current + 1) % projects.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [paused, reduceMotion, showSlide]);
+
+  function updatePosition() {
+    const viewport = track.current;
+    if (!viewport) return;
+    const centre = viewport.scrollLeft + viewport.clientWidth / 2;
+    let nearest = 0;
+    let distance = Infinity;
+    slides.current.forEach((slide, i) => {
+      if (!slide) return;
+      const delta = Math.abs(slide.offsetLeft + slide.clientWidth / 2 - centre);
+      if (delta < distance) {
+        nearest = i;
+        distance = delta;
+      }
+    });
+    current.current = nearest;
+    setIndex(nearest);
+  }
+
+  return (
+    <div
+      ref={root}
+      className={styles.carousel}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Video showcase"
+      onMouseEnter={() => {
+        hovering.current = true;
+      }}
+      onMouseLeave={() => {
+        hovering.current = false;
+      }}
+    >
+      <div className={styles.carouselToolbar}>
+        <p>Explore the work. Play a video to take a closer look.</p>
+        <button
+          type="button"
+          className={styles.carouselAuto}
+          disabled={reduceMotion}
+          aria-pressed={paused || reduceMotion}
+          onClick={() => setPaused((value) => !value)}
+          aria-label={
+            reduceMotion
+              ? "Automatic sliding disabled by reduced motion"
+              : paused
+                ? "Start automatic sliding"
+                : "Pause automatic sliding"
+          }
+        >
+          {paused || reduceMotion ? <Play size={14} /> : <Pause size={14} />}
+          {reduceMotion
+            ? "Motion off"
+            : paused
+              ? "Auto-slide off"
+              : "Auto-slide on"}
+        </button>
+      </div>
+      <div
+        ref={track}
+        className={styles.carouselTrack}
+        onScroll={updatePosition}
+      >
+        {projects.map((project, i) => (
+          <article
+            ref={(node) => {
+              slides.current[i] = node;
+            }}
+            key={project.file}
+            className={`${styles.project} ${styles.carouselSlide}`}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${projects.length}: ${project.name}`}
+          >
+            <div className={styles.projectMedia}>
+              <video
+                ref={(node) => {
+                  videos.current[i] = node;
+                }}
+                controls
+                playsInline
+                preload="none"
+                poster={`/landing/motion/${project.file}.jpg`}
+                aria-label={`Motion graphics showcase: ${project.name}`}
+                onPlay={(event) => {
+                  videos.current.forEach((video) => {
+                    if (video && video !== event.currentTarget) video.pause();
+                  });
+                }}
+              >
+                <source
+                  src={`https://pub-ce43d268a61b4f31bd2ede37d9f2e129.r2.dev/videos/showcase/${project.file}.mp4`}
+                  type="video/mp4"
+                />
+                Your browser does not support HTML video.
+              </video>
+            </div>
+            <div className={styles.projectCaption}>
+              <div>
+                <span>{project.category}</span>
+                <h3>{project.name}</h3>
+              </div>
+              <span className={styles.projectNumber}>/0{i + 1}</span>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className={styles.carouselControls}>
+        <div className={styles.carouselArrows}>
+          <button
+            type="button"
+            aria-label="Previous showcase"
+            onClick={() =>
+              showSlide((index - 1 + projects.length) % projects.length, true)
+            }
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <button
+            type="button"
+            aria-label="Next showcase"
+            onClick={() => showSlide((index + 1) % projects.length, true)}
+          >
+            <ArrowRight size={18} />
+          </button>
+        </div>
+        <div className={styles.carouselDots} aria-label="Choose a showcase">
+          {projects.map((project, i) => (
+            <button
+              key={project.file}
+              type="button"
+              aria-label={`Show ${project.name}`}
+              aria-current={index === i ? "true" : undefined}
+              onClick={() => showSlide(i, true)}
+            >
+              <span />
+            </button>
+          ))}
+        </div>
+        <span className={styles.carouselCount}>
+          {String(index + 1).padStart(2, "0")} / 03
+        </span>
+      </div>
+    </div>
+  );
+}

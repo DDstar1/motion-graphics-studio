@@ -10,28 +10,8 @@ import LandingAuthButton from "@/components/landing-auth-button";
 import LandingFooter from "@/components/landing-footer";
 import LandingNav from "@/components/landing-nav";
 import MotionHero from "@/components/motion-hero";
+import ShowcaseCarousel from "@/components/showcase-carousel";
 import styles from "./motion-home.module.css";
-
-const projects = [
-  {
-    name: "Charlie’s Gym",
-    category: "Promote an offer",
-    file: "charlies-gym",
-    number: "01",
-  },
-  {
-    name: "Tradologie",
-    category: "Explain your value",
-    file: "tradologie-promo",
-    number: "02",
-  },
-  {
-    name: "GlowUp Skincare",
-    category: "Build brand recognition",
-    file: "glowup-skincare",
-    number: "03",
-  },
-];
 
 export default function Home() {
   return (
@@ -121,34 +101,7 @@ export default function Home() {
             Make your next promotion a reason to pay attention.
           </p>
         </div>
-        <div className={styles.projects}>
-          {projects.map((project) => (
-            <article className={styles.project} key={project.file}>
-              <div className={styles.projectMedia}>
-                <video
-                  controls
-                  playsInline
-                  preload="none"
-                  poster={`/landing/motion/${project.file}.jpg`}
-                  aria-label={`Motion graphics showcase: ${project.name}`}
-                >
-                  <source
-                    src={`https://pub-ce43d268a61b4f31bd2ede37d9f2e129.r2.dev/videos/showcase/${project.file}.mp4`}
-                    type="video/mp4"
-                  />
-                  Your browser does not support HTML video.
-                </video>
-              </div>
-              <div className={styles.projectCaption}>
-                <div>
-                  <span>{project.category}</span>
-                  <h3>{project.name}</h3>
-                </div>
-                <span className={styles.projectNumber}>/{project.number}</span>
-              </div>
-            </article>
-          ))}
-        </div>
+        <ShowcaseCarousel />
       </section>
       <section
         className={styles.process}

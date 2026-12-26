@@ -1072,3 +1072,133 @@
 .page > footer {
   background: #f0eee5;
 }
+
+.carousel {
+  min-width: 0;
+}
+.carouselToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+.carouselToolbar p {
+  font-size: 12px;
+  color: #62675f;
+}
+.carouselAuto {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #d6d8cd;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: #343a31;
+}
+.carouselAuto:hover:not(:disabled) {
+  background: #eeeee5;
+}
+.carouselTrack {
+  position: relative;
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 5px 14% 12px;
+}
+.carouselTrack::-webkit-scrollbar {
+  display: none;
+}
+.carouselSlide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: center;
+}
+.carouselSlide .projectMedia:hover {
+  transform: none;
+}
+.carouselSlide video {
+  aspect-ratio: 16 / 9;
+}
+.carouselControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 20px;
+  margin-top: 14px;
+  border-top: 1px solid #deddd3;
+}
+.carouselArrows {
+  display: flex;
+  gap: 8px;
+}
+.carouselArrows button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #d6d8cd;
+  border-radius: 50%;
+}
+.carouselArrows button:hover {
+  background: #e6edff;
+  border-color: #b6c7f1;
+}
+.carouselDots {
+  display: flex;
+  gap: 2px;
+}
+.carouselDots button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 40px;
+}
+.carouselDots span {
+  width: 6px;
+  height: 6px;
+  background: #b0b5a8;
+  border-radius: 50%;
+  transition:
+    width 0.2s,
+    background 0.2s;
+}
+.carouselDots [aria-current] span {
+  width: 24px;
+  border-radius: 5px;
+  background: #c14920;
+}
+.carouselCount {
+  font:
+    10px var(--font-geist-mono),
+    monospace;
+  color: #62675f;
+}
+@media (max-width: 700px) {
+  .carouselTrack {
+    padding-inline: 0;
+    gap: 16px;
+  }
+  .carouselToolbar {
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .carouselToolbar p {
+    max-width: 190px;
+    line-height: 1.6;
+  }
+  .carouselAuto {
+    padding-inline: 9px;
+    font-size: 10px;
+  }
+  .carouselControls {
+    gap: 12px;
+  }
+}
