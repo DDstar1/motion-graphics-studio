@@ -138,7 +138,7 @@ test("showcases use portrait frames and include the SwiftHaul video", async ({
     showcase.getByRole("button", { name: "Show SwiftHaul" }),
   ).toHaveAttribute("aria-current", "true");
   const video = showcase
-    .getByRole("group", { name: "4 of 4: SwiftHaul" })
+    .getByRole("group", { name: "4 of 5: SwiftHaul" })
     .locator("video");
   await expect(video.locator("source")).toHaveAttribute(
     "src",
@@ -154,6 +154,18 @@ test("showcases use portrait frames and include the SwiftHaul video", async ({
   });
   expect(ratio).toBeCloseTo(9 / 16, 2);
   await expect(video).toHaveCSS("object-fit", "contain");
+  await showcase.getByRole("button", { name: "Show AuraSound" }).click();
+  await expect(
+    showcase.getByRole("button", { name: "Show AuraSound" }),
+  ).toHaveAttribute("aria-current", "true");
+  const auraVideo = showcase
+    .getByRole("group", { name: "5 of 5: AuraSound" })
+    .locator("video");
+  await expect(auraVideo.locator("source")).toHaveAttribute(
+    "src",
+    /showcase\/aurasound\.mp4$/,
+  );
+  await expect(auraVideo).toHaveAttribute("poster", "/landing/motion/aurasound.jpg");
 });
 
 test("the hero pause control also pauses the added decorative motion", async ({

@@ -27,6 +27,11 @@ const projects = [
     category: "Make your service memorable",
     file: "swifthaul",
   },
+  {
+    name: "AuraSound",
+    category: "Bring your product to life",
+    file: "aurasound",
+  },
 ];
 const motionQuery = "(prefers-reduced-motion: reduce)";
 function subscribeMotion(callback: () => void) {
