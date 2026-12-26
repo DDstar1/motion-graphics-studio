@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import ts from 'typescript';
+import { ElevenLabsError } from '../src/lib/elevenlabs.ts';
+import { ELEVEN_UNAVAILABLE } from '../src/lib/narration-workflow.ts';
 const require = createRequire(import.meta.url);
 const owner = '10000000-0000-4000-8000-000000000001';
 const project = '20000000-0000-4000-8000-000000000002';
@@ -13,7 +15,7 @@ function load(path, deps) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
   }).outputText;
   const module = { exports: {} };
-  new Function('require', 'module', 'exports', code)(name => name === 'server-only' ? {} : deps[name] ?? require(name), module, module.exports);
+  new Function('require', 'module', 'exports', code)(name => name === 'server-only' ? {} : name === '@/lib/elevenlabs' ? { ElevenLabsError } : name === '@/lib/narration-workflow' ? { ELEVEN_UNAVAILABLE } : deps[name] ?? require(name), module, module.exports);
   return module.exports;
 }
 function database(rows) {
@@ -134,3 +136,19 @@ test('prepare uses uploaded audio timing and never generates a replacement voice
   assert.equal(response.status,200);assert.equal(transcriptions,1);
   assert.deepEqual(planning.words,manifest.words);assert.equal(planning.duration,2);assert.equal(saved.narration_sound_id,soundId);assert.equal(saved.voice_id,'voiceover');
 });
+for (const uploaded of [false, true]) {
+  for (const failure of [new ElevenLabsError('Credits exhausted',402),new ElevenLabsError(ELEVEN_UNAVAILABLE,503)]) {
+    test(`quota failure gives an actionable ${uploaded?'transcription':'voice generation'} message (${failure.status})`,async()=>{
+      const db = {from:()=>({select:()=>({eq(){return this;},maybeSingle:async()=>({data:null})})})};
+      const api = load('../src/app/api/motion-graphics/prepare/route.ts',{
+        '../shared':{checkOrigin(){},authorizedProject:async()=>({db,user:{id:owner},project:{story:'Launch'},references:[]}),apiError:()=>Response.json({error:'Unexpected'},{status:500})},
+        '@/lib/server/narration-audio':{createNarrationAudio:async()=>{throw failure;},transcribeVoiceover:async()=>{throw failure;}},
+        '@/lib/server/motion-graphics':{makeCreativePlan:async()=>{throw Error('Cannot plan without narration');}},
+      });
+      const r = await api.POST(new Request('http://localhost/api',{method:'POST',body:JSON.stringify({projectId:project,confirmed:true,...(uploaded?{voiceoverSoundId:soundId}:{narration:'Hello',voiceId:'voice'})})}));
+      assert.equal(r.status,503);const body=await r.json();
+      assert.equal(body.code,uploaded?'NARRATION_TRANSCRIPTION_UNAVAILABLE':'NARRATION_GENERATION_UNAVAILABLE');
+      assert.match(body.error,uploaded?/recording is saved/:/Upload your recorded narration/);
+    });
+  }
+}

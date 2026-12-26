@@ -22,5 +22,5 @@ createRoot(document.getElementById('root')).render(<MotionGraphicsProject projec
     compiler.run((error,stats)=>compiler.close(()=>error?reject(error):stats.hasErrors()?reject(Error(stats.toString({all:false,errors:true}))):resolve()));
   });
   const styles = (await readFile(path.join(root,'src/app/studio.css'),'utf8')).replace(/@import[^;]+;/g,'') + await readFile(path.join(root,'src/app/editorial-theme.css'),'utf8');
-  return {bundle:await readFile(path.join(out,'bundle.js'),'utf8'),html:`<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><style>${styles}body{padding:16px}</style><body><div id="root"></div><script src="bundle.js"></script></body></html>`};
+  return {bundle:await readFile(path.join(out,'bundle.js'),'utf8'),html:`<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${styles}:root{--font-geist-sans:Arial;--font-geist-mono:monospace}body{padding:16px;font-family:Arial,sans-serif}</style><body><div id="root"></div><script src="bundle.js"></script></body></html>`};
 }

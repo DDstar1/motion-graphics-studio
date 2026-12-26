@@ -1,5 +1,7 @@
 import "server-only";
 import { z } from "zod";
+import { ElevenLabsError } from "@/lib/elevenlabs";
+import { ELEVEN_UNAVAILABLE } from "@/lib/narration-workflow";
 import { createNarrationAudio, transcribeVoiceover } from "@/lib/server/narration-audio";
 import { makeCreativePlan } from "@/lib/server/motion-graphics";
 import { readNarrationManifest } from "@/lib/server/narration-audio";
@@ -16,6 +18,7 @@ const visualSchema = z.object({ projectId: z.uuid(), duration: z.number().int().
 const schema = z.union([ttsSchema, voiceoverSchema, visualSchema]);
 
 export async function POST(request: Request) {
+  let narrationMode: "generated" | "upload" | null = null;
   try {
     checkOrigin(request);
     const input = schema.parse(await request.json());
@@ -23,6 +26,7 @@ export async function POST(request: Request) {
     const existing = await db.from("comfyTR_motion_graphics_projects").select("narration_text,voice_id,narration_sound_id,narration_manifest")
       .eq("project_id", input.projectId).eq("owner_id", user.id).maybeSingle();
     if (existing.error) throw existing.error;
+    narrationMode = "voiceoverSoundId" in input ? "upload" : "narration" in input ? "generated" : null;
     let soundId: string | null, narrationText: string | null;
     let manifest: Awaited<ReturnType<typeof readNarrationManifest>> | { mode: "visual"; duration: number; words: [] };
     if ("duration" in input) {
@@ -65,5 +69,16 @@ export async function POST(request: Request) {
     if (saved.error) throw saved.error;
     return Response.json({ narration: narrationText, manifest, plan, references: references.map(({ id, name, description }) => ({ id, name, description })) },
       { headers: { "Cache-Control": "private, no-store" } });
-  } catch (error) { return apiError(error); }
+  } catch (error) {
+    if (narrationMode && error instanceof ElevenLabsError && (error.status === 402 || error.message === ELEVEN_UNAVAILABLE)) {
+      return Response.json(narrationMode === "generated" ? {
+        code: "NARRATION_GENERATION_UNAVAILABLE",
+        error: "Voice generation is temporarily unavailable. Upload your recorded narration instead.",
+      } : {
+        code: "NARRATION_TRANSCRIPTION_UNAVAILABLE",
+        error: "Transcription is temporarily unavailable. Your recording is saved. Try again later or continue without voice-over.",
+      }, { status: 503, headers: { "Cache-Control": "private, no-store" } });
+    }
+    return apiError(error);
+  }
 }

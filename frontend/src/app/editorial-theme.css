@@ -729,3 +729,32 @@
   color: #74796f;
   opacity: 1;
 }
+
+/* A clear audio upload surface, with the original recording kept close to its actions. */
+.motion-graphics-project .motion-narration-upload {
+  min-width: 0;
+  padding: 24px;
+  border: 1px dashed #aebfdf;
+  border-top: 3px solid #b6c7f1;
+  border-radius: 12px;
+  background: #fff;
+}
+.motion-narration-upload-heading { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.motion-narration-upload-icon { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; color: #b73c16; background: #fff0e7; }
+.motion-narration-upload-heading h3 { margin: 0 0 6px; font-size: 16px; font-weight: 650; }
+.motion-narration-upload-heading p { margin: 0; color: #64665f; font-size: 13px; line-height: 1.6; }
+.motion-graphics-project .motion-narration-choose { min-height: 44px; }
+.motion-narration-formats { margin: 16px 0 0; color: #64665f; font-size: 12px; line-height: 1.7; }
+.motion-narration-file-info { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; font-size: 13px; }
+.motion-narration-file-info span:first-child { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.motion-narration-file-info span:last-child { flex-shrink: 0; color: #536c9a; }
+.motion-narration-upload audio { display: block; width: 100%; height: 44px; margin-bottom: 16px; }
+.motion-narration-file-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.motion-narration-file-actions .text-button { display: inline-flex; align-items: center; gap: 5px; }
+.motion-narration-upload-status { display: flex; gap: 8px; align-items: center; margin: 16px 0 0; color: #536c9a; font-size: 13px; }
+.motion-narration-transcript { margin-top: 22px; }
+@media (max-width: 620px) {
+  .motion-graphics-project .motion-narration-upload { padding: 18px; }
+  .motion-narration-upload-heading { gap: 12px; }
+  .motion-graphics-project .motion-narration-choose { width: 100%; }
+}

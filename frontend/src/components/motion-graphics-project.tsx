@@ -20,6 +20,10 @@ const ALL_PIPELINE_STEPS: { key: PipelineStep; label: string; icon: typeof Image
   { key: "render", label: "Submitting render", icon: Wand2 },
 ];
 
+class MotionRequestError extends Error {
+  constructor(message: string, readonly code?: string) { super(message); }
+}
+
 type Voice = { id: string; name: string; previewUrl?: string };
 type Plan = { title: string; visualDirection: string; selectedSkills?: string[]; scenes: Array<{ title: string; intent: string; startWord: number; endWord: number; onScreenText: string; visual: string; animate?: boolean }>; suggestedReferences: Array<{ name: string; description: string; category: "Character"|"Location"|"Object" }> };
 type Version = { id: string; revision: number; instruction: string; status: string; progress: number; repairAttempt: number; error: string | null; createdAt: string; videoUrl: string | null };
@@ -43,12 +47,14 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   const [uploadedNarration, setUploadedNarration] = useState<UploadedNarration | null>(null);
   const [narrationUploadStatus, setNarrationUploadStatus] = useState("");
   const narrationUploadAbort = useRef<AbortController | null>(null);
+  const narrationPicker = useRef<HTMLInputElement>(null);
   const useUploadedNarration = spoken && narrationSource === "upload";
   useEffect(() => () => narrationUploadAbort.current?.abort(), []);
   const [duration, setDuration] = useState("30");
   const seconds = Number(duration);
   const validDuration = Number.isInteger(seconds) && seconds >= 1 && seconds <= 300;
   const [voiceError, setVoiceError] = useState("");
+  const [voiceGenerationUnavailable, setVoiceGenerationUnavailable] = useState(false);
   const [narration, setNarration] = useState("");
   const [brief, setBrief] = useState(project.story);
   const [editingBrief, setEditingBrief] = useState(false);
@@ -102,7 +108,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
       body: form ? body : body ? JSON.stringify(body) : undefined,
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(typeof payload.error === "string" ? payload.error : "Motion Graphics request failed.");
+    if (!response.ok) throw new MotionRequestError(typeof payload.error === "string" ? payload.error : "Motion Graphics request failed.", typeof payload.code === "string" ? payload.code : undefined);
     return payload;
   }, [accessToken]);
   const refresh = useCallback(async () => {
@@ -167,6 +173,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     setVoiceError("");
     void request(`/api/narration/catalog`, "GET").then(catalog => {
       if (cancelled) return;
+      setVoiceGenerationUnavailable(catalog.available === false);
       const list = Array.isArray(catalog.voices) ? catalog.voices as Voice[] : [];
       setVoices(list);
       setVoiceId(current => current || (project.defaultNarratorVoice?.engine === "elevenlabs" ? project.defaultNarratorVoice.elevenVoiceId : undefined) || list[0]?.id || "");
@@ -319,7 +326,11 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
       setPlanBrief(project.story);
       requestAnimationFrame(() => review.current?.focus());
       setState(current => ({ ...current, prepared: true, narration: result.narration, duration: result.manifest.duration, voiceId: useUploadedNarration ? "voiceover" : spoken ? voiceId : null, uploadedNarration: useUploadedNarration ? uploadedNarration : null, plan: result.plan }));
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not prepare narration and plan."); }
+    } catch (reason) {
+      if (reason instanceof MotionRequestError && reason.code === "NARRATION_GENERATION_UNAVAILABLE") {
+        setVoiceGenerationUnavailable(true); setError("");
+      } else setError(reason instanceof Error ? reason.message : "Could not prepare narration and plan.");
+    }
     finally { setBusy(""); }
   }
   async function render(edit = "", fromVersionId?: string) {
@@ -400,7 +411,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     : editingBrief ? "Save or cancel your brief edits first."
     : active ? "Wait for your video to finish."
     : !spoken && !validDuration ? "Enter a whole number from 1 to 300 seconds."
-    : useUploadedNarration && !uploadedNarration ? "Upload your narration recording to continue."
+    : useUploadedNarration && !uploadedNarration ? "We’ll transcribe your recording and match the scenes to your voice."
     : spoken && !useUploadedNarration && !narration.trim() ? "Add the words you want the narrator to say."
     : spoken && !useUploadedNarration && !selectedVoice ? "Choose a voice to continue."
     : stale ? "Update the plan to include your changes."
@@ -521,20 +532,36 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
                 narrationTouched.current = true; voicePreviewAudio.current?.pause(); setVoicePreviewPlaying(false); setNarrationSource(source);
               }}>{source === "generated" ? "Generate a voice-over" : "Upload my narration"}</button>)}
           </div>
+          {voiceGenerationUnavailable && !useUploadedNarration && <div role="status" className="motion-hint">
+            <p>Voice generation is temporarily unavailable. Upload your recorded narration instead.</p>
+            <button type="button" className="secondary-button" disabled={creatingVideo || loading || Boolean(busy)} onClick={() => {
+              narrationTouched.current = true; voicePreviewAudio.current?.pause(); setVoicePreviewPlaying(false); setNarrationSource("upload");
+              requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(".motion-narration-choose, .motion-narration-file-actions button")?.focus());
+            }}><Upload size={15} />Upload my recording</button>
+          </div>}
           {useUploadedNarration ? <>
-            <label className="motion-graphics-label" htmlFor="motion-narration-file">Your narration audio</label>
-            <input id="motion-narration-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm" disabled={creatingVideo || loading || Boolean(busy)}
-              onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void uploadNarration(file); }} />
-            <p className="motion-hint">Up to 25 MB and 5 minutes. We’ll transcribe it with ElevenLabs and use your recording as the voice-over.</p>
-            {narrationUploadStatus && <p role="status" className="motion-hint">{narrationUploadStatus}</p>}
-            {uploadedNarration && <div>
-              <p>{uploadedNarration.name} · {Math.ceil(uploadedNarration.duration)} seconds</p>
-              <audio controls preload="none" src={uploadedNarration.audioUrl} aria-label="Your uploaded narration" style={{ width: "100%" }} />
-              <button type="button" className="text-button" disabled={creatingVideo || Boolean(busy)} onClick={() => { setUploadedNarration(null); setNarration(""); }}>Remove recording</button>
-              {state.uploadedNarration?.id === uploadedNarration.id && state.voiceId === "voiceover" && <>
-                <label className="motion-graphics-label" htmlFor="motion-transcript">Transcript</label>
-                <textarea id="motion-transcript" readOnly disabled={creatingVideo} value={state.narration ?? ""} rows={6} />
-              </>}
+            <div className={`motion-narration-upload${uploadedNarration ? " has-recording" : ""}`} aria-busy={busy === "narration-upload"}>
+              <input hidden ref={narrationPicker} aria-label="Your narration audio" id="motion-narration-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm" disabled={creatingVideo || loading || Boolean(busy)}
+                onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void uploadNarration(file); }} />
+              <div className="motion-narration-upload-heading">
+                <span className="motion-narration-upload-icon" aria-hidden="true"><Music size={22} /></span>
+                <div><h3>{uploadedNarration ? "Your recording" : "Bring your own voice"}</h3>
+                  <p>{uploadedNarration ? "Preview your narration before planning the scenes." : "Upload a narration you’ve recorded. Your audio becomes the voice-over."}</p></div>
+              </div>
+              {uploadedNarration ? <>
+                <div className="motion-narration-file-info"><span>{uploadedNarration.name}</span><span>{Math.ceil(uploadedNarration.duration)}s</span></div>
+                <audio controls preload="none" src={uploadedNarration.audioUrl} aria-label="Your uploaded narration" />
+                <div className="motion-narration-file-actions">
+                  <button type="button" className="secondary-button" disabled={creatingVideo || loading || Boolean(busy)} onClick={() => narrationPicker.current?.click()}><Upload size={14} />Replace audio</button>
+                  <button type="button" className="text-button" disabled={creatingVideo || Boolean(busy)} onClick={() => { setUploadedNarration(null); setNarration(""); }}><X size={14} />Remove recording</button>
+                </div>
+              </> : <button type="button" className="secondary-button motion-narration-choose" disabled={creatingVideo || loading || Boolean(busy)} onClick={() => narrationPicker.current?.click()}><Upload size={16} />Choose audio file</button>}
+              <p className="motion-narration-formats">MP3, WAV, OGG, M4A, FLAC · Up to 25 MB · Max. 5 minutes</p>
+              {narrationUploadStatus && <p role="status" className="motion-narration-upload-status"><LoaderCircle className="motion-spin" size={14} />{narrationUploadStatus}</p>}
+            </div>
+            {uploadedNarration && state.uploadedNarration?.id === uploadedNarration.id && state.voiceId === "voiceover" && <div className="motion-narration-transcript">
+              <label className="motion-graphics-label" htmlFor="motion-transcript">Transcript</label>
+              <textarea id="motion-transcript" readOnly disabled={creatingVideo} value={state.narration ?? ""} rows={6} />
             </div>}
           </> : <>
           <label className="motion-graphics-label" htmlFor="motion-narration">Script</label><span className="motion-limit">{narration.length} / 5,000</span>
