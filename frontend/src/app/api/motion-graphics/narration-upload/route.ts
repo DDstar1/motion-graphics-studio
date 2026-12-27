@@ -5,6 +5,7 @@ import { BACKGROUND_SOUNDS_TABLE, clearAbandonedSoundUploads, BACKGROUND_SOUND_C
 import { normalizeBackgroundAudio } from "@/lib/server/normalize-background-audio";
 import { uploadMedia, downloadMediaBounded, deleteMedia, signedMediaUrl } from "@/lib/server/video-storage";
 import { soundUploadPaths } from "@/lib/server/sound-paths";
+import { makeRoomForGeneratedSounds } from "@/lib/server/sound-eviction";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -31,11 +32,19 @@ export async function POST(request: Request) {
     if (input.action === "reserve") {
       const { db, user } = await authorizedProject(request, input.projectId);
       await clearAbandonedSoundUploads(db, user.id);
+      await makeRoomForGeneratedSounds(user.id).catch(() => {});
       const id = crypto.randomUUID();
       const { data, error } = await db.rpc("comfyTR_reserve_background_sound", { p_owner: user.id, p_id: id, p_name: input.name,
         p_byte_size: input.byteSize, p_content_type: "application/octet-stream" });
       if (error) throw error;
-      if (!data) throw new Error("Your audio library is full or has too many unfinished uploads. Remove an unused sound and try again.");
+      if (!data) {
+        const { count } = await db.from(BACKGROUND_SOUNDS_TABLE).select("id", { count: "exact", head: true })
+          .eq("owner_id", user.id).neq("status", "ready");
+        const message = (count ?? 0) >= 5
+          ? "You have too many uploads in progress. Wait for them to finish or remove one."
+          : "Your audio library is full. Remove an unused sound before uploading.";
+        throw new Error(message);
+      }
       const path = `r2:audio/background-uploads/${user.id}/${id}/source`;
       await uploadMedia(`${path}.scope.json`, Buffer.from(JSON.stringify({ projectId: input.projectId })), "application/json");
       return Response.json({ soundId: id, chunkSize: BACKGROUND_SOUND_CHUNK_SIZE });

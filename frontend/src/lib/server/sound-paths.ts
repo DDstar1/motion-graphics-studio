@@ -13,6 +13,7 @@ export function soundObjectPaths(sound: FreedSound) {
   const narration = storage?.includes("/elevenlabs-narration-")
     ? ["narration-manifest.json", "source.mp3", "alignment.json"].map(name => folder + name) : [];
   const generated = storage && /\/(elevenlabs-[a-z]+|dialogue-)[^/]*$/.test(storage) ? [folder + "elevenlabs-source.mp3"] : [];
-  return [storage, ...(sound.upload_path ? soundUploadPaths(sound.upload_path) : []), ...narration, ...generated]
+  const uploadedNarration = storage?.includes("/uploaded-narration") ? [`${folder}narration-manifest.json`] : [];
+  return [storage, ...(sound.upload_path ? soundUploadPaths(sound.upload_path) : []), ...narration, ...generated, ...uploadedNarration]
     .filter((path, index, all): path is string => typeof path === "string" && !!path && all.indexOf(path) === index);
 }

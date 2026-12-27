@@ -46,6 +46,7 @@ function uploadFixture() {
       downloadMediaBounded: async (path, max) => { const bytes = objects.get(path); if (!bytes || bytes.length > max) throw Error('Missing or oversized'); return bytes; },
       deleteMedia: async paths => paths.forEach(path => objects.delete(path)), signedMediaUrl: async () => '/private-audio' },
     '@/lib/server/sound-paths': { soundUploadPaths: path => [path, `${path}.scope.json`, `${path}.part-0`, `${path}.part-1`] },
+    '@/lib/server/sound-eviction': { makeRoomForGeneratedSounds: async () => 0 },
   });
   function req(method, body, query = '') { return new Request(`http://localhost/api/motion-graphics/narration-upload${query}`, { method,
     headers: { authorization: 'Bearer test', origin: 'http://localhost' }, body: typeof body === 'string' ? body : JSON.stringify(body) }); }
@@ -92,6 +93,7 @@ function transcriptionFixture(response) {
     './background-sounds.ts': { BACKGROUND_SOUNDS_TABLE: 'sounds', soundForClient: async r => ({ id: r.id }) },
     './normalize-background-audio.ts': {}, './video-storage.ts': { downloadMediaBounded: async path => { if (!objects.has(path)) throw Error('Not found'); return objects.get(path); }, uploadMedia: async (path, bytes) => objects.set(path, bytes) },
     '../elevenlabs.ts': { ElevenLabsError: class extends Error {} }, '../narration-workflow.ts': {}, './elevenlabs-delivery.ts': {}, '../elevenlabs-delivery.ts': {},
+    './eleven-receipts.ts': { insertReceipt: async () => {} },
   };
   return { api: load('../src/lib/server/narration-audio.ts', deps), row, objects, get calls() { return calls; } };
 }

@@ -18,6 +18,7 @@ import { elevenAudio, elevenConfigured, elevenRequest } from "./elevenlabs";
 import { readElevenVoiceState } from "./elevenlabs-voices";
 import { downloadVideo, uploadMedia } from "./video-storage";
 import { elevenAssetId } from "./elevenlabs-id";
+import { insertReceipt } from "./eleven-receipts";
 import { spokenLines } from "../clip-dialogue";
 import { alignedNarrationWords } from "../narration-workflow";
 import { scriptedSpeechWindows } from "../subtitles";
@@ -343,6 +344,12 @@ export async function recoverDialogueJobs(options?: { renderId: string; retrySki
             { onConflict: "id", ignoreDuplicates: true });
           if (result.error) throw result.error;
           turn.status = "ready";
+          await insertReceipt({
+            ownerId: clip.owner_id, soundId, clipId: clip.id, jobId: row.render_job_id,
+            operation: "dialogue", idempotencyId: soundId,
+            modelId: scripted ? "eleven_v4" : "eleven_multilingual_sts_v2",
+            voiceId: voice.id, r2Paths: [path],
+          }).catch(() => {});
         } catch (error) {
           await debugLog("dialogue", "dialogue_turn_failed", { jobId: row.render_job_id, clipId: clip.id,
             line: index + 1, engine: scripted ? "tts" : "sts", errorType: error instanceof Error ? error.name : "database_error",

@@ -13,6 +13,7 @@ import { ElevenLabsError } from "../elevenlabs.ts";
 import { alignedNarrationWords, spokenTextIdentity, type NarrationWord } from "../narration-workflow.ts";
 import { prepareElevenDelivery } from "./elevenlabs-delivery.ts";
 import { insertDeliveryCues } from "../elevenlabs-delivery.ts";
+import { insertReceipt } from "./eleven-receipts.ts";
 
 const scribeWordSchema = z.object({ text: z.string(), type: z.enum(["word", "spacing", "audio_event"]),
   start: z.number().nullable().optional(), end: z.number().nullable().optional() });
@@ -93,6 +94,12 @@ export async function createNarrationAudio(owner: string, project: string, text:
       await uploadMedia(timing, Buffer.from(JSON.stringify(alignment)), "application/json");
       const characterCost = response.headers.get("character-cost");
       await settleElevenCredits(id, "spent", undefined, characterCost === null ? undefined : Number(characterCost));
+      await insertReceipt({
+        ownerId: owner, soundId: id, projectId: project, operation: "tts", idempotencyId: id,
+        providerRequestId: response.headers.get("x-request-id") ?? undefined,
+        modelId: "eleven_v4", voiceId, r2Paths: [path, raw, timing, manifestPath(owner, id)],
+        characterCost: characterCost === null ? undefined : Number(characterCost),
+      }).catch(() => {});
     } catch (failure) {
       const rejected = !providerStarted || failure instanceof ElevenLabsError && failure.confirmedRejection;
       if (rejected) {
@@ -150,6 +157,13 @@ export async function transcribeVoiceover(owner: string, project: string, soundI
   if (!words.length) throw new ElevenLabsError("No words were detected in the uploaded audio.", 400);
   const root = `r2:audio/background-sounds/${owner}/${soundId}`;
   const manifest: NarrationManifest = { version: 1, owner, project, voice: "voiceover", text: narrationText, duration, words };
-  await uploadMedia(`${root}/narration-${project}.json`, Buffer.from(JSON.stringify(manifest)), "application/json");
+  const manifestStoragePath = `${root}/narration-${project}.json`;
+  await uploadMedia(manifestStoragePath, Buffer.from(JSON.stringify(manifest)), "application/json");
+  await insertReceipt({
+    ownerId: owner, soundId, projectId: project, operation: "transcription",
+    idempotencyId: `scribe-${owner}-${soundId}-${project}`,
+    providerRequestId: response.headers.get("x-request-id") ?? undefined,
+    modelId: "scribe_v2", r2Paths: [manifestStoragePath],
+  }).catch(() => {});
   return { sound: await soundForClient(sound as BackgroundSoundRow), manifest, transcription: narrationText };
 }

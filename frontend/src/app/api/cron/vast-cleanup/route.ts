@@ -8,6 +8,7 @@ import { failStalledVastJob, dispatchVastJob } from "@/lib/server/vast-dispatch"
 import { VAST_RENDER_IDLE_MS } from "@/lib/vast-idle-policy";
 import { recoverVastWorkers } from "@/lib/server/vast-worker-recovery";
 import { destroyIdleMotionWorkers } from "@/lib/server/motion-graphics-worker";
+import { processProviderCleanup } from "@/lib/server/eleven-cleanup";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -110,6 +111,10 @@ export async function GET() {
 
     await destroyIdleMotionWorkers().catch(error => {
       console.error("Motion worker cleanup deferred", error instanceof Error ? error.message : error);
+    });
+
+    await processProviderCleanup().catch(error => {
+      console.error("ElevenLabs provider cleanup deferred", error instanceof Error ? error.message : error);
     });
 
     const [videoWorkers, voiceWorkers] = await Promise.all([

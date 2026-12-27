@@ -9,6 +9,8 @@ import { aiCallOptions, flushAiObservability, type AiCallContext } from "./ai-ob
 import { openAIUsage, recordUsage, imageGenerationUsage } from "./generation-usage.ts";
 import sharp from "sharp";
 import { motionSkillCatalogForPlanner, motionSkillGuidance, motionSkillIds } from "./motion-graphics-skills.ts";
+import { insertReceipt } from "./eleven-receipts.ts";
+import { catalogueAudio, findReusableMusic, findReusableSfx } from "./audio-catalogue.ts";
 
 export const MOTION_GRAPHICS_PLAN_MODEL = "gpt-5.6-luna";
 export const MOTION_GRAPHICS_SOURCE_MODEL = "gpt-6.2-astra";
@@ -342,25 +344,41 @@ export async function generateBackgroundAudio(
   const elevenLabsKey = process.env.ELEVENLABS_API_KEY?.trim();
   if (!elevenLabsKey) throw new Error("ElevenLabs is not configured for background audio.");
 
+  const targetDuration = Math.min(120, Math.max(5, Math.ceil(narrationDurationSeconds) + 2));
   const musicPrompt = `${plan.visualDirection.slice(0, 200)}. Instrumental background music bed for a motion graphics video. Leave space for voice-over narration. ${narrationDurationSeconds} seconds.`;
-  const musicRes = await fetch("https://api.elevenlabs.io/v1/music", {
-    method: "POST",
-    headers: { "xi-api-key": elevenLabsKey, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      prompt: musicPrompt,
-      duration_seconds: Math.min(120, Math.max(5, Math.ceil(narrationDurationSeconds) + 2)),
-      model_id: "music_v1",
-      output_format: "mp3_44100_128",
-      force_instrumental: true,
-    }),
-    signal: AbortSignal.timeout(60_000),
-  });
-  if (!musicRes.ok) throw new Error(`ElevenLabs Music failed: HTTP ${musicRes.status}`);
-  const musicBytes = Buffer.from(await musicRes.arrayBuffer());
-  const musicId = crypto.randomUUID();
-  const musicKey = `motion-graphics/${ownerId}/${projectId}/background-audio/${musicId}-music.mp3`;
-  const musicStoragePath = r2MediaPath(musicKey);
-  await uploadMedia(musicStoragePath, new Uint8Array(musicBytes), "audio/mpeg");
+
+  let musicStoragePath: string;
+  const existing = await findReusableMusic(ownerId, targetDuration).catch(() => null);
+  if (existing) {
+    musicStoragePath = existing.r2Path;
+  } else {
+    const musicRes = await fetch("https://api.elevenlabs.io/v1/music", {
+      method: "POST",
+      headers: { "xi-api-key": elevenLabsKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt: musicPrompt, duration_seconds: targetDuration,
+        model_id: "music_v1", output_format: "mp3_44100_128", force_instrumental: true,
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!musicRes.ok) throw new Error(`ElevenLabs Music failed: HTTP ${musicRes.status}`);
+    const musicBytes = Buffer.from(await musicRes.arrayBuffer());
+    const musicId = crypto.randomUUID();
+    const musicKey = `motion-graphics/${ownerId}/${projectId}/background-audio/${musicId}-music.mp3`;
+    musicStoragePath = r2MediaPath(musicKey);
+    await uploadMedia(musicStoragePath, new Uint8Array(musicBytes), "audio/mpeg");
+    await insertReceipt({
+      ownerId, projectId, operation: "music", idempotencyId: `music-${projectId}-${musicId}`,
+      providerRequestId: musicRes.headers.get("x-request-id") ?? undefined,
+      modelId: "music_v1", prompt: musicPrompt, r2Paths: [musicStoragePath],
+    }).catch(() => {});
+    await catalogueAudio({
+      ownerId, kind: "music", name: `Background music · ${plan.visualDirection.slice(0, 60)}`,
+      brief: `Instrumental bed for motion graphics. ${targetDuration}s. ${plan.visualDirection.slice(0, 200)}.`,
+      originalPrompt: musicPrompt, r2Path: musicStoragePath, duration: targetDuration,
+      instrumental: true, projectId,
+    }).catch(() => {});
+  }
 
   const sfxPaths: BackgroundAudio["sfxPaths"] = [];
   const sfxScenes = plan.scenes.filter((_, i) => i > 0).slice(0, 6);
@@ -368,13 +386,16 @@ export async function generateBackgroundAudio(
     const scene = sfxScenes[i];
     const sceneIndex = plan.scenes.indexOf(scene);
     try {
+      const sfxPrompt = `${scene.intent.slice(0, 100)}. Short transition sound effect, cinematic.`;
+      const existingSfx = await findReusableSfx(ownerId, sfxPrompt).catch(() => null);
+      if (existingSfx) {
+        sfxPaths.push({ sceneIndex, path: existingSfx.r2Path });
+        continue;
+      }
       const sfxRes = await fetch("https://api.elevenlabs.io/v1/sound-generation", {
         method: "POST",
         headers: { "xi-api-key": elevenLabsKey, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: `${scene.intent.slice(0, 100)}. Short transition sound effect, cinematic.`,
-          duration_seconds: 1.5,
-        }),
+        body: JSON.stringify({ text: sfxPrompt, duration_seconds: 1.5 }),
         signal: AbortSignal.timeout(30_000),
       });
       if (!sfxRes.ok) continue;
@@ -383,6 +404,16 @@ export async function generateBackgroundAudio(
       const sfxKey = `motion-graphics/${ownerId}/${projectId}/background-audio/${sfxId}-sfx-${sceneIndex}.mp3`;
       const sfxStoragePath = r2MediaPath(sfxKey);
       await uploadMedia(sfxStoragePath, new Uint8Array(sfxBytes), "audio/mpeg");
+      await insertReceipt({
+        ownerId, projectId, operation: "sfx", idempotencyId: `sfx-${projectId}-${sfxId}`,
+        providerRequestId: sfxRes.headers.get("x-request-id") ?? undefined,
+        prompt: sfxPrompt, r2Paths: [sfxStoragePath],
+      }).catch(() => {});
+      await catalogueAudio({
+        ownerId, kind: "sfx", name: `SFX · ${scene.intent.slice(0, 70)}`,
+        brief: `Short cinematic transition sound effect. ${scene.intent.slice(0, 200)}.`,
+        originalPrompt: sfxPrompt, r2Path: sfxStoragePath, duration: 1.5, projectId,
+      }).catch(() => {});
       sfxPaths.push({ sceneIndex, path: sfxStoragePath });
     } catch { /* SFX generation is best-effort */ }
   }

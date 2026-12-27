@@ -16,3 +16,14 @@ test("an uploaded sound removes only its own files", () => {
   const paths = soundObjectPaths({ id: "s", storage_path: `${root}s.m4a`, upload_path: null });
   assert.deepEqual(paths, [`${root}s.m4a`]);
 });
+
+test("uploaded narration includes narration-manifest.json", () => {
+  const paths = soundObjectPaths({ id: "s", storage_path: `${root}uploaded-narration.m4a`, upload_path: null });
+  assert.ok(paths.includes(`${root}narration-manifest.json`), "uploaded narration includes manifest");
+});
+
+test("dialogue sound includes provider source", () => {
+  const paths = soundObjectPaths({ id: "s", storage_path: `${root}dialogue-clip1-0-5000.m4a`, upload_path: null });
+  assert.ok(paths.includes(`${root}elevenlabs-source.mp3`), "dialogue includes provider source");
+  assert.ok(!paths.includes(`${root}narration-manifest.json`), "dialogue does not include narration manifest");
+});
