@@ -91,7 +91,7 @@ motion-graphics-studio/
 
 ## Current state (2026-12-26)
 
-- Auto-repair is disabled during test phase (`repair_attempt < 1` in state route)
+- State polling can attempt one eligible source repair; the separate background repair service remains unfinished. See [repair status and reference contract](docs/rendering/MOTION_REPAIR_HANDOFF.md).
 - Animated background videos must NOT be looped in Remotion templates (play once, freeze on last frame)
 - Scene planning includes `durationSeconds` so templates know scene lengths
 - Incremental render progress is reported (worker parses Remotion frame output)

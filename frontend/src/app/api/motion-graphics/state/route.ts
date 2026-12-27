@@ -66,7 +66,7 @@ export async function GET(request: Request) {
     if (noActiveRenders) void destroyIdleMotionWorkers();
 
     // A worker failure is returned to OpenAI with the previous generated files.
-    // Auto-repair disabled during test phase — let the user retry manually.
+    // Polling can initiate one eligible source repair; this is separate from the draft repair service.
     const latest = rows[0];
     const failed = latest?.status === "failed" && !latest.error?.startsWith(MOTION_WORKER_FAILURE) && latest.worker_job_id && latest.repair_attempt < 1
       && (!latest.repair_started_at || Date.now() - new Date(latest.repair_started_at).getTime() > 300_000) ? latest : undefined;

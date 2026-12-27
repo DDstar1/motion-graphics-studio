@@ -250,7 +250,7 @@ export async function submitMotionRender(input: {
       output_upload_url: outputUploadUrl,
       render_props: { words: input.words, scenes: input.plan.scenes, narrationFile: input.narrationPath ? "assets/narration.m4a" : null,
         backgroundAudioEnabled: input.backgroundAudioEnabled ?? true,
-        references: Object.fromEntries(input.references.map(ref => [ref.id, `assets/ref-${ref.id}.webp`])) } }), signal: AbortSignal.timeout(180_000) });
+        references: input.references.map(ref => ({ id: ref.id, file: `assets/ref-${ref.id}.webp`, assetPath: `assets/ref-${ref.id}.webp` })) } }), signal: AbortSignal.timeout(180_000) });
   const result = await response.json().catch(() => ({})) as { job_id?: string };
   if (!response.ok || !result.job_id) {
     const failure = `Motion worker rejected revision ${input.revision} (HTTP ${response.status}).`;

@@ -76,6 +76,11 @@ The generated Remotion project must have:
 - `render-input.json` mounted beside the source (passed via `--props`)
 - All assets in `public/` (images, audio, video files)
 - No network access -- all assets must be bundled in the archive
+- New app submissions pass `references` as an array of `{ id, file, assetPath }`, with `[]` for no references. Generated code must guard it with `Array.isArray` before using array methods. See the [reference contract and repair handoff](../docs/rendering/MOTION_REPAIR_HANDOFF.md).
+
+## Render-error recovery
+
+The worker reports errors; it does not itself regenerate source. App state polling can initiate one eligible repair attempt. The separate background claim/reserve repair service is unfinished, and completed revisions alone do not prove repair lineage. See the [repair handoff](../docs/rendering/MOTION_REPAIR_HANDOFF.md) for remaining work.
 
 ## Deployment
 
