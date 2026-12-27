@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { ElevenLabsError } from "@/lib/elevenlabs";
+import { FalAudioError } from "@/lib/server/fal-audio";
 import { ELEVEN_UNAVAILABLE } from "@/lib/narration-workflow";
 import { createNarrationAudio, transcribeVoiceover } from "@/lib/server/narration-audio";
 import { makeCreativePlan } from "@/lib/server/motion-graphics";
@@ -74,7 +75,8 @@ export async function POST(request: Request) {
     return Response.json({ narration: narrationText, manifest, plan, references: references.map(({ id, name, description }) => ({ id, name, description })) },
       { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
-    if (narrationMode && error instanceof ElevenLabsError && (error.status === 402 || error.message === ELEVEN_UNAVAILABLE)) {
+    const isFalError = error instanceof FalAudioError && error.confirmedRejection;
+    if (narrationMode && (isFalError || (error instanceof ElevenLabsError && (error.status === 402 || error.message === ELEVEN_UNAVAILABLE)))) {
       return Response.json(narrationMode === "generated" ? {
         code: "NARRATION_GENERATION_UNAVAILABLE",
         error: "Voice generation is temporarily unavailable. Upload your recorded narration instead.",

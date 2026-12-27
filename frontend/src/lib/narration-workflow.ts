@@ -12,7 +12,7 @@ export type NarrationAudio = {
 export type NarrationWord = { text: string; start: number; end: number; from: number; to: number };
 export type NarrationBeat = { text: string; sourceOffset: number; duration: number };
 export const NO_NARRATION = "No off-screen narration was found. Add the words you want the narrator to say.";
-export const ELEVEN_UNAVAILABLE = "ElevenLabs narration is temporarily unavailable. Standard narration is still available.";
+export const ELEVEN_UNAVAILABLE = "Voice generation is temporarily unavailable. Upload your recording instead.";
 
 export function spokenTextIdentity(text: string) {
   return text.normalize("NFKC").replace(/\[[^\]]*\]/g, " ").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();

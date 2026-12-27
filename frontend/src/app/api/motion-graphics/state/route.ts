@@ -8,6 +8,7 @@ import { adminClient } from "@/lib/server/admin";
 import { destroyIdleMotionWorkers, pollWorker, submitMotionRender } from "@/lib/server/motion-graphics-worker";
 import { generateRemotionFiles } from "@/lib/server/motion-graphics";
 import { signedMediaUrl } from "@/lib/server/video-storage";
+import { falBalance, falBalanceSufficient } from "@/lib/server/fal-audio";
 
 export const runtime = "nodejs";
 export const maxDuration = 240;
@@ -142,9 +143,11 @@ export async function GET(request: Request) {
       if (sound.data?.storage_path) uploadedNarration = { id: sound.data.id, name: sound.data.name,
         duration: sound.data.duration, audioUrl: await signedMediaUrl(sound.data.storage_path) };
     }
+    const balance = await falBalance();
     return Response.json({ uploadedNarration, referenceBriefs: store.briefs, images: await previewImages(store), duration: state.data?.narration_manifest?.duration, prepared: Boolean(state.data), narration: state.data?.narration_text ?? null, voiceId: state.data?.voice_id ?? null,
       backgroundAudioEnabled: state.data?.background_audio_enabled ?? true,
       animateScenesEnabled: renderCache?.animate_scenes_enabled === true,
+      animatedScenesAvailable: falBalanceSufficient(balance),
       freeMotionRendersRemaining: Math.max(0, 3 - (freeMotionUsed ?? 0)),
       pipelineStep,
       plan: state.data?.creative_plan ?? null, versions: output }, { headers: { "Cache-Control": "private, no-store" } });

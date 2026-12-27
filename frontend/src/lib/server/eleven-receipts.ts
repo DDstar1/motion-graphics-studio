@@ -8,7 +8,7 @@ export type ReceiptInput = {
   ownerId: string; soundId?: string; projectId?: string; clipId?: string; jobId?: string;
   operation: "tts" | "dialogue" | "transcription" | "music" | "sfx";
   catalogue?: { kind: "music" | "sfx"; name: string; brief: string; originalPrompt?: string; duration: number; instrumental?: boolean; projectId?: string };
-  idempotencyId: string; providerRequestId?: string; providerHistoryId?: string;
+  idempotencyId: string; provider?: "elevenlabs" | "fal"; providerRequestId?: string; providerHistoryId?: string;
   modelId?: string; voiceId?: string; prompt?: string; r2Paths: string[]; characterCost?: number;
 };
 export type ReceiptJournal = { version: 1; id: string; ready: boolean; input: ReceiptInput;
@@ -64,6 +64,7 @@ export async function syncReceipt(journal: ReceiptJournal) {
   const row = { id: existing.data?.id ?? journal.id, owner_id: input.ownerId, sound_id: input.soundId ?? null,
     project_id: input.projectId ?? null, clip_id: input.clipId ?? null, job_id: input.jobId ?? null,
     operation: input.operation, idempotency_id: input.idempotencyId,
+    provider: input.provider ?? "elevenlabs",
     provider_request_id: input.providerRequestId ?? null, provider_history_id: input.providerHistoryId ?? null,
     model_id: input.modelId ?? null, voice_id: input.voiceId ?? null, prompt: input.prompt ?? null,
     r2_paths: input.r2Paths, character_cost: input.characterCost != null && Number.isFinite(input.characterCost) && input.characterCost >= 0 ? Math.ceil(input.characterCost) : null };

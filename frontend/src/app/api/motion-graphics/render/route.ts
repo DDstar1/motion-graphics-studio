@@ -6,6 +6,7 @@ import { apiError, authorizedProject, checkOrigin } from "../shared";
 import { adminClient } from "@/lib/server/admin";
 import { isPlatformAdmin } from "@/lib/server/billing-access";
 import { liveNgnPerUsd } from "@/lib/server/exchange-rate";
+import { falBalance, falBalanceSufficient } from "@/lib/server/fal-audio";
 
 const MOTION_RENDER_NGN = 500;
 const FREE_MOTION_RENDERS = 3;
@@ -39,6 +40,8 @@ export async function POST(request: Request) {
       .eq("project_id", input.projectId).eq("owner_id", user.id).maybeSingle();
     if (error) throw error;
     if (!session) throw new Error("Create a scene plan before rendering.");
+    if (input.animateScenes && !falBalanceSufficient(await falBalance()))
+      return Response.json({ error: "Animated backgrounds are temporarily unavailable (fal.ai balance too low)." }, { status: 503 });
 
     const existingCache = session.render_cache as Record<string, unknown> | null;
     if (existingCache?.pipeline_step) {

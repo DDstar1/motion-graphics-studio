@@ -29,7 +29,7 @@ type Plan = { title: string; visualDirection: string; selectedSkills?: string[];
 type Version = { id: string; revision: number; instruction: string; status: string; progress: number; repairAttempt: number; error: string | null; createdAt: string; videoUrl: string | null };
 type DeviceImage = { description?: string; id: string; name: string; url: string };
 type UploadedNarration = { id: string; name: string; duration: number; audioUrl: string };
-type State = { referenceBriefs?: Record<string, string>; uploadedNarration?: UploadedNarration | null; duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; animateScenesEnabled?: boolean; freeMotionRendersRemaining?: number; pipelineStep?: string | null; plan: Plan | null; versions: Version[] };
+type State = { referenceBriefs?: Record<string, string>; uploadedNarration?: UploadedNarration | null; duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; animateScenesEnabled?: boolean; animatedScenesAvailable?: boolean; freeMotionRendersRemaining?: number; pipelineStep?: string | null; plan: Plan | null; versions: Version[] };
 const empty: State = { prepared: false, narration: null, voiceId: null, plan: null, versions: [] };
 
 export function MotionGraphicsProject({ project, references, onBack, onOpenSettings, accessToken, onDetach, onSaveBrief }: {
@@ -604,7 +604,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
           <p className="motion-graphics-muted">Choose the finishing touches, then create your video.</p>
           <div className="motion-options">
           <label className="motion-graphics-toggle"><input type="checkbox" checked={backgroundAudio} disabled={creatingVideo} onChange={event => setBackgroundAudio(event.target.checked)} /><Music size={15} /> Music &amp; effects</label>
-          <label className="motion-graphics-toggle"><input type="checkbox" checked={animateScenes} disabled={creatingVideo} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds</label>
+          <label className="motion-graphics-toggle" title={state.animatedScenesAvailable === false ? "Animated backgrounds are temporarily unavailable (fal.ai balance low)" : undefined}><input type="checkbox" checked={animateScenes && state.animatedScenesAvailable !== false} disabled={creatingVideo || state.animatedScenesAvailable === false} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds{state.animatedScenesAvailable === false ? " (unavailable)" : ""}</label>
 
           </div>
           {pipelineStep || active ? <PipelineProgress step={pipelineStep ?? "done"} detail={pipelineDetail} animateScenes={animateScenes} backgroundAudio={backgroundAudio} active={active} progress={state.versions.find(v => v.status === "queued" || v.status === "rendering")?.progress} /> : (

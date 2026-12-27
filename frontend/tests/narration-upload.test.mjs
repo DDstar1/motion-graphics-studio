@@ -15,7 +15,9 @@ function load(path, deps) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
   }).outputText;
   const module = { exports: {} };
-  new Function('require', 'module', 'exports', code)(name => name === 'server-only' ? {} : name === '@/lib/elevenlabs' ? { ElevenLabsError } : name === '@/lib/narration-workflow' ? { ELEVEN_UNAVAILABLE } : deps[name] ?? require(name), module, module.exports);
+  const FalAudioError = class extends Error { constructor(m, s=503){super(m);this.name='FalAudioError';this.status=s;} get confirmedRejection(){return this.status===402||this.status===422;} };
+  const falDefault = { FalAudioError, falGenerateAudio: async()=>({}), falDownloadAudio: async()=>Buffer.alloc(100), falQueueSubmit: async()=>({}), falQueuePoll: async()=>({}) };
+  new Function('require', 'module', 'exports', code)(name => name === 'server-only' ? {} : name === '@/lib/elevenlabs' ? { ElevenLabsError } : name === '@/lib/narration-workflow' ? { ELEVEN_UNAVAILABLE } : deps[name] ?? (name === '@/lib/server/fal-audio' || name === './fal-audio.ts' || name === './fal-audio' ? falDefault : require(name)), module, module.exports);
   return module.exports;
 }
 function database(rows) {
@@ -83,36 +85,37 @@ test('upload requires authentication, origin and bounded file size', async () =>
   const r = new Request('http://localhost/api', { method: 'POST', body: JSON.stringify(body) });
   assert.equal((await f.api.POST(r)).status, 400);
 });
-function transcriptionFixture(response) {
+function transcriptionFixture(whisperResponse) {
   const row = { id: soundId, owner_id: owner, status: 'ready', storage_path: 'audio', duration: 2, content_type: 'audio/mp4' };
   const objects = new Map([['audio', Buffer.from('original audio')]]); let calls = 0;
   const deps = {
     './admin.ts': { adminClient: () => database([row]) }, './elevenlabs-id.ts': {},
-    './elevenlabs.ts': { elevenRequest: async (path, form) => { calls++; assert.equal(path, '/v1/speech-to-text'); assert.equal(form.get('model_id'), 'scribe_v2'); assert.equal(await form.get('file').text(), 'original audio'); return Response.json(response); } },
     './narration-catalog.ts': {}, './elevenlabs-budget.ts': {}, './sound-eviction.ts': {},
     './background-sounds.ts': { BACKGROUND_SOUNDS_TABLE: 'sounds', soundForClient: async r => ({ id: r.id }) },
-    './normalize-background-audio.ts': {}, './video-storage.ts': { downloadMediaBounded: async path => { if (!objects.has(path)) throw Error('Not found'); return objects.get(path); }, uploadMedia: async (path, bytes) => objects.set(path, bytes) },
-    '../elevenlabs.ts': { ElevenLabsError: class extends Error {} }, '../narration-workflow.ts': {}, './elevenlabs-delivery.ts': {}, '../elevenlabs-delivery.ts': {},
-    './eleven-receipts.ts': { insertReceipt: async () => {}, stageReceipt: async () => {}, providerResponseMetadata: () => ({}) },
+    './normalize-background-audio.ts': {},
+    './video-storage.ts': { downloadMediaBounded: async path => { if (!objects.has(path)) throw Error('Not found'); return objects.get(path); }, uploadMedia: async (path, bytes) => objects.set(path, bytes), signedMediaUrl: async () => 'https://signed.example.com/audio', deleteMedia: async () => {} },
+    '../elevenlabs.ts': { ElevenLabsError: class extends Error {} }, '../narration-workflow.ts': { spokenTextIdentity: t => t.trim() },
+    './eleven-receipts.ts': { insertReceipt: async () => {}, stageReceipt: async () => {} },
+    './fal-audio.ts': { FalAudioError: class extends Error { constructor(m,s=503){super(m);this.status=s;} }, falGenerateAudio: async () => { calls++; return whisperResponse; }, falDownloadAudio: async () => Buffer.alloc(100) },
   };
   return { api: load('../src/lib/server/narration-audio.ts', deps), row, objects, get calls() { return calls; } };
 }
-const transcription = { language_code: 'en', text: ' Hello world! ', words: [
-  { text: 'Hello', type: 'word', start: 0, end: 0.7 }, { text: ' ', type: 'spacing' }, { text: 'world!', type: 'word', start: 0.8, end: 1.9 },
+const whisperTranscription = { text: 'Hello world!', words: [
+  { word: 'Hello', start: 0, end: 0.7 }, { word: 'world!', start: 0.8, end: 1.9 },
 ] };
-test('ElevenLabs transcribes original audio, preserves accurate offsets and reuses saved project timing', async () => {
-  const f = transcriptionFixture(transcription);
+test('Whisper transcribes audio, preserves word offsets and reuses saved project timing', async () => {
+  const f = transcriptionFixture(whisperTranscription);
   const result = await f.api.transcribeVoiceover(owner, project, soundId);
   assert.equal(result.transcription, 'Hello world!'); assert.equal(result.manifest.duration, 2);
   assert.deepEqual(result.manifest.words.map(w => [w.from, w.to]), [[0, 5], [6, 12]]);
   await f.api.transcribeVoiceover(owner, project, soundId); assert.equal(f.calls, 1);
   await f.api.transcribeVoiceover(owner, otherProject, soundId); assert.equal(f.calls, 2);
 });
-test('silence, invalid timing and oversized duration are rejected', async () => {
-  for (const response of [{ ...transcription, text: '' }, { ...transcription, words: [{ text: 'Hello', type: 'word', start: 5, end: 6 }] }]) {
+test('silence, empty words and oversized duration are rejected', async () => {
+  for (const response of [{ text: '', words: [] }, { text: 'Hello', words: [] }]) {
     const f = transcriptionFixture(response); await assert.rejects(f.api.transcribeVoiceover(owner, project, soundId));
   }
-  const f = transcriptionFixture(transcription); f.row.duration = 301;
+  const f = transcriptionFixture(whisperTranscription); f.row.duration = 301;
   await assert.rejects(f.api.transcribeVoiceover(owner, project, soundId)); assert.equal(f.calls, 0);
 });
 test('failed pending uploads can be removed without deleting a saved recording', async () => {
