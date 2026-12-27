@@ -3,17 +3,25 @@ import assert from 'node:assert/strict';
 import {loadAudioModule} from './helpers/load-audio-module.mjs';
 class FalAudioError extends Error {}
 const api=loadAudioModule('narration-catalog.ts',{'./fal-audio.ts':{FalAudioError}});
-test('Kokoro catalogue works without ElevenLabs or database calls and lists no unsupported clones',async t=>{
+test('Turbo catalogue works without ElevenLabs or database calls and lists no unsupported clones',async t=>{
  const before=process.env.FAL_API_KEY;process.env.FAL_API_KEY='configured';t.after(()=>{if(before===undefined)delete process.env.FAL_API_KEY;else process.env.FAL_API_KEY=before;});
- const r=await api.narrationCatalogue('owner');assert.equal(r.available,true);assert.equal(r.voices.length,20);
- assert.ok(r.voices.every(v=>v.id.startsWith('kokoro:')));
- assert.equal((await api.requirePublicNarrationVoice('kokoro:af_heart')).name,'Heart (Female)');
+ const r=await api.narrationCatalogue('owner');assert.equal(r.available,true);assert.equal(r.voices.length,22);
+ assert.ok(r.voices.every(v=>v.id.startsWith('elevenlabs-turbo:')&&v.previewUrl?.startsWith('/voices/turbo/')));
+ assert.equal(r.voices[0].name,'Roger');
+ assert.deepEqual(r.voices.map(v=>v.name).sort(), 'Aria Roger Sarah Laura Charlie George Callum River Liam Charlotte Alice Matilda Will Jessica Eric Chris Brian Daniel Lily Rachel Bill Adam'.split(' ').sort());
+ await assert.rejects(api.requirePublicNarrationVoice('kokoro:af_heart'),/Choose a new narrator/);
+ assert.equal((await api.requirePublicNarrationVoice('elevenlabs-turbo:Roger')).name,'Roger');
  await assert.rejects(api.requirePublicNarrationVoice('old-elevenlabs-id'),/Choose a new narrator/);
- await assert.rejects(api.requirePublicNarrationVoice('kokoro:unknown'),/Choose a new narrator/);
+ await assert.rejects(api.requirePublicNarrationVoice('elevenlabs-turbo:unknown'),/Choose a new narrator/);
  assert.deepEqual(await api.ownedNarrationVoices('owner'),[]);
 });
 test('unconfigured fal cannot advertise a usable ElevenLabs voice as fallback',async t=>{
  const before=process.env.FAL_API_KEY;delete process.env.FAL_API_KEY;t.after(()=>{if(before!==undefined)process.env.FAL_API_KEY=before;});
  assert.equal((await api.narrationCatalogue()).available,false);assert.deepEqual(await api.publicNarrationVoices(),[]);
- await assert.rejects(api.requirePublicNarrationVoice('kokoro:af_heart'),/unavailable/);
+ await assert.rejects(api.requirePublicNarrationVoice('elevenlabs-turbo:Roger'),/unavailable/);
+});
+
+test('every public preset preview is a packaged, decodable MP3',async()=>{
+ const{readFile}=await import('node:fs/promises');const{execFileSync}=await import('node:child_process');const{NARRATION_PRESETS}=await import('../src/lib/narration-presets.ts');
+ for(const voice of NARRATION_PRESETS){const path=new URL('../public'+voice.previewUrl,import.meta.url);const bytes=await readFile(path);assert.ok(bytes.length>1000,voice.name);execFileSync('ffmpeg',['-v','error','-i',path.pathname,'-f','null','-']);}
 });

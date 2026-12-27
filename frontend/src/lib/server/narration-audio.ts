@@ -11,6 +11,7 @@ import { spokenTextIdentity, type NarrationWord } from "../narration-workflow.ts
 import { insertReceipt, stageReceipt } from "./eleven-receipts.ts";
 import { falGenerateAudio, falDownloadAudio, FalAudioError } from "./fal-audio.ts";
 
+import { NARRATION_TTS_MODEL, narrationPresetName } from "../narration-presets.ts";
 import { whisperResponseSchema, whisperWordsToNarration } from "./narration-timing.ts";
 
 export type NarrationManifest = { version: 1; owner: string; project: string; voice: string; text: string;
@@ -39,12 +40,14 @@ export async function createNarrationAudio(owner: string, project: string, text:
   const canonical = spokenTextIdentity(text);
   if (!canonical || text.length > 5000) throw new FalAudioError("Use between 1 and 5,000 narration characters.", 400);
   const db = adminClient();
-  await requirePublicNarrationVoice(voiceId, owner);
-  const resolvedVoice = voiceId.slice(7);
-  const modelKey = "fal-ai/kokoro/american-english";
-  const id = elevenAssetId(owner, ["timed-narration-v1", project, canonical, voiceId, modelKey, 1.0]);
+  const voice = await requirePublicNarrationVoice(voiceId, owner);
+  const resolvedVoice = narrationPresetName(voiceId);
+  if (!resolvedVoice) throw new FalAudioError("Choose a new narrator voice from the available voices.", 409);
+  const modelKey = NARRATION_TTS_MODEL;
+  const ttsInput = { text: canonical, voice: resolvedVoice, speed: 1.0, stability: 0.5, similarity_boost: 0.75, timestamps: false };
+  const id = elevenAssetId(owner, ["timed-turbo-narration-v1", project, voiceId, modelKey, ttsInput]);
   const root = `r2:audio/background-sounds/${owner}/${id}`;
-  const path = `${root}/narration-${project}.m4a`, raw = `${root}/source.wav`;
+  const path = `${root}/narration-${project}.m4a`, raw = `${root}/source.mp3`;
   const { data: previous, error } = await db.from(BACKGROUND_SOUNDS_TABLE).select("*").eq("id", id).eq("owner_id", owner).maybeSingle();
   if (error) throw error;
   if (previous?.status === "ready") return { sound: await soundForClient(previous as BackgroundSoundRow), manifest: await readNarrationManifest(owner, project, id), reused: true };
@@ -53,12 +56,11 @@ export async function createNarrationAudio(owner: string, project: string, text:
     try { audioBytes = Buffer.from(await downloadMediaBounded(raw, 25 * 1024 * 1024)); }
     catch {
       const result = await falGenerateAudio<{ audio: { url: string } }>(modelKey,
-        { prompt: canonical, voice: resolvedVoice, speed: 1.0 }, 120_000, { ownerId: owner, operationKey: `tts-${id}`, resumeOnly: true });
+        ttsInput, 120_000, { ownerId: owner, operationKey: `tts-${id}`, resumeOnly: true });
       audioBytes = await falDownloadAudio(result.audio.url);
-      await uploadMedia(raw, audioBytes, "audio/wav");
+      await uploadMedia(raw, audioBytes, "audio/mpeg");
     }
   } else {
-    const voice = await requirePublicNarrationVoice(voiceId, owner);
     await makeRoomForGeneratedSounds(owner);
     const { data: reservation, error: reservationError } = await db.rpc("comfyTR_reserve_background_sound", {
       p_owner: owner, p_id: id, p_name: `${voice.name} narration`, p_byte_size: 1, p_content_type: "audio/mp4" });
@@ -70,16 +72,16 @@ export async function createNarrationAudio(owner: string, project: string, text:
     try {
       await stageReceipt({
         ownerId: owner, soundId: id, projectId: project, operation: "tts", idempotencyId: id,
-        provider: "fal", modelId: "kokoro/american-english", voiceId: resolvedVoice, r2Paths: [path, manifestPath(owner, id)],
+        provider: "fal", modelId: modelKey, voiceId: resolvedVoice, r2Paths: [path, manifestPath(owner, id)],
       });
       const ttsResult = await falGenerateAudio<{ audio: { url: string; content_type?: string } }>(
-        "fal-ai/kokoro/american-english",
-        { prompt: canonical, voice: resolvedVoice, speed: 1.0 },
+        modelKey,
+        ttsInput,
         120_000, { ownerId: owner, operationKey: `tts-${id}` },
       );
-      if (!ttsResult.audio?.url) throw new FalAudioError("Kokoro returned no audio.");
+      if (!ttsResult.audio?.url) throw new FalAudioError("The narrator returned no audio.");
       audioBytes = await falDownloadAudio(ttsResult.audio.url);
-      await uploadMedia(raw, new Uint8Array(audioBytes), "audio/wav");
+      await uploadMedia(raw, new Uint8Array(audioBytes), "audio/mpeg");
     } catch (failure) {
       // Retain the claim on uncertain submissions, failed downloads and storage outages.
       // The durable fal job can be resumed without another paid POST.
@@ -99,7 +101,7 @@ export async function createNarrationAudio(owner: string, project: string, text:
     duration: normalized.duration, byte_size: normalized.bytes.byteLength, content_type: "audio/mp4" }).eq("id", id).eq("owner_id", owner).select("*").single();
   if (saved) throw saved;
   await insertReceipt({ ownerId: owner, soundId: id, projectId: project, operation: "tts", idempotencyId: id,
-    provider: "fal", modelId: "kokoro/american-english", voiceId: resolvedVoice, r2Paths: [path, manifestPath(owner, id)] }).catch(() => console.error("Narration receipt awaits recovery", { soundId: id }));
+    provider: "fal", modelId: modelKey, voiceId: resolvedVoice, r2Paths: [path, manifestPath(owner, id)] }).catch(() => console.error("Narration receipt awaits recovery", { soundId: id }));
   await deleteMedia([raw]).catch(() => undefined);
   return { sound: await soundForClient(sound as BackgroundSoundRow), manifest, reused: Boolean(previous) };
 }

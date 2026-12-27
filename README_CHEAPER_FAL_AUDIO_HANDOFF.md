@@ -1,5 +1,9 @@
 # Handoff: make cheaper fal audio the default in Weavemotion
 
+## Current narration choice
+
+The owner subsequently selected **ElevenLabs Turbo v2.5 through fal**, with 22 selectable presets. See [the Turbo narration implementation](docs/TURBO_NARRATION.md). The cheaper-provider table and Kokoro instructions below are the historical plan, not the current generated-voice default.
+
 ## User request and scope
 
 The owner wants users to get the cheaper audio options through fal instead of depending on exhausted ElevenLabs credits. Implement this in Motion Studio first: generated narration, transcription of uploaded narration, background music, and sound effects. Keep the existing user journey and automatic audio reuse.

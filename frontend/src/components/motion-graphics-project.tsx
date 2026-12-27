@@ -5,6 +5,7 @@ import { uploadSoundBytes } from "@/lib/sound-upload";
 import { optimizeReferenceImage } from "@/lib/image-upload";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Check, Clapperboard, X, LoaderCircle, Music, PenLine, Settings2, Play, RefreshCw, Sparkles, Upload, Video, ImageIcon, Code, Wand2 } from "lucide-react";
+import { isNarrationPresetId } from "@/lib/narration-presets";
 import type { Project, ReferenceImage } from "@/lib/studio-model";
 import MotionSceneReview from "./motion-scene-review";
 import MotionVersionPlayer from "./motion-version-player";
@@ -161,7 +162,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
       if (!narrationTouched.current) {
         if (value.voiceId === "voiceover") {
           setNarrationSource("upload"); setUploadedNarration(value.uploadedNarration ?? null);
-        } else if (value.voiceId?.startsWith("kokoro:")) setVoiceId(value.voiceId);
+        } else if (isNarrationPresetId(value.voiceId)) setVoiceId(value.voiceId);
       }
       if (value.prepared && value.backgroundAudioEnabled !== undefined) setBackgroundAudio(value.backgroundAudioEnabled);
       if (value.prepared && value.animateScenesEnabled !== undefined) setAnimateScenes(value.animateScenesEnabled);
@@ -420,7 +421,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
   }
 
   const stale = state.prepared && (referencesChanged || planBrief !== project.story || (spoken
-    ? useUploadedNarration ? state.voiceId !== "voiceover" || uploadedNarration?.id !== state.uploadedNarration?.id : narration.trim() !== state.narration?.trim() || (voiceId !== state.voiceId && (state.voiceId?.startsWith("kokoro:") || voiceChanged))
+    ? useUploadedNarration ? state.voiceId !== "voiceover" || uploadedNarration?.id !== state.uploadedNarration?.id : narration.trim() !== state.narration?.trim() || (voiceId !== state.voiceId && (isNarrationPresetId(state.voiceId) || voiceChanged))
     : Boolean(state.narration) || seconds !== state.duration));
   const locked = Boolean(busy || loading || loadError || active || editingBrief || imageDraft) || imageCount > 8;
   const hint = imageDraft ? "Save or cancel the image brief to continue." : imageCount > 8 ? "Remove extra images to keep up to eight." : loading ? "Opening your project…" : loadError ? "Retry loading your project to continue."

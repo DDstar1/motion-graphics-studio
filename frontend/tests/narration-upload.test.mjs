@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import ts from 'typescript';
 import { ElevenLabsError } from '../src/lib/elevenlabs.ts';
+import * as narrationPresets from '../src/lib/narration-presets.ts';
 import { whisperWordsToNarration, whisperResponseSchema } from '../src/lib/server/narration-timing.ts';
 import { ELEVEN_UNAVAILABLE } from '../src/lib/narration-workflow.ts';
 const require = createRequire(import.meta.url);
@@ -91,7 +92,7 @@ function transcriptionFixture(whisperResponse) {
   const objects = new Map([['audio', Buffer.from('original audio')]]); let calls = 0;
   const deps = {
     './admin.ts': { adminClient: () => database([row]) }, './elevenlabs-id.ts': {},
-    './narration-catalog.ts': {}, './narration-timing.ts': {whisperWordsToNarration,whisperResponseSchema}, './elevenlabs-budget.ts': {}, './sound-eviction.ts': {},
+    './narration-catalog.ts': {}, './narration-timing.ts': {whisperWordsToNarration,whisperResponseSchema}, '../narration-presets.ts': narrationPresets, './elevenlabs-budget.ts': {}, './sound-eviction.ts': {},
     './background-sounds.ts': { BACKGROUND_SOUNDS_TABLE: 'sounds', soundForClient: async r => ({ id: r.id }) },
     './normalize-background-audio.ts': {},
     './video-storage.ts': { downloadMediaBounded: async path => { if (!objects.has(path)) throw Error('Not found'); return objects.get(path); }, uploadMedia: async (path, bytes) => objects.set(path, bytes), signedMediaUrl: async () => 'https://signed.example.com/audio', deleteMedia: async () => {} },

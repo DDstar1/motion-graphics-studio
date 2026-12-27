@@ -12,7 +12,7 @@ function falKey() {
   if (!key) throw new FalAudioError("Audio generation is temporarily unavailable.", 503);
   return key;
 }
-const endpoints = new Set(["fal-ai/kokoro/american-english", "fal-ai/whisper", "fal-ai/ace-step", "fal-ai/mmaudio-v2/text-to-audio"]);
+const endpoints = new Set(["fal-ai/kokoro/american-english", "fal-ai/elevenlabs/tts/turbo-v2.5", "fal-ai/whisper", "fal-ai/ace-step", "fal-ai/mmaudio-v2/text-to-audio"]);
 type QueuedJob = { requestId: string; statusUrl: string; responseUrl: string };
 function queueUrl(value: string) {
   const url = new URL(value);

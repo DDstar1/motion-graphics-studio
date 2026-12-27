@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
+import * as narrationPresets from '../src/lib/narration-presets.ts';
 
 const require = createRequire(import.meta.url);
 const source = readFileSync(new URL('../src/components/motion-graphics-project.tsx', import.meta.url), 'utf8');
@@ -30,6 +31,7 @@ function render(overrides = {}) {
   const module = { exports: {} };
   new Function('require', 'module', 'exports', code)(name => {
     if (name === 'react') return react;
+    if (name === '@/lib/narration-presets') return narrationPresets;
     if (name === '@/lib/studio-store') return { useStudioStore: () => () => {} };
     if (name === '@/lib/sound-upload') return {};
     if (name === '@/lib/image-upload') return {};
