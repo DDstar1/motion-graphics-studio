@@ -638,10 +638,10 @@
   .motion-version-watch {
     flex: 1 0 38dvh;
     min-height: 220px;
-    padding: 10px;
+    padding: 0;
   }
   .motion-version-watch video {
-    height: 38dvh;
+    height: 100%;
   }
   .motion-version-editor-pane {
     flex: none;

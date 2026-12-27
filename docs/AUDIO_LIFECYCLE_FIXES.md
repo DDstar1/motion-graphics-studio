@@ -121,3 +121,7 @@ Playback, hover, focused carousel controls, pointer interactions, page visibilit
 Reference cards use numbered labels rather than filenames. Every uploaded or linked reference needs a nonblank image brief before scene planning, voice-over preparation, revisions or rendering can proceed. The studio explains the missing briefs while keeping image-edit actions available. The prepare and render APIs enforce this before paid work, so a disabled button cannot be bypassed by an API request.
 
 Linked library images can also receive briefs inside the project. These are stored as project-scoped R2 overrides (`motion-references/briefs.json`), leaving the shared library's original description unchanged. Updating, uploading or removing reference images marks the current scene plan as needing an update within the open studio session.
+
+## Portrait full-view height correction
+
+The mobile watch area could grow with the available screen space, while the video itself stayed fixed at `38dvh`. This produced unused black space above and below a small portrait image. The expanded video now fills 100% of its watch area, and the mobile inset is removed. `object-fit: contain` remains, so portrait videos grow taller without cropping. Portrait regression checks cover both viewing and active editing, alongside playback and draft-state preservation.

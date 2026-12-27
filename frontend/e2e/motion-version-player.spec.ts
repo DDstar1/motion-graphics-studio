@@ -3,7 +3,7 @@ import { buildVersionPlayerFixture } from "./support/version-player-fixture.mjs"
 
 let fixture: { bundle: string; html: string };
 test.beforeAll(async ({}, worker) => {
-  fixture = await buildVersionPlayerFixture(worker.workerIndex);
+  fixture = await buildVersionPlayerFixture(worker.workerIndex, { portrait: true });
 });
 test.beforeEach(async ({ page }) => {
   await page.route("http://localhost/__version_player__/**", (route) =>
@@ -176,3 +176,22 @@ test("the playback position is carried into full view and back", async ({
     )
     .toBeCloseTo(1.6, 1);
 });
+
+for (const editing of [false, true]) {
+  test(`portrait full view uses the available stage height (${editing ? 'editing' : 'watching'})`, async ({ page }) => {
+    if (editing) await page.getByRole('button', { name: 'Edit this version', exact: true }).click();
+    await page.getByRole('button', { name: 'Full view', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    const video = dialog.locator('video');
+    await expect.poll(() => video.evaluate(node => (node as HTMLVideoElement).videoHeight)).toBeGreaterThan(0);
+    const size = await video.evaluate(node => {
+      const video = node as HTMLVideoElement, bounds = video.getBoundingClientRect(), stage = video.parentElement!.getBoundingClientRect();
+      const displayedHeight = Math.min(bounds.height, bounds.width * video.videoHeight / video.videoWidth);
+      return { displayedHeight, stageHeight: stage.height, videoHeight: bounds.height };
+    });
+    expect(size.displayedHeight).toBeGreaterThan(size.stageHeight * 0.9);
+    expect(size.videoHeight).toBeGreaterThan(size.stageHeight * 0.9);
+    await expect(video).toHaveCSS('object-fit', 'contain');
+    if (editing) await expect(dialog.getByRole('textbox')).toBeVisible();
+  });
+}
