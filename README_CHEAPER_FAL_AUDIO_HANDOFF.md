@@ -2,7 +2,7 @@
 
 ## Current narration choice
 
-The owner subsequently selected **ElevenLabs Turbo v2.5 through fal**, with 22 selectable presets. See [the Turbo narration implementation](docs/TURBO_NARRATION.md). The cheaper-provider table and Kokoro instructions below are the historical plan, not the current generated-voice default.
+The owner subsequently selected **ElevenLabs v4 Turbo through fal**, with 22 selectable presets. See [the Turbo narration implementation](docs/TURBO_NARRATION.md). The cheaper-provider table and Kokoro instructions below are the historical plan, not the current generated-voice default.
 
 ## User request and scope
 

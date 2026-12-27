@@ -114,18 +114,18 @@ test('completion clears the submitting spinner and releases project controls',as
  await page.clock.runFor(5500);await expect(page.getByText('Submitting render',{exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Project settings',exact:true})).toBeEnabled();await expect(page.getByRole('button',{name:'Create another video',exact:true})).toBeEnabled();await expect(page.getByRole('checkbox',{name:'Music & effects'})).toBeEnabled();
 });
 
-for (const legacyVoice of ['legacy-eleven-id','kokoro:af_heart']) test(`legacy saved voice ${legacyVoice} keeps the plan renderable and unavailable animation off`,async({page})=>{
+for (const legacyVoice of ['legacy-eleven-id','kokoro:af_heart','elevenlabs-turbo:Roger','elevenlabs-turbo:Sarah']) test(`legacy saved voice ${legacyVoice} keeps the plan renderable and unavailable animation off`,async({page})=>{
  const requests:Record<string,unknown>[]=[];
  await page.route('http://localhost/__narration__/**',route=>route.fulfill({contentType:route.request().url().endsWith('bundle.js')?'application/javascript':'text/html',body:route.request().url().endsWith('bundle.js')?fixture.bundle:fixture.html}));
  await page.route('http://localhost/api/**',async route=>{
   const req=route.request(),url=new URL(req.url());let data:unknown={};
   if(url.pathname.endsWith('/state'))data={prepared:true,narration:'Hello world',voiceId:legacyVoice,plan,versions:[],animateScenesEnabled:true,animatedScenesAvailable:false};
-  else if(url.pathname.endsWith('/catalog'))data={available:true,voices:[{id:'elevenlabs-turbo:Roger',name:'Roger'}]};
+  else if(url.pathname.endsWith('/catalog'))data={available:true,voices:NARRATION_PRESETS};
   else if(url.pathname.endsWith('/render')){requests.push(req.postDataJSON());await route.fulfill({status:503,json:{error:'Test render stopped'}});return;}
   await route.fulfill({json:data});
  });
  await page.goto('http://localhost/__narration__/');
- await expect(page.getByLabel('Narrator',{exact:true})).toHaveValue('elevenlabs-turbo:Roger');
+ await expect(page.getByLabel('Narrator',{exact:true})).toHaveValue(legacyVoice==='elevenlabs-turbo:Sarah'?'elevenlabs-v4-turbo:Sarah':'elevenlabs-v4-turbo:Roger');
  await expect(page.getByRole('checkbox',{name:/Animated backgrounds/})).toBeDisabled();
  await expect(page.getByRole('checkbox',{name:/Animated backgrounds/})).not.toBeChecked();
  await expect(page.getByRole('button',{name:'Create video',exact:true})).toBeEnabled();
@@ -136,7 +136,7 @@ for (const legacyVoice of ['legacy-eleven-id','kokoro:af_heart']) test(`legacy s
 test('all Turbo presets have previews and a selected preset is submitted and restored',async({page})=>{
  let prepared=false;let selected='';
  await page.route('http://localhost/__narration__/**',route=>route.fulfill({contentType:route.request().url().endsWith('bundle.js')?'application/javascript':'text/html',body:route.request().url().endsWith('bundle.js')?fixture.bundle:fixture.html}));
- await page.route('http://localhost/voices/turbo/**',async route=>route.fulfill({contentType:'audio/mpeg',body:await readFile(new URL('../public/voices/turbo/sarah.mp3',import.meta.url))}));
+ await page.route('http://localhost/voices/v4-turbo/**',async route=>route.fulfill({contentType:'audio/mpeg',body:await readFile(new URL('../public/voices/v4-turbo/sarah.mp3',import.meta.url))}));
  await page.route('http://localhost/api/**',async route=>{
   const req=route.request(),url=new URL(req.url());let data:unknown={};
   if(url.pathname.endsWith('/state'))data={prepared,narration:prepared?'Hello world':null,voiceId:prepared?selected:null,plan:prepared?plan:null,versions:[]};
@@ -146,13 +146,13 @@ test('all Turbo presets have previews and a selected preset is submitted and res
   await route.fulfill({json:data});
  });
  await page.goto('http://localhost/__narration__/');
- const picker=page.getByLabel('Narrator',{exact:true});await expect(picker).toHaveValue('elevenlabs-turbo:Roger');
+ const picker=page.getByLabel('Narrator',{exact:true});await expect(picker).toHaveValue('elevenlabs-v4-turbo:Roger');
  await expect(picker.locator('option')).toHaveCount(23);
- await picker.selectOption('elevenlabs-turbo:Sarah');
+ await picker.selectOption('elevenlabs-v4-turbo:Sarah');
  await expect(page.getByRole('button',{name:'Play Sarah preview',exact:true})).toBeEnabled();
  await page.getByRole('button',{name:'Play Sarah preview',exact:true}).click();
  await expect(page.getByRole('button',{name:'Pause Sarah preview',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Create voice-over & plan',exact:true}).click();
- await expect.poll(()=>selected).toBe('elevenlabs-turbo:Sarah');await expect(page.getByRole('button',{name:'Create video',exact:true})).toBeEnabled();
- await page.reload();await expect(page.getByLabel('Narrator',{exact:true})).toHaveValue('elevenlabs-turbo:Sarah');
+ await expect.poll(()=>selected).toBe('elevenlabs-v4-turbo:Sarah');await expect(page.getByRole('button',{name:'Create video',exact:true})).toBeEnabled();
+ await page.reload();await expect(page.getByLabel('Narrator',{exact:true})).toHaveValue('elevenlabs-v4-turbo:Sarah');
 });

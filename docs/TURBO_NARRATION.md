@@ -1,57 +1,51 @@
-# ElevenLabs Turbo v2.5 narration through fal
+# ElevenLabs v4 Turbo narration through fal
 
-The owner selected Turbo v2.5 after comparing a Roger sample against Kokoro. New generated narration now uses `fal-ai/elevenlabs/tts/turbo-v2.5` through the existing server-side `FAL_API_KEY`.
+New generated narration uses `elevenlabs/tts/eleven-v4-turbo` with the existing server-side `FAL_API_KEY`. This supersedes the earlier Turbo v2.5 default. The endpoint intentionally has **no `fal-ai/` prefix**. ElevenLabs subscription credits and a direct ElevenLabs API key are not used.
 
-This supersedes the Kokoro default in the original fal migration plan. Uploaded-narration transcription stays on Whisper, music on ACE-Step, and effects on MMAudio. No ElevenLabs subscription key or ElevenLabs credit reservation is needed for this narration path.
+## Presets and previews
 
-## Presets and UI
+`frontend/src/lib/narration-presets.ts` defines all 22 supported stock presets: Roger, Aria, Sarah, Laura, Charlie, George, Callum, River, Liam, Charlotte, Alice, Matilda, Will, Jessica, Eric, Chris, Brian, Daniel, Lily, Rachel, Bill, Adam. Roger remains the default. IDs are `elevenlabs-v4-turbo:<Name>`; arbitrary custom IDs are rejected.
 
-The shared catalogue in `frontend/src/lib/narration-presets.ts` defines the 22 allowed presets:
+Every preset has a newly generated v4 Turbo preview at `/voices/v4-turbo/<lowercase-name>.mp3`. These are actual provider outputs, not renamed v2.5 previews. The original phrase is “Bring your ideas to life with Weavemotion.” Files are normalized to -16 LUFS and encoded at 96 kbps. Playback is static, with no provider calls or credit spend. The old `/voices/turbo/` files remain available for old clients.
 
-Roger, Aria, Sarah, Laura, Charlie, George, Callum, River, Liam, Charlotte, Alice, Matilda, Will, Jessica, Eric, Chris, Brian, Daniel, Lily, Rachel, Bill, Adam.
+## Request and recovery
 
-Roger is first and is the default for new work. Public IDs have the form `elevenlabs-turbo:Sarah`; the server validates the full ID against the allowlist and sends exactly `Sarah` as the fal `voice` parameter. Arbitrary ElevenLabs voice IDs and unlisted names are not accepted as presets.
-
-Each preset has a packaged preview at `/voices/turbo/<lowercase-name>.mp3`. All 22 samples were generated with Turbo using the original phrase “Bring your ideas to life with Weavemotion.” They were decoded, loudness-normalized and packaged as public static MP3s. Playback requires no provider request or new charge. See `frontend/public/voices/turbo/README.md` for provenance. Public assets contain no user recordings, keys or job IDs.
-
-The picker restores a valid saved Turbo selection. Old Kokoro/ElevenLabs narration is preserved: automatically selecting Roger in the picker does not invalidate an approved plan that uses the old saved recording. Explicitly changing the voice or script still requires updating the plan. Updating an old voice-over uses the selected Turbo preset rather than pretending the old voice is equivalent.
-
-## Generation and recovery
-
-`narration-audio.ts` uses this request shape:
+Generation and previews use the shared settings:
 
 ```json
 {
   "text": "<approved narration>",
   "voice": "<allowlisted preset name>",
-  "speed": 1,
-  "stability": 0.5,
+  "stability": 0.65,
   "similarity_boost": 0.75,
+  "language_code": "en",
+  "output_format": "mp3_44100_128",
   "timestamps": false
 }
 ```
 
-The adapter's model allowlist includes Turbo. Kokoro remains allowlisted at the low-level adapter for existing job compatibility, but it is not offered in the new voice catalogue or used as an automatic fallback.
+The old `speed` parameter is omitted because the v4 Turbo schema does not expose it. The selected settings match the owner's auditioned Roger sample apart from its optional sample seed. MP3 output is saved temporarily as `source.mp3`, normalized to the existing M4A format, and transcribed with fal Whisper for word timings. Upload transcription, ACE-Step music and MMAudio effects are unchanged.
 
-The returned MP3 is saved as temporary `source.mp3`, decoded/normalized to the existing M4A playback format, and transcribed with the existing Whisper adapter for scene/word timing. Turbo's own timestamp output is deliberately not adopted in this change, so timing behavior remains on the already tested path.
+A new versioned audio identity includes the full model, v4 preset ID, project, text and settings. v2.5 output cannot be mistaken for a v4 cache hit. Private audio and timing manifests stay in R2; receipts record `provider: "fal"` and the exact model. Durable accepted fal jobs resume without buying speech again, including after timing failures. Temporary source audio is removed after the normalized file and timing manifest are saved.
 
-The stable audio ID includes the Turbo model, preset ID, approved text and generation settings, under a new versioned identity. Different voices cannot reuse each other's recordings, and a Kokoro recording cannot be misidentified as a Turbo result. Owned recordings and timing manifests remain in private R2. Existing durable fal job records retain accepted request IDs and recover completed results rather than buying again. A transcription retry reuses generated speech.
+The low-level fal adapter retains the old endpoint allowlist entry for compatibility, but new narration does not select it or fall back to it.
 
-New receipt metadata records the full Turbo model ID, selected preset and `provider: "fal"`. These records cannot enter legacy ElevenLabs history deletion. Existing eviction includes `source.mp3`; no migration or mass regeneration of previous projects is required.
+## Existing projects
 
-## Pricing and configuration
+The picker maps saved `elevenlabs-turbo:Sarah` to the v4 Sarah option (and likewise for every supported name). This does not classify old audio as v4 or invalidate an approved old plan merely on load. An explicit voice/script change or plan update uses the selected v4 preset. Existing recordings and completed versions remain intact; there is no mass regeneration, database migration or new environment variable.
 
-fal's observed Turbo v2.5 rate is $0.05 per 1,000 input characters, compared with Kokoro's $0.02. This is the owner's requested quality choice; it is not claimed to be the cheapest model. Timing transcription is billed separately by fal. Actual charges and current rates must be checked independently of these published-rate estimates.
+## Pricing
 
-Source: https://fal.ai/models/fal-ai/elevenlabs/tts/turbo-v2.5/api
+The checked fal listing is $0.04 per 1,000 input characters, versus $0.05 for Turbo v2.5 and $0.10 for v3. Timing transcription is charged separately. These are published-rate estimates, not billing receipts. App wallet prices and free-render allowances are unchanged.
 
-No new environment variable or database migration is needed. The existing `FAL_API_KEY`, R2 access and Supabase service access remain required. Optional `FAL_BILLING_KEY` behavior for animated backgrounds is unchanged. No changes were made to app billing or free-render allowances.
+Source and schema: https://fal.ai/models/elevenlabs/tts/eleven-v4-turbo/api
 
 ## Validation
 
-- All 22 presets successfully generated their short preview through the real fal endpoint, and every packaged MP3 decodes successfully.
-- Tests check the exact 22 names, default selection, valid preview paths, rejection of obsolete/arbitrary IDs, exact selected preset passed to Turbo, and independent cache entries for every preset.
-- Recovery tests verify that a failed Whisper timing step does not repurchase speech and completed narration is reused.
-- Browser checks cover preview playback, selecting Sarah, submitting that selection, restoring it after reload, and rendering an approved legacy-voice plan without secretly enabling unavailable animation.
-- Validation passed: production Next build, **89 focused Node tests**, **36 desktop/mobile browser checks**, and targeted ESLint for the changed server/preset modules. The browser total combines the 34-test regression run and two additional old-Kokoro migration checks.
-- Successful push is not proof of a verified live deployment.
+Focused checks cover the exact 22 presets, actual decoded preview files, strict preset validation, the exact fal route/settings, per-voice cache isolation, paid-job recovery, and legacy preset restoration. Browser checks cover preview playback, selecting/submitting/restoring Sarah, and rendering approved legacy-voice plans without triggering regeneration.
+
+Current checks: production build, targeted ESLint, **21 focused Node tests**, and **22 desktop/mobile browser checks** passed. Browser tests used the installed Chromium with mocked app endpoints, so no production renders were purchased. All 22 public previews were generated through the real fal v4 Turbo route and decoded successfully.
+
+An additional run including the broader historical `narration-workflow.test.mjs` passed 30 tests and failed its existing story-plan button-label expectation (`Create clip plan + narration` versus `Create clip plan`). That unrelated story-label code and test are unchanged here. The broader test requires Node's `--conditions=react-server` because it imports server-only modules.
+
+A Git push alone does not verify deployment.

@@ -9,7 +9,7 @@ function falConfigured() { return Boolean(process.env.FAL_API_KEY?.trim()); }
 export async function publicNarrationVoices(): Promise<PublicVoice[]> {
   return falConfigured() ? NARRATION_PRESETS.map(voice => ({ ...voice })) : [];
 }
-// Only the explicitly supported Turbo presets are offered; custom IDs are not preset IDs.
+// Only the explicitly supported v4 Turbo presets are offered; custom IDs are not preset IDs.
 export async function ownedNarrationVoices(_owner: string): Promise<PublicVoice[]> { void _owner; return []; }
 export async function requirePublicNarrationVoice(id: string, _owner?: string) {
   void _owner;

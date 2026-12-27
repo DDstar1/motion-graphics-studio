@@ -4,7 +4,7 @@ The initial migration is committed in `20ac2d1`. The earlier version of this fil
 
 ## Current voice-provider update
 
-New generated narration now uses **ElevenLabs Turbo v2.5 through fal with 22 presets and packaged previews**, selected by the owner after a voice comparison. See [Turbo narration](docs/TURBO_NARRATION.md) for the current preset IDs, behavior, pricing and validation. The Kokoro-specific sections below describe the earlier migration and its historical checks; their provider choice has been superseded. Storage, transcription, audio reuse and request-recovery behavior remain applicable.
+New generated narration now uses **ElevenLabs v4 Turbo through fal with 22 presets and packaged previews**, selected by the owner after a voice comparison. See [Turbo narration](docs/TURBO_NARRATION.md) for the current preset IDs, behavior, pricing and validation. The Kokoro-specific sections below describe the earlier migration and its historical checks; their provider choice has been superseded. Storage, transcription, audio reuse and request-recovery behavior remain applicable.
 
 ## What was implemented in the initial fal migration
 

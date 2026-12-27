@@ -7,6 +7,11 @@ function fixture(t,fetcher){const old=globalThis.fetch,before=process.env.FAL_AP
  globalThis.fetch=fetcher;return{api,objects};}
 const endpoint='fal-ai/kokoro/american-english',operation={ownerId:owner,operationKey:'speech-1'};
 const queued=()=>Response.json({request_id:'job-123',status_url:'https://queue.fal.run/status/job-123',response_url:'https://queue.fal.run/result/job-123'});
+test('v4 Turbo is allowlisted under the exact fal endpoint without the fal-ai prefix',async t=>{
+ const {api}=fixture(t,async(url,opt)=>{assert.equal(String(url),'https://queue.fal.run/elevenlabs/tts/eleven-v4-turbo');assert.equal(opt.method,'POST');return queued();});
+ assert.equal((await api.falQueueSubmit('elevenlabs/tts/eleven-v4-turbo',{voice:'Sarah',text:'Hello'})).requestId,'job-123');
+ await assert.rejects(api.falQueueSubmit('fal-ai/elevenlabs/tts/eleven-v4-turbo',{text:'Hello'}),/Unsupported/);
+});
 test('persisted fal jobs resume after polling failure without repurchasing audio; results are cached',async t=>{
  let submissions=0,fail=true;
  const {api,objects}=fixture(t,async(url,options)=>{

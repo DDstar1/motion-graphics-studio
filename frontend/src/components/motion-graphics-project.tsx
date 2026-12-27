@@ -5,7 +5,7 @@ import { uploadSoundBytes } from "@/lib/sound-upload";
 import { optimizeReferenceImage } from "@/lib/image-upload";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Check, Clapperboard, X, LoaderCircle, Music, PenLine, Settings2, Play, RefreshCw, Sparkles, Upload, Video, ImageIcon, Code, Wand2 } from "lucide-react";
-import { isNarrationPresetId } from "@/lib/narration-presets";
+import { currentNarrationPresetId, isNarrationPresetId } from "@/lib/narration-presets";
 import type { Project, ReferenceImage } from "@/lib/studio-model";
 import MotionSceneReview from "./motion-scene-review";
 import MotionVersionPlayer from "./motion-version-player";
@@ -162,7 +162,10 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
       if (!narrationTouched.current) {
         if (value.voiceId === "voiceover") {
           setNarrationSource("upload"); setUploadedNarration(value.uploadedNarration ?? null);
-        } else if (isNarrationPresetId(value.voiceId)) setVoiceId(value.voiceId);
+        } else {
+          const restoredVoice = currentNarrationPresetId(value.voiceId);
+          if (restoredVoice) setVoiceId(restoredVoice);
+        }
       }
       if (value.prepared && value.backgroundAudioEnabled !== undefined) setBackgroundAudio(value.backgroundAudioEnabled);
       if (value.prepared && value.animateScenesEnabled !== undefined) setAnimateScenes(value.animateScenesEnabled);

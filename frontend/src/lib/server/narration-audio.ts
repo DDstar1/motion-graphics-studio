@@ -11,7 +11,7 @@ import { spokenTextIdentity, type NarrationWord } from "../narration-workflow.ts
 import { insertReceipt, stageReceipt } from "./eleven-receipts.ts";
 import { falGenerateAudio, falDownloadAudio, FalAudioError } from "./fal-audio.ts";
 
-import { NARRATION_TTS_MODEL, narrationPresetName } from "../narration-presets.ts";
+import { NARRATION_TTS_MODEL, NARRATION_TTS_SETTINGS, narrationPresetName } from "../narration-presets.ts";
 import { whisperResponseSchema, whisperWordsToNarration } from "./narration-timing.ts";
 
 export type NarrationManifest = { version: 1; owner: string; project: string; voice: string; text: string;
@@ -44,8 +44,8 @@ export async function createNarrationAudio(owner: string, project: string, text:
   const resolvedVoice = narrationPresetName(voiceId);
   if (!resolvedVoice) throw new FalAudioError("Choose a new narrator voice from the available voices.", 409);
   const modelKey = NARRATION_TTS_MODEL;
-  const ttsInput = { text: canonical, voice: resolvedVoice, speed: 1.0, stability: 0.5, similarity_boost: 0.75, timestamps: false };
-  const id = elevenAssetId(owner, ["timed-turbo-narration-v1", project, voiceId, modelKey, ttsInput]);
+  const ttsInput = { text: canonical, voice: resolvedVoice, ...NARRATION_TTS_SETTINGS };
+  const id = elevenAssetId(owner, ["timed-v4-turbo-narration-v1", project, voiceId, modelKey, ttsInput]);
   const root = `r2:audio/background-sounds/${owner}/${id}`;
   const path = `${root}/narration-${project}.m4a`, raw = `${root}/source.mp3`;
   const { data: previous, error } = await db.from(BACKGROUND_SOUNDS_TABLE).select("*").eq("id", id).eq("owner_id", owner).maybeSingle();
