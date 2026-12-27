@@ -120,9 +120,12 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
     const next = await request(`/api/motion-graphics/state?projectId=${encodeURIComponent(project.id)}`, "GET") as State;
     setState(next);
     if (next.pipelineStep) { setPipelineStep(next.pipelineStep as PipelineStep); setBusy("render"); }
-    else if (busy === "render" && !next.versions.some(v => v.status === "queued" || v.status === "rendering")) { setPipelineStep(null); setBusy(""); }
+    else {
+      setPipelineStep(null); setPipelineDetail(null);
+      setBusy(current => current === "render" || current === "revise" ? "" : current);
+    }
     if (!narrationTouched.current && next.narration) setNarration(next.narration);
-  }, [project.id, request, busy]);
+  }, [project.id, request]);
 
 
   useEffect(() => {

@@ -100,3 +100,14 @@ test('reference filenames stay hidden and every image needs a brief before updat
  await page.getByRole('button',{name:'Add image brief for reference 2',exact:true}).click();await page.getByLabel('Image brief',{exact:true}).fill('Show the product in the opening scene');await page.getByRole('button',{name:'Save image brief',exact:true}).click();
  await expect(prepare).toBeEnabled();await expect(page.getByRole('button',{name:'Create video',exact:true})).toBeDisabled();await prepare.click();await expect(page.getByRole('button',{name:'Create video',exact:true})).toBeEnabled();expect(prepares).toBe(1);
 });
+
+test('completion clears the submitting spinner and releases project controls',async({page})=>{
+ await page.clock.install();let reads=0;
+ await page.route('http://localhost/__narration__/**',route=>route.fulfill({contentType:route.request().url().endsWith('bundle.js')?'application/javascript':'text/html',body:route.request().url().endsWith('bundle.js')?fixture.bundle:fixture.html}));
+ await page.route('http://localhost/api/**',async route=>{
+  let data:unknown={};if(route.request().url().includes('/state')){reads++;data={prepared:true,duration:30,narration:null,voiceId:null,plan,versions:reads===1?[]:[{id:'recovered',revision:2,status:'completed',progress:100}],pipelineStep:reads===1?'render':null};}
+  await route.fulfill({json:data});
+ });
+ await page.goto('http://localhost/__narration__/');await expect(page.getByText('Submitting render',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Project settings',exact:true})).toBeDisabled();
+ await page.clock.runFor(5500);await expect(page.getByText('Submitting render',{exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Project settings',exact:true})).toBeEnabled();await expect(page.getByRole('button',{name:'Create another video',exact:true})).toBeEnabled();await expect(page.getByRole('checkbox',{name:'Music & effects'})).toBeEnabled();
+});

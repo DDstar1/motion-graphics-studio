@@ -44,3 +44,17 @@ python -m unittest discover -s tests
 ## Live recovery
 
 The historical HTTP-401 version was preserved. A new version 2 was submitted to the existing owned worker using the verified instance key and the checksum-validated saved source archive. It required no new narration, image or code generation, no new rental, and no additional application billing claim. The worker accepted the job and later reported completion. Its 15,128,995-byte MP4 was verified in the registered private R2 output path, and version 2 was marked completed with 100% progress. Version 1 remains as the historical failed attempt.
+
+## Follow-up: stale submitting spinner
+
+The original failed stream left `render_cache.pipeline_step = "render"` behind. Its catch handler called a lazy Supabase update builder without awaiting it, so the cleanup request did not execute. The recovered version was completed, but the persisted marker kept the studio showing Submitting render and disabling controls.
+
+- The stream failure handler now awaits cleanup, reports cleanup errors, and scopes it to that specific pipeline start time so it cannot clear a newer attempt.
+- State refresh reconciles pipeline markers with version creation times and job IDs. Submitted jobs show worker progress; completed/failed attempts release stale preparation markers. Older completed versions cannot clear a genuinely new preparation.
+- Abandoned preparation without active jobs expires after ten minutes. Marker cleanup preserves cached assets and preferences.
+- Cleanup is fenced by the observed marker/start time and project update timestamp. If another request changes the snapshot, the state endpoint rereads it instead of overwriting newer work. Large source caches are not embedded in a URL filter.
+- The client clears stale local pipeline/detail state whenever the server no longer reports preparation, while retaining unrelated operation state and the active-version lock during real rendering.
+
+The affected project's stale marker was cleared with a conditional update after confirming its completed version. No video, plan, reference, narration or output file was changed.
+
+Validation adds seven focused pipeline/recovery checks and a 12-case desktop/mobile studio suite, including the transition from Submitting render to a completed version with enabled controls. The production build also passes.

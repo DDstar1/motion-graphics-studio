@@ -105,15 +105,15 @@ export async function POST(request: Request) {
         };
         const stopHeartbeat = () => clearInterval(heartbeat);
         const prefs = { animate_scenes_enabled: input.animateScenes };
+        const pipelineStartedAt = new Date().toISOString();
         const clearPipeline = () =>
           db.from("comfyTR_motion_graphics_projects").update({
             render_cache: prefs, updated_at: new Date().toISOString(),
-          }).eq("project_id", input.projectId).eq("owner_id", user.id);
+          }).eq("project_id", input.projectId).eq("owner_id", user.id).eq("render_cache->>pipeline_started_at", pipelineStartedAt);
         try {
           startHeartbeat();
           const words = session.narration_manifest.words as Array<{ text: string; start: number; end: number }>;
           const plan = session.creative_plan;
-          const pipelineStartedAt = new Date().toISOString();
           const persistStep = (step: string) =>
             db.from("comfyTR_motion_graphics_projects").update({
               render_cache: { ...prefs, pipeline_step: step, pipeline_started_at: pipelineStartedAt },
@@ -205,7 +205,10 @@ export async function POST(request: Request) {
           safeClose();
         } catch (error: unknown) {
           stopHeartbeat();
-          void clearPipeline();
+          try {
+            const cleared = await clearPipeline();
+            if (cleared.error) console.error("Motion pipeline cleanup deferred", { code: cleared.error.code });
+          } catch { console.error("Motion pipeline cleanup deferred"); }
           const raw = error instanceof Error ? error.message
             : typeof error === "object" && error !== null && "message" in error ? String((error as { message: unknown }).message)
             : typeof error === "string" ? error : "Motion graphics render failed.";

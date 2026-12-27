@@ -1,4 +1,5 @@
 import "server-only";
+import { motionPipelineState, withoutPipelineMarkers } from "@/lib/motion-pipeline-state";
 import { abandonedMotionRender, MOTION_WORKER_FAILURE, MOTION_WORKER_RETRY } from "@/lib/motion-render-recovery";
 import { previewImages } from "../references/storage";
 import { z } from "zod";
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
     const { user, project, references, store } = await authorizedProject(request, projectId, true);
     const db = adminClient();
     const [state, versions] = await Promise.all([
-      db.from("comfyTR_motion_graphics_projects").select("narration_text,voice_id,narration_manifest,creative_plan,current_revision,narration_sound_id,background_audio_enabled,render_cache")
+      db.from("comfyTR_motion_graphics_projects").select("narration_text,voice_id,narration_manifest,creative_plan,current_revision,narration_sound_id,background_audio_enabled,render_cache,updated_at")
         .eq("project_id", projectId).eq("owner_id", user.id).maybeSingle(),
       db.from("comfyTR_motion_graphics_versions").select("id,revision,instruction,status,progress,repair_attempt,repair_started_at,error,output_path,source_path,source_files,source_sha256,worker_job_id,worker_url,created_at")
         .eq("project_id", projectId).eq("owner_id", user.id).order("revision", { ascending: false }).limit(20),
@@ -97,7 +98,7 @@ export async function GET(request: Request) {
       }
     }
 
-    const resultVersions = await db.from("comfyTR_motion_graphics_versions").select("id,revision,instruction,status,progress,repair_attempt,error,output_path,source_path,created_at")
+    const resultVersions = await db.from("comfyTR_motion_graphics_versions").select("id,revision,instruction,status,progress,repair_attempt,error,output_path,source_path,created_at,worker_job_id")
       .eq("project_id", projectId).eq("owner_id", user.id).order("revision", { ascending: false }).limit(20);
     if (resultVersions.error) throw resultVersions.error;
     const output = await Promise.all((resultVersions.data ?? []).map(async row => ({
@@ -110,8 +111,29 @@ export async function GET(request: Request) {
     })));
     const { count: freeMotionUsed } = await db.from("comfyTR_free_motion_claims")
       .select("id", { count: "exact", head: true }).eq("owner_id", user.id);
-    const renderCache = state.data?.render_cache as Record<string, unknown> | null;
-    const pipelineStep = renderCache?.pipeline_step as string | null ?? null;
+    let renderCache = state.data?.render_cache as Record<string, unknown> | null;
+    const pipeline = motionPipelineState(renderCache, resultVersions.data ?? []);
+    let pipelineStep = pipeline.step;
+    if (pipeline.clear && renderCache) {
+      let cleanup = db.from("comfyTR_motion_graphics_projects")
+        .update({ render_cache: withoutPipelineMarkers(renderCache), updated_at: new Date().toISOString() })
+        .eq("project_id", projectId).eq("owner_id", user.id)
+        .eq("render_cache->>pipeline_step", String(renderCache.pipeline_step));
+      cleanup = typeof renderCache.pipeline_started_at === "string"
+        ? cleanup.eq("render_cache->>pipeline_started_at", renderCache.pipeline_started_at)
+        : cleanup.is("render_cache->>pipeline_started_at", null);
+      if (state.data?.updated_at) cleanup = cleanup.eq("updated_at", state.data.updated_at);
+      const cleared = await cleanup.select("project_id").maybeSingle();
+      if (cleared.error) throw cleared.error;
+      if (!cleared.data) {
+        // Another render changed the snapshot. Never overwrite or hide its fresh progress.
+        const latest = await db.from("comfyTR_motion_graphics_projects").select("render_cache")
+          .eq("project_id", projectId).eq("owner_id", user.id).maybeSingle();
+        if (latest.error) throw latest.error;
+        renderCache = latest.data?.render_cache as Record<string, unknown> | null;
+        pipelineStep = typeof renderCache?.pipeline_step === "string" ? renderCache.pipeline_step : null;
+      }
+    }
     let uploadedNarration = null;
     if (state.data?.voice_id === "voiceover" && state.data.narration_sound_id) {
       const sound = await db.from("comfyTR_background_sounds").select("id,name,duration,storage_path")
