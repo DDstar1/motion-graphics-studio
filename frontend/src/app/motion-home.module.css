@@ -1109,9 +1109,9 @@
   gap: 24px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: none;
   scrollbar-width: none;
-  padding: 5px max(0px, calc((100% - var(--showcase-width)) / 2)) 12px;
+  padding: 5px 0 12px;
 }
 .carouselTrack::-webkit-scrollbar {
   display: none;
@@ -1119,7 +1119,7 @@
 .carouselSlide {
   flex: 0 0 var(--showcase-width);
   min-width: 0;
-  scroll-snap-align: center;
+  scroll-snap-align: none;
 }
 .carouselSlide .projectMedia:hover {
   transform: none;

@@ -14,16 +14,39 @@ async function openShowcase(page: import("@playwright/test").Page) {
   return showcase;
 }
 
-test("the visible showcase advances automatically", async ({ page }) => {
+test("auto-slide moves continuously rather than in six-second steps", async ({ page }) => {
   await page.clock.install();
   const showcase = await openShowcase(page);
-  await expect(
-    showcase.getByRole("button", { name: "Show Charlie’s Gym" }),
-  ).toHaveAttribute("aria-current", "true");
-  await page.clock.fastForward(6500);
-  await expect(
-    showcase.getByRole("button", { name: "Show Tradologie" }),
-  ).toHaveAttribute("aria-current", "true");
+  const track = showcase.locator("[data-showcase-track]");
+  const initial = await track.evaluate(node => node.scrollLeft);
+  await page.clock.runFor(500);
+  const first = await track.evaluate(node => node.scrollLeft);
+  await page.clock.runFor(500);
+  const second = await track.evaluate(node => node.scrollLeft);
+  expect(first - initial).toBeGreaterThan(10);
+  expect(second - first).toBeGreaterThan(10);
+  expect(Math.abs((first - initial) - (second - first))).toBeLessThan(5);
+});
+
+test("the continuous loop recycles offscreen cards without duplicates or a visible jump", async ({ page }) => {
+  await page.clock.install();
+  const showcase = await openShowcase(page);
+  const track = showcase.locator("[data-showcase-track]");
+  const original = await track.locator("article").first().getAttribute("aria-label");
+  for (let cycle = 0; cycle < 5; cycle++) {
+    const before = await track.evaluate(node => {
+      const first = node.children[0] as HTMLElement, second = node.children[1] as HTMLElement;
+      const step = second.offsetLeft - first.offsetLeft;
+      node.scrollLeft = step - 2;
+      node.dispatchEvent(new WheelEvent("wheel", { bubbles: true }));
+      return second.getBoundingClientRect().left;
+    });
+    await page.clock.runFor(1000);
+    const after = await track.locator("article").first().evaluate(node => node.getBoundingClientRect().left);
+    expect(Math.abs(after - before)).toBeLessThan(15);
+    await expect(showcase.locator("video")).toHaveCount(5);
+  }
+  await expect(track.locator("article").first()).toHaveAttribute("aria-label", original!);
 });
 
 test("manual controls and the automatic-sliding pause button work", async ({

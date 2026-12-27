@@ -2,13 +2,15 @@
 
 Last updated: 2026-12-26. Read this before changing audio storage or deleting files.
 
+**Implementation update:** The later implementation and corrective changes are documented in [docs/AUDIO_LIFECYCLE_FIXES.md](docs/AUDIO_LIFECYCLE_FIXES.md). Read that first for current behavior. The sections below retain the original planning and audit context. Management is automatic; the user clarified that no manual studio catalogue panel is wanted.
+
 ## User's current goal
 
 Link sounds/narrations produced by ElevenLabs to their stored R2 copies so the platform can automatically clear old, unused audio safely. Keep uploaded recordings and all audio still used by projects, clips, edits, or active jobs.
 
 The user also explicitly wants new generated audio safely stored in R2, then the matching generated item removed from the ElevenLabs account where the provider supports deletion. Background music and sound effects must have saved prompt briefs so existing R2 audio can be found and reused instead of regenerated.
 
-The user requested this handoff before further implementation. Provider receipt/linking changes described below are **not implemented yet**.
+The user initially requested this handoff before implementation. Receipt/linking work has since been implemented and corrected; see the implementation update above for completed work and remaining limitations.
 
 ## Repository and workflow
 

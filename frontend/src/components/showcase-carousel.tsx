@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -52,6 +53,13 @@ export default function ShowcaseCarousel() {
   const hovering = useRef(false);
   const visible = useRef(false);
   const [index, setIndex] = useState(0);
+  const [order, setOrder] = useState(() => projects.map((_, i) => i));
+  const orderRef = useRef(order);
+  const position = useRef(0);
+  const adjustment = useRef<{ reset: boolean; shift: number } | null>(null);
+  const pointerDown = useRef(false);
+  const manualUntil = useRef(0);
+  const frameState = useRef({ paused: false, reduced: true });
   const [paused, setPaused] = useState(false);
   const reduceMotion = useSyncExternalStore(
     subscribeMotion,
@@ -63,19 +71,27 @@ export default function ShowcaseCarousel() {
     videos.current.forEach((video) => video?.pause());
   }, []);
 
-  const showSlide = useCallback(
-    (next: number, manual = false) => {
-      const viewport = track.current;
-      const slide = slides.current[next];
-      if (!viewport || !slide) return;
-      if (manual) pauseVideos();
-      viewport.scrollTo({
-        left: slide.offsetLeft - (viewport.clientWidth - slide.clientWidth) / 2,
-        behavior: reduceMotion ? "instant" : "smooth",
-      });
-    },
-    [pauseVideos, reduceMotion],
-  );
+  const showSlide = useCallback((next: number, manual = false) => {
+    if (manual) pauseVideos();
+    const at = orderRef.current.indexOf(next);
+    adjustment.current = { reset: true, shift: 0 };
+    const rotated = [...orderRef.current.slice(at), ...orderRef.current.slice(0, at)];
+    orderRef.current = rotated;
+    setOrder(rotated);
+    current.current = next;
+    setIndex(next);
+  }, [pauseVideos]);
+
+  useLayoutEffect(() => {
+    orderRef.current = order;
+    const pending = adjustment.current;
+    if (!track.current || !pending) return;
+    position.current = pending.reset ? 0 : Math.max(0, position.current - pending.shift);
+    track.current.scrollLeft = position.current;
+    adjustment.current = null;
+  }, [order]);
+
+  useEffect(() => { frameState.current = { paused, reduced: reduceMotion }; }, [paused, reduceMotion]);
 
   useEffect(() => {
     const node = root.current;
@@ -91,33 +107,49 @@ export default function ShowcaseCarousel() {
   }, []);
 
   useEffect(() => {
-    if (paused || reduceMotion) return;
-    const timer = window.setInterval(() => {
-      if (
-        !visible.current ||
-        document.hidden ||
-        hovering.current ||
-        root.current?.contains(document.activeElement)
-      )
-        return;
-      if (
-        videos.current.some((video) => video && !video.paused && !video.ended)
-      )
-        return;
-      showSlide((current.current + 1) % projects.length);
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, [paused, reduceMotion, showSlide]);
+    let frame = 0;
+    let previous = 0;
+    function release() { if (!pointerDown.current) return; pointerDown.current = false; manualUntil.current = performance.now() + 800; }
+    function tick(now: number) {
+      const delta = previous ? Math.min(64, now - previous) : 0;
+      previous = now;
+      const viewport = track.current;
+      const focused = root.current?.contains(document.activeElement) && !(document.activeElement as HTMLElement)?.hasAttribute("data-auto-control");
+      if (viewport && (pointerDown.current || now < manualUntil.current)) position.current = viewport.scrollLeft;
+      else if (viewport && !adjustment.current && !frameState.current.paused && !frameState.current.reduced
+          && visible.current && !document.hidden && !hovering.current && !focused
+          && !videos.current.some(video => video && !video.paused && !video.ended)) {
+        // Fractional accumulation keeps a consistent 40px/s on both low- and high-refresh screens.
+        position.current += delta * 0.04;
+        viewport.scrollLeft = position.current;
+        const first = slides.current[orderRef.current[0]];
+        const second = slides.current[orderRef.current[1]];
+        const step = first && second ? second.offsetLeft - first.offsetLeft : 0;
+        if (step > 0 && position.current >= step) {
+          // Move only an entirely offscreen card to the end. Stable React keys retain one video per project.
+          adjustment.current = { reset: false, shift: step };
+          const rotated = [...orderRef.current.slice(1), orderRef.current[0]];
+          orderRef.current = rotated;
+          setOrder(rotated);
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("pointerup", release); window.removeEventListener("pointercancel", release); };
+  }, []);
 
   function updatePosition() {
     const viewport = track.current;
     if (!viewport) return;
-    const centre = viewport.scrollLeft + viewport.clientWidth / 2;
+    const centre = viewport.scrollLeft;
     let nearest = 0;
     let distance = Infinity;
     slides.current.forEach((slide, i) => {
       if (!slide) return;
-      const delta = Math.abs(slide.offsetLeft + slide.clientWidth / 2 - centre);
+      const delta = Math.abs(slide.offsetLeft - centre);
       if (delta < distance) {
         nearest = i;
         distance = delta;
@@ -146,6 +178,7 @@ export default function ShowcaseCarousel() {
         <button
           type="button"
           className={styles.carouselAuto}
+          data-auto-control="true"
           disabled={reduceMotion}
           aria-pressed={paused || reduceMotion}
           onClick={() => setPaused((value) => !value)}
@@ -167,10 +200,13 @@ export default function ShowcaseCarousel() {
       </div>
       <div
         ref={track}
+        data-showcase-track="true"
         className={styles.carouselTrack}
+        onPointerDown={() => { pointerDown.current = true; }}
+        onWheel={() => { manualUntil.current = performance.now() + 800; }}
         onScroll={updatePosition}
       >
-        {projects.map((project, i) => (
+        {order.map((i) => { const project = projects[i]; return (
           <article
             ref={(node) => {
               slides.current[i] = node;
@@ -212,7 +248,7 @@ export default function ShowcaseCarousel() {
               <span className={styles.projectNumber}>/0{i + 1}</span>
             </div>
           </article>
-        ))}
+        ); })}
       </div>
       <div className={styles.carouselControls}>
         <div className={styles.carouselArrows}>

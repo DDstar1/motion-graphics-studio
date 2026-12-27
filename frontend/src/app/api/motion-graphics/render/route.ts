@@ -30,6 +30,10 @@ export async function POST(request: Request) {
     checkOrigin(request);
     const input = schema.parse(await request.json());
     const { user, project, references } = await authorizedProject(request, input.projectId);
+    if (references.some(reference => !reference.description?.trim())) return Response.json({
+      code: "REFERENCE_BRIEFS_REQUIRED",
+      error: "Add an image brief to every reference image before creating or updating your video plan.",
+    }, { status: 400 });
     const db = adminClient();
     const { data: session, error } = await db.from("comfyTR_motion_graphics_projects").select("*")
       .eq("project_id", input.projectId).eq("owner_id", user.id).maybeSingle();

@@ -13,7 +13,7 @@ import { ElevenLabsError } from "../elevenlabs.ts";
 import { alignedNarrationWords, spokenTextIdentity, type NarrationWord } from "../narration-workflow.ts";
 import { prepareElevenDelivery } from "./elevenlabs-delivery.ts";
 import { insertDeliveryCues } from "../elevenlabs-delivery.ts";
-import { insertReceipt } from "./eleven-receipts.ts";
+import { insertReceipt, stageReceipt, providerResponseMetadata } from "./eleven-receipts.ts";
 
 const scribeWordSchema = z.object({ text: z.string(), type: z.enum(["word", "spacing", "audio_event"]),
   start: z.number().nullable().optional(), end: z.number().nullable().optional() });
@@ -85,6 +85,13 @@ export async function createNarrationAudio(owner: string, project: string, text:
       providerStarted = true;
       const response = await elevenRequest(`/v1/text-to-speech/${encodeURIComponent(voiceId)}/with-timestamps?output_format=mp3_44100_128`,
         { text: delivery, model_id: "eleven_v4", voice_settings: { stability: .5, similarity_boost: .75 } }, 170000);
+      const characterCost = response.headers.get("character-cost");
+      await stageReceipt({
+        ownerId: owner, soundId: id, projectId: project, operation: "tts", idempotencyId: id,
+        ...providerResponseMetadata(response),
+        modelId: "eleven_v4", voiceId, r2Paths: [path, manifestPath(owner, id)],
+        characterCost: characterCost === null ? undefined : Number(characterCost),
+      });
       const result = await boundedProviderJson(response);
       if (typeof result.audio_base64 !== "string" || !/^[A-Za-z0-9+/=\r\n]+$/.test(result.audio_base64)) throw new ElevenLabsError("ElevenLabs returned invalid audio.", 503);
       bytes = Buffer.from(result.audio_base64, "base64");
@@ -92,14 +99,7 @@ export async function createNarrationAudio(owner: string, project: string, text:
       alignment = alignmentSchema.parse(result.alignment ?? result.normalized_alignment);
       await uploadMedia(raw, bytes, "audio/mpeg");
       await uploadMedia(timing, Buffer.from(JSON.stringify(alignment)), "application/json");
-      const characterCost = response.headers.get("character-cost");
       await settleElevenCredits(id, "spent", undefined, characterCost === null ? undefined : Number(characterCost));
-      await insertReceipt({
-        ownerId: owner, soundId: id, projectId: project, operation: "tts", idempotencyId: id,
-        providerRequestId: response.headers.get("x-request-id") ?? undefined,
-        modelId: "eleven_v4", voiceId, r2Paths: [path, raw, timing, manifestPath(owner, id)],
-        characterCost: characterCost === null ? undefined : Number(characterCost),
-      }).catch(() => {});
     } catch (failure) {
       const rejected = !providerStarted || failure instanceof ElevenLabsError && failure.confirmedRejection;
       if (rejected) {
@@ -118,6 +118,9 @@ export async function createNarrationAudio(owner: string, project: string, text:
   const { data: sound, error: saved } = await db.from(BACKGROUND_SOUNDS_TABLE).update({ status: "ready", storage_path: path,
     duration: normalized.duration, byte_size: normalized.bytes.byteLength, content_type: "audio/mp4" }).eq("id", id).eq("owner_id", owner).select("*").single();
   if (saved) throw saved;
+  // Finalize only after both durable outputs and their database link exist.
+  await insertReceipt({ ownerId: owner, soundId: id, projectId: project, operation: "tts", idempotencyId: id,
+    modelId: "eleven_v4", voiceId, r2Paths: [path, manifestPath(owner, id)] }).catch(() => console.error("Narration receipt awaits recovery", { soundId: id }));
   await deleteMedia([raw, timing]).catch(() => undefined);
   return { sound: await soundForClient(sound as BackgroundSoundRow), manifest, reused: Boolean(previous) };
 }
@@ -162,7 +165,7 @@ export async function transcribeVoiceover(owner: string, project: string, soundI
   await insertReceipt({
     ownerId: owner, soundId, projectId: project, operation: "transcription",
     idempotencyId: `scribe-${owner}-${soundId}-${project}`,
-    providerRequestId: response.headers.get("x-request-id") ?? undefined,
+    ...providerResponseMetadata(response),
     modelId: "scribe_v2", r2Paths: [manifestStoragePath],
   }).catch(() => {});
   return { sound: await soundForClient(sound as BackgroundSoundRow), manifest, transcription: narrationText };

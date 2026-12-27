@@ -317,3 +317,10 @@ export async function copyProcessingOutput(source: string, destination: string, 
     CopySource: `${bucket}/${object.key.split("/").map(encodeURIComponent).join("/")}`,
     CopySourceIfMatch: object.etag, MetadataDirective: "COPY" }));
 }
+
+/** Enumerate only private ElevenLabs receipt journals for bounded outbox recovery. */
+export async function listElevenReceiptPaths(cursor?: string) {
+  const { client, bucket } = r2();
+  const page = await client.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: "audio/eleven-receipts/", MaxKeys: 50, ContinuationToken: cursor }));
+  return { paths: (page.Contents ?? []).flatMap(item => item.Key && /^audio\/eleven-receipts\/[a-f0-9-]{36}\/[a-f0-9-]{36}\.json$/i.test(item.Key) ? [`r2:${item.Key}`] : []), cursor: page.NextContinuationToken };
+}

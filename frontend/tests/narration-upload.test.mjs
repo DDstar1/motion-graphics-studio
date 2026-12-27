@@ -93,7 +93,7 @@ function transcriptionFixture(response) {
     './background-sounds.ts': { BACKGROUND_SOUNDS_TABLE: 'sounds', soundForClient: async r => ({ id: r.id }) },
     './normalize-background-audio.ts': {}, './video-storage.ts': { downloadMediaBounded: async path => { if (!objects.has(path)) throw Error('Not found'); return objects.get(path); }, uploadMedia: async (path, bytes) => objects.set(path, bytes) },
     '../elevenlabs.ts': { ElevenLabsError: class extends Error {} }, '../narration-workflow.ts': {}, './elevenlabs-delivery.ts': {}, '../elevenlabs-delivery.ts': {},
-    './eleven-receipts.ts': { insertReceipt: async () => {} },
+    './eleven-receipts.ts': { insertReceipt: async () => {}, stageReceipt: async () => {}, providerResponseMetadata: () => ({}) },
   };
   return { api: load('../src/lib/server/narration-audio.ts', deps), row, objects, get calls() { return calls; } };
 }
@@ -154,3 +154,30 @@ for (const uploaded of [false, true]) {
     });
   }
 }
+for(const mode of ['generated','upload','visual'])test(`all image briefs are required before paid preparation (${mode})`,async()=>{
+ const api=load('../src/app/api/motion-graphics/prepare/route.ts',{
+  '../shared':{checkOrigin(){},authorizedProject:async()=>({user:{id:owner},db:{from(){throw Error('Must validate references first');}},project:{story:'Launch'},references:[{id:'image',description:'   '}]}),apiError:()=>Response.json({error:'Unexpected'},{status:500})},
+  '@/lib/server/narration-audio':{createNarrationAudio:()=>{throw Error('Must not buy audio');},transcribeVoiceover:()=>{throw Error('Must not transcribe');}},'@/lib/server/motion-graphics':{},
+ });
+ const input={projectId:project,confirmed:true,...(mode==='upload'?{voiceoverSoundId:soundId}:mode==='visual'?{duration:30}:{narration:'Hello',voiceId:'voice'})};
+ const r=await api.POST(new Request('http://localhost/api',{method:'POST',body:JSON.stringify(input)}));assert.equal(r.status,400);assert.equal((await r.json()).code,'REFERENCE_BRIEFS_REQUIRED');
+});
+test('linked-library image briefs are saved as project overrides without changing the library',async()=>{
+ let saved;
+ const {z}=require('zod');
+ const api=load('../src/app/api/motion-graphics/references/route.ts',{
+  '../shared':{checkOrigin(){},projectInput:z.object({projectId:z.uuid()}),authorizedProject:async()=>({store:{items:[],briefs:{},briefsIndex:'project/briefs.json',briefsEtag:null},references:[{id:soundId,description:''}]}),apiError:e=>Response.json({error:e.message},{status:500})},
+  './storage':{imageBrief:z.string().trim().max(1000),previewImages:async()=>[]},
+  '@/lib/server/video-storage':{writeMediaJsonVersion:async(path,data)=>{saved={path,data};return true;}},
+ });
+ const r=await api.PATCH(new Request('http://localhost/api',{method:'PATCH',body:JSON.stringify({projectId:project,id:soundId,description:'Use the logo on the final frame',previous:''})}));
+ assert.equal(r.status,200);assert.equal(saved.path,'project/briefs.json');assert.equal(saved.data[soundId],'Use the logo on the final frame');assert.equal((await r.json()).referenceBriefs[soundId],saved.data[soundId]);
+});
+test('render API rejects missing image briefs before claiming credits or starting workers',async t=>{
+ const oldKey=process.env.VASTAI_API_KEY,oldEndpoint=process.env.VAST_MOTION_ENDPOINT_ID;process.env.VASTAI_API_KEY='test';process.env.VAST_MOTION_ENDPOINT_ID='1';t.after(()=>{if(oldKey===undefined)delete process.env.VASTAI_API_KEY;else process.env.VASTAI_API_KEY=oldKey;if(oldEndpoint===undefined)delete process.env.VAST_MOTION_ENDPOINT_ID;else process.env.VAST_MOTION_ENDPOINT_ID=oldEndpoint;});
+ const api=load('../src/app/api/motion-graphics/render/route.ts',{
+  '../shared':{checkOrigin(){},authorizedProject:async()=>({user:{id:owner},project:{story:'Launch'},references:[{id:'image',description:''}]}),apiError:()=>Response.json({error:'Unexpected'},{status:500})},
+  '@/lib/server/motion-graphics':{},'@/lib/server/motion-graphics-worker':{},'@/lib/server/admin':{adminClient:()=>{throw Error('Must reject before billing');}},'@/lib/server/billing-access':{},'@/lib/server/exchange-rate':{},
+ });
+ const response=await api.POST(new Request('http://localhost/api',{method:'POST',body:JSON.stringify({projectId:project})}));assert.equal(response.status,400);assert.equal((await response.json()).code,'REFERENCE_BRIEFS_REQUIRED');
+});

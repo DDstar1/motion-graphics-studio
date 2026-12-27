@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { uploadSoundBytes } from "@/lib/sound-upload";
 import { optimizeReferenceImage } from "@/lib/image-upload";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Check, Clapperboard, X, LoaderCircle, Music, PenLine, Play, RefreshCw, Sparkles, Upload, Video, ImageIcon, Code, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clapperboard, X, LoaderCircle, Music, PenLine, Settings2, Play, RefreshCw, Sparkles, Upload, Video, ImageIcon, Code, Wand2 } from "lucide-react";
 import type { Project, ReferenceImage } from "@/lib/studio-model";
 import MotionSceneReview from "./motion-scene-review";
 import MotionVersionPlayer from "./motion-version-player";
@@ -29,11 +29,12 @@ type Plan = { title: string; visualDirection: string; selectedSkills?: string[];
 type Version = { id: string; revision: number; instruction: string; status: string; progress: number; repairAttempt: number; error: string | null; createdAt: string; videoUrl: string | null };
 type DeviceImage = { description?: string; id: string; name: string; url: string };
 type UploadedNarration = { id: string; name: string; duration: number; audioUrl: string };
-type State = { uploadedNarration?: UploadedNarration | null; duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; animateScenesEnabled?: boolean; freeMotionRendersRemaining?: number; pipelineStep?: string | null; plan: Plan | null; versions: Version[] };
+type State = { referenceBriefs?: Record<string, string>; uploadedNarration?: UploadedNarration | null; duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; animateScenesEnabled?: boolean; freeMotionRendersRemaining?: number; pipelineStep?: string | null; plan: Plan | null; versions: Version[] };
 const empty: State = { prepared: false, narration: null, voiceId: null, plan: null, versions: [] };
 
-export function MotionGraphicsProject({ project, references, onBack, accessToken, onDetach, onSaveBrief }: {
+export function MotionGraphicsProject({ project, references, onBack, onOpenSettings, accessToken, onDetach, onSaveBrief }: {
   project: Project; references: ReferenceImage[]; onBack: () => void;
+  onOpenSettings: () => void;
   onSaveBrief: (brief: string) => Promise<void>;
   accessToken: () => Promise<string>;
   onDetach: (id: string) => Promise<void>;
@@ -77,6 +78,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [planBrief, setPlanBrief] = useState(project.story);
+  const [referencesChanged, setReferencesChanged] = useState(false);
   const review = useRef<HTMLElement>(null);
   const results = useRef<HTMLElement>(null);
   const alert = useRef<HTMLParagraphElement>(null);
@@ -90,7 +92,10 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   const briefPreview = !briefExpanded && briefIsLong
     ? `${brief.trim().slice(0, 320).replace(/\s+\S*$/, "")}…`
     : brief;
-  const attached = useMemo(() => references.filter(ref => project.referenceIds.includes(ref.id)), [references, project.referenceIds]);
+  const attached = useMemo(() => references.filter(ref => project.referenceIds.includes(ref.id))
+    .map(ref => ({ ...ref, description: state.referenceBriefs?.[ref.id] ?? ref.description })), [references, project.referenceIds, state.referenceBriefs]);
+  const projectReferences = [...(state.images ?? []), ...attached];
+  const missingBriefCount = projectReferences.filter(ref => !ref.description?.trim()).length;
 
   const picker = useRef<HTMLInputElement>(null);
   const imageCount = project.referenceIds.length + (state.images?.length ?? 0);
@@ -243,6 +248,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
         form.set("file", await optimizeReferenceImage(file));
         const { images } = await request(`/api/motion-graphics/references?projectId=${project.id}`, "POST", form);
         setState(current => ({ ...current, images }));
+        setReferencesChanged(true);
       }
     } catch (reason) {
       setImageError(reason instanceof Error ? reason.message : "Upload failed. Try again.");
@@ -254,12 +260,13 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     setBusy("image-brief");
     setImageError("");
     try {
-      const { images } = await request("/api/motion-graphics/references", "PATCH", {
+      const { images, referenceBriefs } = await request("/api/motion-graphics/references", "PATCH", {
         projectId: project.id, id: imageDraft.image.id,
         previous: imageDraft.image.description ?? "", description: imageDraft.text,
       });
-      setState(current => ({ ...current, images }));
+      setState(current => ({ ...current, images, referenceBriefs: referenceBriefs ?? current.referenceBriefs }));
       setImageDraft(null);
+      setReferencesChanged(true);
     } catch (reason) {
       setImageError(reason instanceof Error ? reason.message : "Couldn’t save this image brief.");
     } finally { setBusy(""); }
@@ -271,10 +278,11 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     await new Promise(r => setTimeout(r, 280));
     setBusy("remove");
     try {
-      if (project.referenceIds.includes(id)) await onDetach(id);
+      if (project.referenceIds.includes(id)) { await onDetach(id); setReferencesChanged(true); }
       else {
         const { images } = await request("/api/motion-graphics/references", "DELETE", { projectId: project.id, id });
         setState(current => ({ ...current, images }));
+        setReferencesChanged(true);
       }
     } catch (reason) {
       setImageError(reason instanceof Error ? reason.message : "Couldn’t remove this image.");
@@ -318,12 +326,14 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   }
 
   async function prepare() {
+    if (missingBriefCount) { setError("Add an image brief to every reference image first."); return; }
     narrationTouched.current = true;
     setError(""); setBusy("prepare");
     try {
       const result = await request("/api/motion-graphics/prepare", "POST", { projectId: project.id, ...(useUploadedNarration ? { voiceoverSoundId: uploadedNarration?.id } : spoken ? { narration: narration.trim(), voiceId } : { duration: seconds }), backgroundAudioEnabled: backgroundAudio, animateScenes, confirmed: true });
       if (useUploadedNarration) setNarration(result.narration ?? "");
       setPlanBrief(project.story);
+      setReferencesChanged(false);
       requestAnimationFrame(() => review.current?.focus());
       setState(current => ({ ...current, prepared: true, narration: result.narration, duration: result.manifest.duration, voiceId: useUploadedNarration ? "voiceover" : spoken ? voiceId : null, uploadedNarration: useUploadedNarration ? uploadedNarration : null, plan: result.plan }));
     } catch (reason) {
@@ -334,6 +344,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
     finally { setBusy(""); }
   }
   async function render(edit = "", fromVersionId?: string) {
+    if (missingBriefCount) { setError("Add an image brief to every reference image first."); return; }
     setError(""); setBusy(edit ? "revise" : "render"); setPipelineStep("images");
     try {
       const token = await accessToken();
@@ -392,7 +403,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
               editingVersionId === version.id ? <>
                 <textarea disabled={creatingVideo} aria-label={`Changes for video version ${version.revision}`} value={versionInstruction} onChange={e => setVersionInstruction(e.target.value)} maxLength={1200} rows={2} placeholder="Describe a change…" />
                 <div className="motion-version-edit-actions">
-                  <button type="button" className="secondary-button" disabled={creatingVideo || locked || stale || !versionInstruction.trim()} onClick={() => void render(versionInstruction.trim(), version.id)}>
+                  <button type="button" className="secondary-button" disabled={creatingVideo || locked || missingBriefCount > 0 || stale || !versionInstruction.trim()} onClick={() => void render(versionInstruction.trim(), version.id)}>
                     {busy === "revise" ? <LoaderCircle className="motion-spin" size={14} /> : <RefreshCw size={13} />} Create new version
                   </button>
                   <button type="button" className="motion-version-cancel" disabled={creatingVideo} onClick={() => { setEditingVersionId(null); setVersionInstruction(""); }}>Cancel</button>
@@ -403,11 +414,12 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
             ) : null;
   }
 
-  const stale = state.prepared && (planBrief !== project.story || (spoken
+  const stale = state.prepared && (referencesChanged || planBrief !== project.story || (spoken
     ? useUploadedNarration ? state.voiceId !== "voiceover" || uploadedNarration?.id !== state.uploadedNarration?.id : narration.trim() !== state.narration?.trim() || voiceId !== state.voiceId
     : Boolean(state.narration) || seconds !== state.duration));
   const locked = Boolean(busy || loading || loadError || active || editingBrief || imageDraft) || imageCount > 8;
   const hint = imageDraft ? "Save or cancel the image brief to continue." : imageCount > 8 ? "Remove extra images to keep up to eight." : loading ? "Opening your project…" : loadError ? "Retry loading your project to continue."
+    : missingBriefCount ? `Add an image brief to ${missingBriefCount} reference image${missingBriefCount === 1 ? "" : "s"} to continue.`
     : editingBrief ? "Save or cancel your brief edits first."
     : active ? "Wait for your video to finish."
     : !spoken && !validDuration ? "Enter a whole number from 1 to 300 seconds."
@@ -421,7 +433,10 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
   const price = cost === undefined ? "" : cost ? cost + " free video" + (cost === 1 ? "" : "s") + " left" : "₦500 per version";
   return (
     <section className="motion-graphics-project" aria-labelledby="motion-graphics-title">
-      <button className="text-button" type="button" onClick={onBack}><ArrowLeft size={16} /> Projects</button>
+      <div className="motion-project-toolbar">
+        <button className="text-button" type="button" onClick={onBack}><ArrowLeft size={16} /> Projects</button>
+        <button className="secondary-button" type="button" disabled={creatingVideo || loading || Boolean(busy)} onClick={onOpenSettings}><Settings2 size={15} />Project settings</button>
+      </div>
       <div className="motion-graphics-project-card">
         <span className="eyebrow"><Clapperboard size={15} /> MOTION GRAPHICS</span>
         <h1 id="motion-graphics-title">{project.title}</h1>
@@ -468,24 +483,25 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
               {busy === "upload" ? "Uploading…" : "Upload from device"}
             </button>
           </div>
+          {missingBriefCount > 0 && <p role="status" className="motion-hint">Add a brief explaining how to use each reference image before creating or updating the scene plan.</p>}
           {imageError && <p role="alert" className="motion-graphics-error">{imageError}</p>}
           {imageCount > 0 && <div className="motion-reference-grid" role="region" aria-label="Project reference images" tabIndex={0}>
-            {[...(state.images ?? []), ...attached].map(ref => <figure key={ref.id} className={removingId === ref.id ? "motion-ref-removing" : undefined}>
-              <Image src={ref.url} alt={ref.name} width={240} height={240} unoptimized />
+            {projectReferences.map((ref, referenceIndex) => <figure key={ref.id} className={removingId === ref.id ? "motion-ref-removing" : undefined}>
+              <Image src={ref.url} alt={`Reference image ${referenceIndex + 1}`} width={240} height={240} unoptimized />
               <figcaption>
-                <strong>{ref.name}</strong>
+                <strong>Reference {referenceIndex + 1}</strong>
                 {ref.description && <span className="motion-image-description">{ref.description}</span>}
-                {!project.referenceIds.includes(ref.id) && <button type="button" className="motion-graphics-read-more"
-                  disabled={creatingVideo || locked} aria-label={`${ref.description ? "Edit" : "Add"} image brief for ${ref.name}`}
+                {<button type="button" className="motion-graphics-read-more"
+                  disabled={creatingVideo || locked} aria-label={`${ref.description?.trim() ? "Edit" : "Add"} image brief for reference ${referenceIndex + 1}`}
                   onClick={() => { setImageError(""); setImageDraft({ image: ref, text: ref.description ?? "" }); }}>
-                  {ref.description ? "Edit image brief" : "+ Add image brief"}
+                  {ref.description?.trim() ? "Edit image brief" : "+ Add image brief"}
                 </button>}
               </figcaption>
-              <button type="button" disabled={creatingVideo || Boolean(busy || loading || loadError || active || editingBrief || imageDraft)} aria-label={`Remove ${ref.name} from project`} onClick={() => void removeImage(ref.id)}><X size={16}/></button>
+              <button type="button" disabled={creatingVideo || Boolean(busy || loading || loadError || active || editingBrief || imageDraft)} aria-label={`Remove reference image ${referenceIndex + 1} from project`} onClick={() => void removeImage(ref.id)}><X size={16}/></button>
             </figure>)}
           </div>}
           {imageDraft && <div className="motion-image-editor">
-            <label className="motion-graphics-label" htmlFor="motion-image-brief">Image brief for {imageDraft.image.name}</label>
+            <label className="motion-graphics-label" htmlFor="motion-image-brief">Image brief</label>
             <textarea autoFocus id="motion-image-brief" rows={4} maxLength={1000} value={imageDraft.text}
               disabled={creatingVideo || Boolean(busy)} placeholder="How should we use this image? For example, show this logo on the final screen."
               onChange={event => setImageDraft({ ...imageDraft, text: event.target.value })} />
@@ -572,7 +588,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           </>}
           </>}
           <p id="motion-setup-hint" className="motion-hint" role="status">{hint}</p>
-          <div className="motion-graphics-actions"><button type="button" className="primary-button" aria-describedby="motion-setup-hint" disabled={creatingVideo || locked || (useUploadedNarration ? !uploadedNarration : spoken ? !narration.trim() || !selectedVoice : !validDuration)} onClick={() => void prepare()}>{busy === "prepare" ? <LoaderCircle className="motion-spin" size={16} /> : <Sparkles size={16} />}{busy === "prepare" ? useUploadedNarration ? "Transcribing & planning…" : "Preparing scenes…" : !spoken ? (state.prepared ? "Update scene plan" : "Create scene plan") : useUploadedNarration ? state.prepared ? "Update scenes from recording" : "Transcribe & create scene plan" : state.prepared ? "Update voice-over & plan" : "Create voice-over & plan"}</button></div>
+          <div className="motion-graphics-actions"><button type="button" className="primary-button" aria-describedby="motion-setup-hint" disabled={creatingVideo || locked || missingBriefCount > 0 || (useUploadedNarration ? !uploadedNarration : spoken ? !narration.trim() || !selectedVoice : !validDuration)} onClick={() => void prepare()}>{busy === "prepare" ? <LoaderCircle className="motion-spin" size={16} /> : <Sparkles size={16} />}{busy === "prepare" ? useUploadedNarration ? "Transcribing & planning…" : "Preparing scenes…" : !spoken ? (state.prepared ? "Update scene plan" : "Create scene plan") : useUploadedNarration ? state.prepared ? "Update scenes from recording" : "Transcribe & create scene plan" : state.prepared ? "Update voice-over & plan" : "Create voice-over & plan"}</button></div>
         </section>
         </div>}
         {error && busy !== "render" && busy !== "revise" && <p ref={alert} tabIndex={-1} className="motion-graphics-error" role="alert">{error}</p>}
@@ -590,7 +606,7 @@ export function MotionGraphicsProject({ project, references, onBack, accessToken
           </div>
           {pipelineStep || active ? <PipelineProgress step={pipelineStep ?? "done"} detail={pipelineDetail} animateScenes={animateScenes} backgroundAudio={backgroundAudio} active={active} progress={state.versions.find(v => v.status === "queued" || v.status === "rendering")?.progress} /> : (
             <div className="motion-render-action">
-              <button type="button" className="primary-button motion-render-button" disabled={creatingVideo || locked || stale || !state.prepared} onClick={() => void render()}>
+              <button type="button" className="primary-button motion-render-button" disabled={creatingVideo || locked || missingBriefCount > 0 || stale || !state.prepared} onClick={() => void render()}>
                 <Play size={18} />
                 {state.versions.length ? "Create another video" : "Create video"}
               </button>

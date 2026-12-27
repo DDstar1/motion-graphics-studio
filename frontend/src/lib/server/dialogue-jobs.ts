@@ -18,7 +18,7 @@ import { elevenAudio, elevenConfigured, elevenRequest } from "./elevenlabs";
 import { readElevenVoiceState } from "./elevenlabs-voices";
 import { downloadVideo, uploadMedia } from "./video-storage";
 import { elevenAssetId } from "./elevenlabs-id";
-import { insertReceipt } from "./eleven-receipts";
+import { insertReceipt, stageReceipt, providerResponseMetadata } from "./eleven-receipts";
 import { spokenLines } from "../clip-dialogue";
 import { alignedNarrationWords } from "../narration-workflow";
 import { scriptedSpeechWindows } from "../subtitles";
@@ -297,6 +297,7 @@ export async function recoverDialogueJobs(options?: { renderId: string; retrySki
           Object.assign(turn, { character: character.id, emotion: choice.emotion.slice(0, 120),
             voiceId: voice.id, internalVoiceId: voice.internal, soundId });
           await save({ turns });
+          let receiptMetadata: Partial<ReturnType<typeof providerResponseMetadata>> = {};
           let trim = 0;
           let speechEnd: number | undefined;
           if (scripted) {
@@ -306,6 +307,11 @@ export async function recoverDialogueJobs(options?: { renderId: string; retrySki
             const response = await dialogueRequest(soundId, Math.ceil(delivery.length * 2),
               `/v1/text-to-speech/${encodeURIComponent(voice.id)}/with-timestamps?output_format=mp3_44100_128`,
               { text: delivery, model_id: ttsModel, voice_settings: { stability: .5, similarity_boost: .75 } }, 30000);
+            receiptMetadata = providerResponseMetadata(response);
+            await stageReceipt({ ownerId: clip.owner_id, soundId, clipId: clip.id, jobId: row.render_job_id,
+              operation: "dialogue", idempotencyId: soundId, ...receiptMetadata,
+              modelId: scripted ? ttsModel : "eleven_multilingual_sts_v2", voiceId: voice.id,
+              r2Paths: [`r2:audio/background-sounds/${clip.owner_id}/${soundId}/dialogue-${clip.id}-${start}-${end}.m4a`] });
             const result = ttsOutputSchema.parse(await response.json());
             await writeFile(join(cwd, "converted.mp3"), Buffer.from(result.audio_base64, "base64"));
             const { stderr } = await run(["-i", "converted.mp3", "-t", "0", "-f", "null", "-"]);
@@ -320,12 +326,22 @@ export async function recoverDialogueJobs(options?: { renderId: string; retrySki
             const form = new FormData();
             form.set("audio", new Blob([await readFile(join(cwd, "turn.wav"))], { type: "audio/wav" }), "turn.wav");
             form.set("model_id", "eleven_multilingual_sts_v2");
-            const output = await elevenAudio(await dialogueRequest(soundId, Math.ceil(length * 20),
-              `/v1/voice-changer/${encodeURIComponent(voice.id)}?output_format=mp3_44100_128`, form, 30000));
+            const response = await dialogueRequest(soundId, Math.ceil(length * 20),
+              `/v1/voice-changer/${encodeURIComponent(voice.id)}?output_format=mp3_44100_128`, form, 30000);
+            receiptMetadata = providerResponseMetadata(response);
+            await stageReceipt({ ownerId: clip.owner_id, soundId, clipId: clip.id, jobId: row.render_job_id,
+              operation: "dialogue", idempotencyId: soundId, ...receiptMetadata,
+              modelId: scripted ? ttsModel : "eleven_multilingual_sts_v2", voiceId: voice.id,
+              r2Paths: [`r2:audio/background-sounds/${clip.owner_id}/${soundId}/dialogue-${clip.id}-${start}-${end}.m4a`] });
+            const output = await elevenAudio(response);
             await writeFile(join(cwd, "converted.mp3"), output);
             const { stderr } = await run(["-i", "converted.mp3", "-t", "0", "-f", "null", "-"]);
             speechEnd = mediaDuration(stderr);
           }
+          const receipt = { ownerId: clip.owner_id, soundId, clipId: clip.id, jobId: row.render_job_id,
+            operation: "dialogue" as const, idempotencyId: soundId, ...receiptMetadata,
+            modelId: scripted ? ttsModel : "eleven_multilingual_sts_v2", voiceId: voice.id,
+            r2Paths: [`r2:audio/background-sounds/${clip.owner_id}/${soundId}/dialogue-${clip.id}-${start}-${end}.m4a`] };
           const ratio = (speechEnd - trim) / length;
           const tempo = scripted ? (ratio >= 0.5 && ratio <= 3 ? Math.max(0.7, ratio) : null) : dialogueTempo(length, ratio * length);
           if (!tempo) { turn.status = "original"; turn.skipReason = "duration_mismatch"; continue; }
@@ -344,12 +360,7 @@ export async function recoverDialogueJobs(options?: { renderId: string; retrySki
             { onConflict: "id", ignoreDuplicates: true });
           if (result.error) throw result.error;
           turn.status = "ready";
-          await insertReceipt({
-            ownerId: clip.owner_id, soundId, clipId: clip.id, jobId: row.render_job_id,
-            operation: "dialogue", idempotencyId: soundId,
-            modelId: scripted ? "eleven_v4" : "eleven_multilingual_sts_v2",
-            voiceId: voice.id, r2Paths: [path],
-          }).catch(() => {});
+          await insertReceipt(receipt).catch(() => console.error("Dialogue receipt awaits recovery", { soundId }));
         } catch (error) {
           await debugLog("dialogue", "dialogue_turn_failed", { jobId: row.render_job_id, clipId: clip.id,
             line: index + 1, engine: scripted ? "tts" : "sts", errorType: error instanceof Error ? error.name : "database_error",

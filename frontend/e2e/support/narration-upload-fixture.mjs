@@ -13,7 +13,7 @@ export async function buildNarrationUploadFixture(worker) {
   await writeFile(path.join(out, 'entry.tsx'), `import React from 'react'; import {createRoot} from 'react-dom/client'; import {MotionGraphicsProject} from '${path.join(root, 'src/components/motion-graphics-project.tsx')}';
 const project = {id:'20000000-0000-4000-8000-000000000002',title:'Test campaign',story:'A product launch',referenceIds:[]};
 const token = async () => 'test';
-createRoot(document.getElementById('root')).render(<MotionGraphicsProject project={project} references={[]} accessToken={token} onBack={()=>{}} onSaveBrief={async()=>{}} onDetach={async()=>{}}/>);`);
+createRoot(document.getElementById('root')).render(<MotionGraphicsProject project={project} references={[]} accessToken={token} onBack={()=>{}} onOpenSettings={()=>{document.body.dataset.settingsOpened="true";}} onSaveBrief={async()=>{}} onDetach={async()=>{}}/>);`);
   const { webpack } = require('next/dist/compiled/webpack/webpack');
   await new Promise((resolve,reject) => {
     const compiler = webpack({mode:'production',target:'web',entry:path.join(out,'entry.tsx'),output:{path:out,filename:'bundle.js'},

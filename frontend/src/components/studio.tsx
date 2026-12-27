@@ -4033,6 +4033,7 @@ function Workspace({
           ) : route.view === "studio" && project && project.kind === "motion_graphics" ? (
             <motion.div key={project.id} className="project-page-transition" initial={reduceMotion ? false : { y: 18 }} animate={{ y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}>
               <MotionGraphicsProject key={project.id} project={project} references={references} onBack={() => navigate({ view: "projects" })}
+                onOpenSettings={() => setDialog("settings")}
                 accessToken={motionAccessToken}
                 onDetach={async id => {
                   const updated = { ...project, referenceIds: project.referenceIds.filter(ref => ref !== id), updatedAt: new Date().toISOString() };

@@ -41,7 +41,7 @@ function render(overrides = {}) {
   }, module, module.exports);
   return renderToStaticMarkup(module.exports.MotionGraphicsProject({
     project: { id: 'project', title: 'Ad', story: 'A brand campaign', referenceIds: [] }, references: [],
-    onBack() {}, accessToken: async () => 'test', onDetach: async () => {}, onSaveBrief: async () => {},
+    onBack() {}, onOpenSettings() {}, accessToken: async () => 'test', onDetach: async () => {}, onSaveBrief: async () => {},
   }));
 }
 

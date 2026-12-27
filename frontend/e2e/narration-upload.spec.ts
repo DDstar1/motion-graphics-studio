@@ -71,3 +71,32 @@ for (const unavailableInCatalogue of [true, false]) {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   });
 }
+
+test('project settings sits at the top right and opens the existing settings action',async({page})=>{
+ await page.route('http://localhost/__narration__/**',route=>route.fulfill({contentType:route.request().url().endsWith('bundle.js')?'application/javascript':'text/html',body:route.request().url().endsWith('bundle.js')?fixture.bundle:fixture.html}));
+ await page.route('http://localhost/api/**',route=>route.fulfill({json:route.request().url().includes('/state')?{prepared:false,narration:null,plan:null,versions:[]}:{narration:''}}));
+ await page.goto('http://localhost/__narration__/');
+ const button=page.getByRole('button',{name:'Project settings',exact:true});await expect(button).toBeEnabled();
+ const settings=await button.boundingBox(),back=await page.getByRole('button',{name:'Projects',exact:true}).boundingBox();
+ expect(settings!.x).toBeGreaterThan(back!.x+back!.width);expect(Math.abs(settings!.y-back!.y)).toBeLessThan(10);
+ await button.click();await expect(page.locator('body')).toHaveAttribute('data-settings-opened','true');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('reference filenames stay hidden and every image needs a brief before updating the plan',async({page})=>{
+ const images=[{id:'10000000-0000-4000-8000-000000000001',name:'private-file-one.png',description:'Show this logo at the end',url:'/reference-one'},{id:'10000000-0000-4000-8000-000000000002',name:'private-file-two.png',description:'',url:'/reference-two'}];
+ await page.route('http://localhost/__narration__/**',route=>route.fulfill({contentType:route.request().url().endsWith('bundle.js')?'application/javascript':'text/html',body:route.request().url().endsWith('bundle.js')?fixture.bundle:fixture.html}));
+ let prepares=0;
+ await page.route('http://localhost/api/**',async route=>{
+  const req=route.request(),url=new URL(req.url());let data:unknown={};
+  if(url.pathname.endsWith('/state'))data={prepared:true,duration:30,narration:null,voiceId:null,plan,images,versions:[]};
+  else if(url.pathname.endsWith('/references')){images[1].description=req.postDataJSON().description;data={images};}
+  else if(url.pathname.endsWith('/prepare')){prepares++;data={narration:null,manifest:{duration:30,words:[]},plan};}
+  await route.fulfill({json:data});
+ });
+ await page.goto('http://localhost/__narration__/');
+ await expect(page.getByText('private-file-one.png',{exact:true})).toHaveCount(0);await expect(page.getByText('private-file-two.png',{exact:true})).toHaveCount(0);
+ const prepare=page.getByRole('button',{name:'Update scene plan',exact:true});await expect(prepare).toBeDisabled();await expect(page.getByRole('button',{name:'Create video',exact:true})).toBeDisabled();
+ await page.getByRole('button',{name:'Add image brief for reference 2',exact:true}).click();await page.getByLabel('Image brief',{exact:true}).fill('Show the product in the opening scene');await page.getByRole('button',{name:'Save image brief',exact:true}).click();
+ await expect(prepare).toBeEnabled();await expect(page.getByRole('button',{name:'Create video',exact:true})).toBeDisabled();await prepare.click();await expect(page.getByRole('button',{name:'Create video',exact:true})).toBeEnabled();expect(prepares).toBe(1);
+});

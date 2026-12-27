@@ -12,8 +12,11 @@ export async function projectImages(owner: string, project: string) {
   const index = prefix + "images.json";
   const record = await readMediaJsonVersion<unknown>(index);
   const items = record ? entries.parse(record.value) : [];
+  const briefsIndex = prefix + "briefs.json";
+  const briefRecord = await readMediaJsonVersion<unknown>(briefsIndex);
+  const briefs = briefRecord ? z.record(z.uuid(), imageBrief).parse(briefRecord.value) : {};
   const imagePath = (id: string) => prefix + id + ".webp";
-  return { index, items, imagePath, etag: record?.etag ?? null };
+  return { index, items, imagePath, etag: record?.etag ?? null, briefsIndex, briefs, briefsEtag: briefRecord?.etag ?? null };
 }
 
 export async function previewImages(store: Awaited<ReturnType<typeof projectImages>>, items = store.items) {

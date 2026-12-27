@@ -29,7 +29,7 @@ export async function authorizedProject(request: Request, projectId: string, all
   return { user, db, project, store, references: [...store.items.map(item => ({
     ...item, description: item.description ?? "", storagePath: store.imagePath(item.id),
   })), ...(images.data ?? []).map(row => ({
-    id: row.id as string, name: row.name as string, description: row.description as string,
+    id: row.id as string, name: row.name as string, description: store.briefs[row.id] ?? row.description as string,
     storagePath: row.storage_path as string,
   }))] };
 }

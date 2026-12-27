@@ -758,3 +758,7 @@
   .motion-narration-upload-heading { gap: 12px; }
   .motion-graphics-project .motion-narration-choose { width: 100%; }
 }
+
+.motion-project-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.motion-project-toolbar > button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; }
+@media (max-width: 480px) { .motion-project-toolbar { gap: 8px; } .motion-project-toolbar > .secondary-button { padding: 9px 12px; font-size: 12px; } }

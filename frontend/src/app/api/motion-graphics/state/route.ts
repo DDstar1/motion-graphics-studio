@@ -120,7 +120,7 @@ export async function GET(request: Request) {
       if (sound.data?.storage_path) uploadedNarration = { id: sound.data.id, name: sound.data.name,
         duration: sound.data.duration, audioUrl: await signedMediaUrl(sound.data.storage_path) };
     }
-    return Response.json({ uploadedNarration, images: await previewImages(store), duration: state.data?.narration_manifest?.duration, prepared: Boolean(state.data), narration: state.data?.narration_text ?? null, voiceId: state.data?.voice_id ?? null,
+    return Response.json({ uploadedNarration, referenceBriefs: store.briefs, images: await previewImages(store), duration: state.data?.narration_manifest?.duration, prepared: Boolean(state.data), narration: state.data?.narration_text ?? null, voiceId: state.data?.voice_id ?? null,
       backgroundAudioEnabled: state.data?.background_audio_enabled ?? true,
       animateScenesEnabled: renderCache?.animate_scenes_enabled === true,
       freeMotionRendersRemaining: Math.max(0, 3 - (freeMotionUsed ?? 0)),

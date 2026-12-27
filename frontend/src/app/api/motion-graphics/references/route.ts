@@ -57,9 +57,17 @@ export async function PATCH(request: Request) {
     const { projectId, id, description, previous } = projectInput.extend({
       id: z.uuid(), description: imageBrief, previous: imageBrief,
     }).parse(await request.json());
-    const { store } = await authorizedProject(request, projectId);
+    const { store, references } = await authorizedProject(request, projectId);
     const original = store.items.find(item => item.id === id);
-    if (!original || (original.description ?? "") !== previous) return conflict();
+    if (!original) {
+      const linked = references.find(item => item.id === id);
+      if (!linked || (linked.description ?? "") !== previous) return conflict();
+      const linkedIds = new Set(references.filter(item => !store.items.some(upload => upload.id === item.id)).map(item => item.id));
+      const briefs = { ...Object.fromEntries(Object.entries(store.briefs).filter(([key]) => linkedIds.has(key))), [id]: description };
+      if (!await writeMediaJsonVersion(store.briefsIndex, briefs, store.briefsEtag)) return conflict();
+      return Response.json({ images: await previewImages(store), referenceBriefs: briefs });
+    }
+    if ((original.description ?? "") !== previous) return conflict();
     const items = store.items.map(item => item.id === id ? { ...item, description } : item);
     const images = await previewImages(store, items);
     if (!await writeMediaJsonVersion(store.index, items, store.etag)) return conflict();
