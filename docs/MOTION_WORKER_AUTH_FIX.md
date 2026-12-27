@@ -43,4 +43,4 @@ python -m unittest discover -s tests
 
 ## Live recovery
 
-The historical HTTP-401 version was preserved. A new version 2 was submitted to the existing owned worker using the verified instance key and the checksum-validated saved source archive. It required no new narration, image or code generation, no new rental, and no additional application billing claim. The worker accepted the job. Completion must still be confirmed from worker status and the R2 output; acceptance alone is not completion.
+The historical HTTP-401 version was preserved. A new version 2 was submitted to the existing owned worker using the verified instance key and the checksum-validated saved source archive. It required no new narration, image or code generation, no new rental, and no additional application billing claim. The worker accepted the job and later reported completion. Its 15,128,995-byte MP4 was verified in the registered private R2 output path, and version 2 was marked completed with 100% progress. Version 1 remains as the historical failed attempt.
