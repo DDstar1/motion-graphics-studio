@@ -11,6 +11,8 @@ import sharp from "sharp";
 import { motionSkillCatalogForPlanner, motionSkillGuidance, motionSkillIds } from "./motion-graphics-skills.ts";
 import { insertReceipt, stageReceipt } from "./eleven-receipts.ts";
 import { catalogueAudio, findReusableMusic, findReusableSfx } from "./audio-catalogue.ts";
+import { normalizeMotionAudio } from "./normalize-background-audio.ts";
+import { elevenAssetId } from "./elevenlabs-id.ts";
 import { falGenerateAudio, falDownloadAudio } from "./fal-audio.ts";
 
 export const MOTION_GRAPHICS_PLAN_MODEL = "gpt-5.6-luna";
@@ -344,7 +346,7 @@ export async function generateBackgroundAudio(
 ): Promise<BackgroundAudio> {
   const falKey = process.env.FAL_API_KEY?.trim();
 
-  const targetDuration = Math.min(120, Math.max(5, Math.ceil(narrationDurationSeconds) + 2));
+  const targetDuration = Math.max(5, Math.ceil(narrationDurationSeconds) + 2);
   const musicPrompt = `${plan.visualDirection.slice(0, 200)}. Instrumental background music bed for a motion graphics video. Leave space for voice-over narration. ${narrationDurationSeconds} seconds.`;
 
   let musicStoragePath: string;
@@ -353,21 +355,22 @@ export async function generateBackgroundAudio(
     musicStoragePath = existing.r2Path;
   } else {
     if (!falKey) throw new Error("fal.ai is not configured for background audio.");
-    const musicId = crypto.randomUUID();
+    const musicId = elevenAssetId(ownerId, ["fal-music-v1", projectId, musicPrompt, targetDuration]);
     const musicKey = `motion-graphics/${ownerId}/${projectId}/background-audio/${musicId}-music.mp3`;
     musicStoragePath = r2MediaPath(musicKey);
-    const musicTags = plan.visualDirection.slice(0, 200).replace(/[^\w\s,]/g, "").trim();
+    const musicTags = "instrumental, background, soft, " + plan.visualDirection.slice(0, 200).replace(/[^\w\s,]/g, "").trim();
     const musicCatalogue = { kind: "music" as const, name: `Background music · ${plan.visualDirection.slice(0, 60)}`,
       brief: `Instrumental bed for motion graphics. ${targetDuration}s. ${plan.visualDirection.slice(0, 200)}.`,
       originalPrompt: musicPrompt, duration: targetDuration, instrumental: true, projectId };
     await stageReceipt({ ownerId, projectId, operation: "music", idempotencyId: `music-${projectId}-${musicId}`,
       provider: "fal", modelId: "ace-step", prompt: musicPrompt, r2Paths: [musicStoragePath], catalogue: musicCatalogue });
     const musicResult = await falGenerateAudio<{ audio: { url: string } }>("fal-ai/ace-step", {
-      tags: musicTags, lyrics: "[instrumental]", duration: targetDuration,
-    }, 120_000);
+      tags: musicTags, lyrics: "[instrumental]", duration: Math.min(240, targetDuration),
+    }, 120_000, { ownerId, operationKey: `music-${musicId}` });
     if (!musicResult.audio?.url) throw new Error("ACE-Step returned no audio.");
-    const musicBytes = await falDownloadAudio(musicResult.audio.url);
-    await uploadMedia(musicStoragePath, new Uint8Array(musicBytes), "audio/mpeg");
+    const musicAudio = await normalizeMotionAudio(await falDownloadAudio(musicResult.audio.url), targetDuration);
+    musicCatalogue.duration = musicAudio.duration;
+    await uploadMedia(musicStoragePath, musicAudio.bytes, "audio/mpeg");
     const musicReceiptId = await insertReceipt({
       ownerId, projectId, operation: "music", idempotencyId: `music-${projectId}-${musicId}`,
       provider: "fal", modelId: "ace-step", prompt: musicPrompt, r2Paths: [musicStoragePath], catalogue: musicCatalogue,
@@ -388,7 +391,7 @@ export async function generateBackgroundAudio(
         continue;
       }
       if (!falKey) continue;
-      const sfxId = crypto.randomUUID();
+      const sfxId = elevenAssetId(ownerId, ["fal-sfx-v1", projectId, sfxPrompt, 1.5]);
       const sfxKey = `motion-graphics/${ownerId}/${projectId}/background-audio/${sfxId}-sfx-${sceneIndex}.mp3`;
       const sfxStoragePath = r2MediaPath(sfxKey);
       const sfxCatalogue = { kind: "sfx" as const, name: `SFX · ${scene.intent.slice(0, 70)}`,
@@ -398,10 +401,11 @@ export async function generateBackgroundAudio(
         provider: "fal", prompt: sfxPrompt, modelId: "mmaudio-v2", r2Paths: [sfxStoragePath], catalogue: sfxCatalogue });
       const sfxResult = await falGenerateAudio<{ audio: { url: string } }>("fal-ai/mmaudio-v2/text-to-audio", {
         prompt: sfxPrompt, duration: 1.5, negative_prompt: "speech, singing, vocals, music",
-      }, 60_000);
+      }, 60_000, { ownerId, operationKey: `sfx-${sfxId}` });
       if (!sfxResult.audio?.url) continue;
-      const sfxBytes = await falDownloadAudio(sfxResult.audio.url);
-      await uploadMedia(sfxStoragePath, new Uint8Array(sfxBytes), "audio/mpeg");
+      const sfxAudio = await normalizeMotionAudio(await falDownloadAudio(sfxResult.audio.url));
+      sfxCatalogue.duration = sfxAudio.duration;
+      await uploadMedia(sfxStoragePath, sfxAudio.bytes, "audio/mpeg");
       const sfxReceiptId = await insertReceipt({
         ownerId, projectId, operation: "sfx", idempotencyId: `sfx-${projectId}-${sfxId}`,
         provider: "fal", prompt: sfxPrompt, modelId: "mmaudio-v2", r2Paths: [sfxStoragePath], catalogue: sfxCatalogue,

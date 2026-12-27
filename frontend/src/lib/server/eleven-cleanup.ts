@@ -43,6 +43,7 @@ export async function processProviderCleanup() {
     try {
       const journal = await readReceipt(receipt.owner_id, receiptId(receipt.owner_id, receipt.idempotency_id));
       const paths: string[] = receipt.r2_paths ?? [];
+      if (journal?.input.provider === "fal") continue;
       if (!journal?.ready || journal.input.providerHistoryId !== receipt.provider_history_id || !paths.length
           || !journal.assets.length || paths.length !== journal.assets.length
           || new Set(paths).size !== paths.length || !paths.every(path => ownedAudioPath(receipt.owner_id, path)))

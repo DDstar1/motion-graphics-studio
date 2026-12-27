@@ -111,3 +111,22 @@ test('completion clears the submitting spinner and releases project controls',as
  await page.goto('http://localhost/__narration__/');await expect(page.getByText('Submitting render',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Project settings',exact:true})).toBeDisabled();
  await page.clock.runFor(5500);await expect(page.getByText('Submitting render',{exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Project settings',exact:true})).toBeEnabled();await expect(page.getByRole('button',{name:'Create another video',exact:true})).toBeEnabled();await expect(page.getByRole('checkbox',{name:'Music & effects'})).toBeEnabled();
 });
+
+test('legacy saved voice is replaced in picker while the approved plan stays renderable and unavailable animation is never submitted',async({page})=>{
+ const requests:Record<string,unknown>[]=[];
+ await page.route('http://localhost/__narration__/**',route=>route.fulfill({contentType:route.request().url().endsWith('bundle.js')?'application/javascript':'text/html',body:route.request().url().endsWith('bundle.js')?fixture.bundle:fixture.html}));
+ await page.route('http://localhost/api/**',async route=>{
+  const req=route.request(),url=new URL(req.url());let data:unknown={};
+  if(url.pathname.endsWith('/state'))data={prepared:true,narration:'Hello world',voiceId:'legacy-eleven-id',plan,versions:[],animateScenesEnabled:true,animatedScenesAvailable:false};
+  else if(url.pathname.endsWith('/catalog'))data={available:true,voices:[{id:'kokoro:af_heart',name:'Heart'}]};
+  else if(url.pathname.endsWith('/render')){requests.push(req.postDataJSON());await route.fulfill({status:503,json:{error:'Test render stopped'}});return;}
+  await route.fulfill({json:data});
+ });
+ await page.goto('http://localhost/__narration__/');
+ await expect(page.getByLabel('Narrator',{exact:true})).toHaveValue('kokoro:af_heart');
+ await expect(page.getByRole('checkbox',{name:/Animated backgrounds/})).toBeDisabled();
+ await expect(page.getByRole('checkbox',{name:/Animated backgrounds/})).not.toBeChecked();
+ await expect(page.getByRole('button',{name:'Create video',exact:true})).toBeEnabled();
+ await page.getByRole('button',{name:'Create video',exact:true}).click();
+ await expect.poll(()=>requests.length).toBe(1);expect(requests[0].animateScenes).toBe(false);
+});

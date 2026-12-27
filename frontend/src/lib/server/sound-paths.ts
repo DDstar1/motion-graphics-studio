@@ -10,8 +10,8 @@ export type FreedSound = { id: string; storage_path: string | null; upload_path:
 export function soundObjectPaths(sound: FreedSound) {
   const storage = sound.storage_path;
   const folder = storage ? storage.slice(0, storage.lastIndexOf("/") + 1) : "";
-  const narration = storage?.includes("/elevenlabs-narration-")
-    ? ["narration-manifest.json", "source.mp3", "alignment.json"].map(name => folder + name) : [];
+  const narration = storage && /\/(?:elevenlabs-)?narration-/.test(storage)
+    ? ["narration-manifest.json", "source.mp3", "source.wav", "alignment.json"].map(name => folder + name) : [];
   const generated = storage && /\/(elevenlabs-[a-z]+|dialogue-)[^/]*$/.test(storage) ? [folder + "elevenlabs-source.mp3"] : [];
   const uploadedNarration = storage?.includes("/uploaded-narration") ? [`${folder}narration-manifest.json`] : [];
   return [storage, ...(sound.upload_path ? soundUploadPaths(sound.upload_path) : []), ...narration, ...generated, ...uploadedNarration]

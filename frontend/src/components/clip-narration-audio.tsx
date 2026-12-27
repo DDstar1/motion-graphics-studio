@@ -47,7 +47,7 @@ export function ClipNarrationAudio({ project, clip, disabled, onOpenStory, onSta
     try { await element.play(); } catch { setError("Narration playback could not start. Try again."); }
   }
   return <section className={`clip-narration-audio${changed ? " needs-update" : ""}`} aria-label="Clip narration">
-    <div className="clip-narration-heading"><div><strong>Narration</strong><span>{project.defaultNarratorVoice?.name} · ElevenLabs</span></div>
+    <div className="clip-narration-heading"><div><strong>Narration</strong><span>{project.defaultNarratorVoice?.name} · AI voice-over</span></div>
       <span className="badge" role="status" aria-busy={checking}>{checking && <LoaderCircle size={12} className="spin" aria-hidden="true" />}{checking ? "Checking narration" : unavailable ? "Narration unavailable" : changed ? "Narration changed" : "Narration ready"}</span></div>
     <>
       {unavailable && <p className="small muted">Your saved narration could not be verified. Retry the check before generating video; this does not purchase audio.</p>}

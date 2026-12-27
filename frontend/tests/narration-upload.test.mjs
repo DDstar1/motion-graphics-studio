@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import ts from 'typescript';
 import { ElevenLabsError } from '../src/lib/elevenlabs.ts';
+import { whisperWordsToNarration, whisperResponseSchema } from '../src/lib/server/narration-timing.ts';
 import { ELEVEN_UNAVAILABLE } from '../src/lib/narration-workflow.ts';
 const require = createRequire(import.meta.url);
 const owner = '10000000-0000-4000-8000-000000000001';
@@ -90,7 +91,7 @@ function transcriptionFixture(whisperResponse) {
   const objects = new Map([['audio', Buffer.from('original audio')]]); let calls = 0;
   const deps = {
     './admin.ts': { adminClient: () => database([row]) }, './elevenlabs-id.ts': {},
-    './narration-catalog.ts': {}, './elevenlabs-budget.ts': {}, './sound-eviction.ts': {},
+    './narration-catalog.ts': {}, './narration-timing.ts': {whisperWordsToNarration,whisperResponseSchema}, './elevenlabs-budget.ts': {}, './sound-eviction.ts': {},
     './background-sounds.ts': { BACKGROUND_SOUNDS_TABLE: 'sounds', soundForClient: async r => ({ id: r.id }) },
     './normalize-background-audio.ts': {},
     './video-storage.ts': { downloadMediaBounded: async path => { if (!objects.has(path)) throw Error('Not found'); return objects.get(path); }, uploadMedia: async (path, bytes) => objects.set(path, bytes), signedMediaUrl: async () => 'https://signed.example.com/audio', deleteMedia: async () => {} },
@@ -100,19 +101,19 @@ function transcriptionFixture(whisperResponse) {
   };
   return { api: load('../src/lib/server/narration-audio.ts', deps), row, objects, get calls() { return calls; } };
 }
-const whisperTranscription = { text: 'Hello world!', words: [
-  { word: 'Hello', start: 0, end: 0.7 }, { word: 'world!', start: 0.8, end: 1.9 },
+const whisperTranscription = { text: 'Hello world!', chunks: [
+ { text: 'Hello', timestamp:[0,0.7] }, { text:'world!', timestamp:[0.8,1.9] },
 ] };
 test('Whisper transcribes audio, preserves word offsets and reuses saved project timing', async () => {
   const f = transcriptionFixture(whisperTranscription);
   const result = await f.api.transcribeVoiceover(owner, project, soundId);
   assert.equal(result.transcription, 'Hello world!'); assert.equal(result.manifest.duration, 2);
-  assert.deepEqual(result.manifest.words.map(w => [w.from, w.to]), [[0, 5], [6, 12]]);
+  assert.deepEqual(result.manifest.words.map(w => [w.from, w.to]), [[0, 5], [6, 11]]);
   await f.api.transcribeVoiceover(owner, project, soundId); assert.equal(f.calls, 1);
   await f.api.transcribeVoiceover(owner, otherProject, soundId); assert.equal(f.calls, 2);
 });
 test('silence, empty words and oversized duration are rejected', async () => {
-  for (const response of [{ text: '', words: [] }, { text: 'Hello', words: [] }]) {
+  for (const response of [{ text: '', chunks: null }, { text: 'Hello', chunks: [] }]) {
     const f = transcriptionFixture(response); await assert.rejects(f.api.transcribeVoiceover(owner, project, soundId));
   }
   const f = transcriptionFixture(whisperTranscription); f.row.duration = 301;

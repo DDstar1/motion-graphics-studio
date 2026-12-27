@@ -125,7 +125,7 @@ export function NarrationSettings({
         >
           <option value="native">Standard</option>
           <option value="elevenlabs" disabled={!catalogue?.available}>
-            ElevenLabs
+            AI voice-over
             {elevenEngineSuffix(catalogue)}
           </option>
         </select>
@@ -175,7 +175,7 @@ export function NarrationSettings({
                   ))}
                 </optgroup>
               )}
-              <optgroup label="ElevenLabs voices">
+              <optgroup label="Narrator voices">
                 {catalogue?.voices
                   .filter((voice) => !voice.platformVoiceId && !voice.internalVoiceId)
                   .map((voice) => (
@@ -211,7 +211,7 @@ export function NarrationSettings({
       {!eleven && (!value || value.source === "generated") && (
         <p className="small muted">
           Generated narrator is not a fixed voice identity and can vary between
-          clips. Choose a platform/saved voice reference or ElevenLabs for more
+          clips. Choose a platform/saved voice reference or AI voice-over for more
           consistent narration.
         </p>
       )}

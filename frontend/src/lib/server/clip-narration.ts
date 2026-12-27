@@ -21,7 +21,7 @@ export async function ownedNarrationClip(owner: string, clipId: string) {
     .eq("id", clip.project_id).eq("owner_id", owner).single();
   if (projectError) throw projectError;
   const voice = project.default_narrator_voice as NarratorVoice | null;
-  if (voice?.engine !== "elevenlabs") throw new ElevenLabsError("Choose ElevenLabs for this narration project first.", 409);
+  if (voice?.engine !== "elevenlabs") throw new ElevenLabsError("Choose a narrator voice for this narration project first.", 409);
   return { db, clip, project, voice };
 }
 export async function validateNarrationAudio(owner: string, projectId: string, expectedVoice: string | undefined,

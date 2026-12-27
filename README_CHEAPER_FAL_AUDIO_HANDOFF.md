@@ -4,7 +4,7 @@
 
 The owner wants users to get the cheaper audio options through fal instead of depending on exhausted ElevenLabs credits. Implement this in Motion Studio first: generated narration, transcription of uploaded narration, background music, and sound effects. Keep the existing user journey and automatic audio reuse.
 
-This commit is documentation only. The platform has NOT been migrated. A separate promotional ad was generated outside the app using Kokoro, and its later music/effects were reused from the owner's existing ElevenLabs/R2 catalogue. Those local ad scripts and files are not the app integration and are not dependencies for this work.
+Status update: the initial migration is committed in `20ac2d1`, and the follow-up implementation is described in [FAL_AUDIO_FIXES_HANDOFF.md](FAL_AUDIO_FIXES_HANDOFF.md). The remainder of this document is the original plan; consult that implementation handoff for completed work, tests and remaining scope. A separate promotional ad was generated outside the app using Kokoro, and its later music/effects were reused from the owner's existing ElevenLabs/R2 catalogue. Those local ad scripts and files are not the app integration and are not dependencies for this work.
 
 Start by reading `frontend/AGENTS.md`, the applicable installed Next.js docs, [audio lifecycle fixes](docs/AUDIO_LIFECYCLE_FIXES.md), and the historical [narration handoff](NARRATION_AUDIO_HANDOFF_README.md). This document supersedes the historical handoff's choice of ElevenLabs as the default for these four Motion Studio tasks, but preserves its storage, ownership, and recovery requirements. Do not migrate unrelated story/dialogue/cloning flows accidentally.
 

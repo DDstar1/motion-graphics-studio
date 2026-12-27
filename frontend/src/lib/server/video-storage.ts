@@ -150,7 +150,16 @@ export async function readMediaJsonVersion<T>(path: string): Promise<{ value: T;
     if (!object.Body || !object.ETag || (object.ContentLength ?? 0) > 256000) throw new Error("Private state is unavailable.");
     const value = await object.Body.transformToString();
     if (value.length > 256000) throw new Error("Private state is too large.");
-    return { value: JSON.parse(value) as T, etag: object.ETag };
+    // Some S3 transport proxies mark single-part JSON object ETags weak.
+    // Restore the conditional-write token only when it equals the actual body MD5;
+    // this is an object-version checksum, never a security/authentication primitive.
+    let etag = object.ETag;
+    if (etag.startsWith("W/")) {
+      const digest = createHash("md5").update(value).digest("hex");
+      if (etag.slice(2) !== `"${digest}"`) throw new Error("Private state has an unverifiable version. Retry this operation.");
+      etag = etag.slice(2);
+    }
+    return { value: JSON.parse(value) as T, etag };
   } catch (error) {
     if ((error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404) return null;
     throw error;

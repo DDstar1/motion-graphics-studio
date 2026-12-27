@@ -1,5 +1,4 @@
 import "server-only";
-import { z } from "zod";
 import { adminClient } from "./admin.ts";
 import { elevenAssetId } from "./elevenlabs-id.ts";
 import { requirePublicNarrationVoice } from "./narration-catalog.ts";
@@ -12,15 +11,7 @@ import { spokenTextIdentity, type NarrationWord } from "../narration-workflow.ts
 import { insertReceipt, stageReceipt } from "./eleven-receipts.ts";
 import { falGenerateAudio, falDownloadAudio, FalAudioError } from "./fal-audio.ts";
 
-const whisperWordSchema = z.object({ word: z.string(), start: z.number(), end: z.number() });
-const whisperResponseSchema = z.object({
-  text: z.string(),
-  chunks: z.array(z.object({
-    text: z.string(),
-    timestamp: z.tuple([z.number(), z.number().nullable()]),
-  })).optional(),
-  words: z.array(whisperWordSchema).optional(),
-});
+import { whisperResponseSchema, whisperWordsToNarration } from "./narration-timing.ts";
 
 export type NarrationManifest = { version: 1; owner: string; project: string; voice: string; text: string;
   duration: number; words: NarrationWord[] };
@@ -36,59 +27,21 @@ export async function readNarrationManifest(owner: string, project: string, soun
   return parsed;
 }
 
-function whisperWordsToNarration(whisperResult: z.infer<typeof whisperResponseSchema>, narrationText: string, duration: number): NarrationWord[] {
-  const rawWords: Array<{ word: string; start: number; end: number }> = [];
-  if (whisperResult.words?.length) {
-    for (const w of whisperResult.words) rawWords.push({ word: w.word.trim(), start: w.start, end: w.end });
-  } else if (whisperResult.chunks?.length) {
-    for (const chunk of whisperResult.chunks) {
-      const words = chunk.text.trim().split(/\s+/);
-      const start = chunk.timestamp[0];
-      const end = chunk.timestamp[1] ?? duration;
-      const step = words.length > 1 ? (end - start) / words.length : 0;
-      for (let i = 0; i < words.length; i++) {
-        if (!words[i]) continue;
-        rawWords.push({ word: words[i], start: start + step * i, end: start + step * (i + 1) || end });
-      }
-    }
-  }
-  if (!rawWords.length) throw new FalAudioError("No words were detected in the audio.");
-  const words: NarrationWord[] = [];
-  let charOffset = 0;
-  for (const w of rawWords) {
-    if (!w.word) continue;
-    const from = narrationText.indexOf(w.word, charOffset);
-    if (from < 0) {
-      const lower = narrationText.toLowerCase().indexOf(w.word.toLowerCase(), charOffset);
-      if (lower >= 0) {
-        words.push({ text: narrationText.slice(lower, lower + w.word.length), start: Math.min(w.start, duration), end: Math.min(w.end, duration), from: lower, to: lower + w.word.length });
-        charOffset = lower + w.word.length;
-        continue;
-      }
-      continue;
-    }
-    words.push({ text: w.word, start: Math.min(w.start, duration), end: Math.min(w.end, duration), from, to: from + w.word.length });
-    charOffset = from + w.word.length;
-  }
-  if (!words.length) throw new FalAudioError("No matching words were detected in the audio.");
-  return words;
-}
-
-export async function transcribeWithWhisper(audioUrl: string, duration: number): Promise<z.infer<typeof whisperResponseSchema>> {
+export async function transcribeWithWhisper(audioUrl: string, _duration: number, owner: string, operationKey: string) {
   const result = await falGenerateAudio<unknown>("fal-ai/whisper", {
-    audio_url: audioUrl,
-    task: "transcribe",
-    chunk_level: "word",
-  }, 180_000);
+    audio_url: audioUrl, task: "transcribe", chunk_level: "word", diarize: false,
+  }, 180_000, { ownerId: owner, operationKey });
   return whisperResponseSchema.parse(result);
 }
 
 export async function createNarrationAudio(owner: string, project: string, text: string, voiceId: string, _context: string) {
+  void _context;
   const canonical = spokenTextIdentity(text);
   if (!canonical || text.length > 5000) throw new FalAudioError("Use between 1 and 5,000 narration characters.", 400);
   const db = adminClient();
-  const resolvedVoice = voiceId.startsWith("kokoro:") ? voiceId.slice(7) : voiceId;
-  const modelKey = voiceId.startsWith("kokoro:") ? "kokoro" : "kokoro";
+  await requirePublicNarrationVoice(voiceId, owner);
+  const resolvedVoice = voiceId.slice(7);
+  const modelKey = "fal-ai/kokoro/american-english";
   const id = elevenAssetId(owner, ["timed-narration-v1", project, canonical, voiceId, modelKey, 1.0]);
   const root = `r2:audio/background-sounds/${owner}/${id}`;
   const path = `${root}/narration-${project}.m4a`, raw = `${root}/source.wav`;
@@ -98,7 +51,12 @@ export async function createNarrationAudio(owner: string, project: string, text:
   let audioBytes: Buffer;
   if (previous) {
     try { audioBytes = Buffer.from(await downloadMediaBounded(raw, 25 * 1024 * 1024)); }
-    catch { throw new FalAudioError("This narration is still running or its result is unconfirmed. It will not be purchased again automatically.", 409); }
+    catch {
+      const result = await falGenerateAudio<{ audio: { url: string } }>(modelKey,
+        { prompt: canonical, voice: resolvedVoice, speed: 1.0 }, 120_000, { ownerId: owner, operationKey: `tts-${id}`, resumeOnly: true });
+      audioBytes = await falDownloadAudio(result.audio.url);
+      await uploadMedia(raw, audioBytes, "audio/wav");
+    }
   } else {
     const voice = await requirePublicNarrationVoice(voiceId, owner);
     await makeRoomForGeneratedSounds(owner);
@@ -117,20 +75,23 @@ export async function createNarrationAudio(owner: string, project: string, text:
       const ttsResult = await falGenerateAudio<{ audio: { url: string; content_type?: string } }>(
         "fal-ai/kokoro/american-english",
         { prompt: canonical, voice: resolvedVoice, speed: 1.0 },
-        120_000,
+        120_000, { ownerId: owner, operationKey: `tts-${id}` },
       );
       if (!ttsResult.audio?.url) throw new FalAudioError("Kokoro returned no audio.");
       audioBytes = await falDownloadAudio(ttsResult.audio.url);
       await uploadMedia(raw, new Uint8Array(audioBytes), "audio/wav");
     } catch (failure) {
-      await db.from(BACKGROUND_SOUNDS_TABLE).delete().eq("id", id).eq("owner_id", owner).eq("status", "processing");
+      // Retain the claim on uncertain submissions, failed downloads and storage outages.
+      // The durable fal job can be resumed without another paid POST.
+      if (failure instanceof FalAudioError && failure.confirmedRejection)
+        await db.from(BACKGROUND_SOUNDS_TABLE).delete().eq("id", id).eq("owner_id", owner).eq("status", "processing");
       throw failure;
     }
   }
   const normalized = await normalizeBackgroundAudio(audioBytes);
   await uploadMedia(path, normalized.bytes, "audio/mp4");
   const audioUrl = await signedMediaUrl(path);
-  const whisperResult = await transcribeWithWhisper(audioUrl, normalized.duration);
+  const whisperResult = await transcribeWithWhisper(audioUrl, normalized.duration, owner, `timing-${id}`);
   const words = whisperWordsToNarration(whisperResult, canonical, normalized.duration);
   const manifest: NarrationManifest = { version: 1, owner, project, voice: voiceId, text: canonical, duration: normalized.duration, words };
   await uploadMedia(manifestPath(owner, id), Buffer.from(JSON.stringify(manifest)), "application/json");
@@ -155,7 +116,7 @@ export async function transcribeVoiceover(owner: string, project: string, soundI
   if (!Number.isFinite(sound.duration) || (sound.duration ?? 0) <= 0 || (sound.duration ?? 0) > 300) throw new FalAudioError("Voiceover must be five minutes or shorter.", 400);
   const audioUrl = await signedMediaUrl(sound.storage_path);
   const duration = sound.duration as number;
-  const whisperResult = await transcribeWithWhisper(audioUrl, duration);
+  const whisperResult = await transcribeWithWhisper(audioUrl, duration, owner, `upload-${soundId}-${project}`);
   const narrationText = whisperResult.text.trim();
   if (!narrationText) throw new FalAudioError("No speech was detected in the uploaded audio.", 400);
   const words = whisperWordsToNarration(whisperResult, narrationText, duration);

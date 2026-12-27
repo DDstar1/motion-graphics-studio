@@ -61,9 +61,11 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
   const [editingBrief, setEditingBrief] = useState(false);
   const [briefExpanded, setBriefExpanded] = useState(false);
   const [voiceId, setVoiceId] = useState("");
+  const [voiceChanged, setVoiceChanged] = useState(false);
   const [voices, setVoices] = useState<Voice[]>([]);
   const [backgroundAudio, setBackgroundAudio] = useState(false);
   const [animateScenes, setAnimateScenes] = useState(false);
+  const effectiveAnimateScenes = animateScenes && state.animatedScenesAvailable !== false;
 
   const [instruction, setInstruction] = useState("");
   const [editingVersionId, setEditingVersionId] = useState<string | null>(null);
@@ -159,7 +161,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
       if (!narrationTouched.current) {
         if (value.voiceId === "voiceover") {
           setNarrationSource("upload"); setUploadedNarration(value.uploadedNarration ?? null);
-        } else if (value.voiceId) setVoiceId(value.voiceId);
+        } else if (value.voiceId?.startsWith("kokoro:")) setVoiceId(value.voiceId);
       }
       if (value.prepared && value.backgroundAudioEnabled !== undefined) setBackgroundAudio(value.backgroundAudioEnabled);
       if (value.prepared && value.animateScenesEnabled !== undefined) setAnimateScenes(value.animateScenesEnabled);
@@ -184,7 +186,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
       setVoiceGenerationUnavailable(catalog.available === false);
       const list = Array.isArray(catalog.voices) ? catalog.voices as Voice[] : [];
       setVoices(list);
-      setVoiceId(current => current || (project.defaultNarratorVoice?.engine === "elevenlabs" ? project.defaultNarratorVoice.elevenVoiceId : undefined) || list[0]?.id || "");
+      setVoiceId(current => list.some(voice => voice.id === current) ? current : list[0]?.id || "");
     }).catch(reason => { if (!cancelled) setVoiceError("Couldn’t load voices. Retry or continue without a voice-over."); });
     return () => { cancelled = true; };
   }, [spoken, narrationSource, reload, request, project.defaultNarratorVoice?.engine, project.defaultNarratorVoice?.elevenVoiceId]);
@@ -333,7 +335,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
     narrationTouched.current = true;
     setError(""); setBusy("prepare");
     try {
-      const result = await request("/api/motion-graphics/prepare", "POST", { projectId: project.id, ...(useUploadedNarration ? { voiceoverSoundId: uploadedNarration?.id } : spoken ? { narration: narration.trim(), voiceId } : { duration: seconds }), backgroundAudioEnabled: backgroundAudio, animateScenes, confirmed: true });
+      const result = await request("/api/motion-graphics/prepare", "POST", { projectId: project.id, ...(useUploadedNarration ? { voiceoverSoundId: uploadedNarration?.id } : spoken ? { narration: narration.trim(), voiceId } : { duration: seconds }), backgroundAudioEnabled: backgroundAudio, animateScenes: effectiveAnimateScenes, confirmed: true });
       if (useUploadedNarration) setNarration(result.narration ?? "");
       setPlanBrief(project.story);
       setReferencesChanged(false);
@@ -354,7 +356,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
       const response = await fetch("/api/motion-graphics/render", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ projectId: project.id, instruction: edit, backgroundAudioEnabled: backgroundAudio, animateScenes, ...(fromVersionId ? { fromVersionId } : {}) }),
+        body: JSON.stringify({ projectId: project.id, instruction: edit, backgroundAudioEnabled: backgroundAudio, animateScenes: effectiveAnimateScenes, ...(fromVersionId ? { fromVersionId } : {}) }),
       });
       if (!response.ok || !response.body) {
         const payload = await response.json().catch(() => ({}));
@@ -418,7 +420,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
   }
 
   const stale = state.prepared && (referencesChanged || planBrief !== project.story || (spoken
-    ? useUploadedNarration ? state.voiceId !== "voiceover" || uploadedNarration?.id !== state.uploadedNarration?.id : narration.trim() !== state.narration?.trim() || voiceId !== state.voiceId
+    ? useUploadedNarration ? state.voiceId !== "voiceover" || uploadedNarration?.id !== state.uploadedNarration?.id : narration.trim() !== state.narration?.trim() || (voiceId !== state.voiceId && (state.voiceId?.startsWith("kokoro:") || voiceChanged))
     : Boolean(state.narration) || seconds !== state.duration));
   const locked = Boolean(busy || loading || loadError || active || editingBrief || imageDraft) || imageCount > 8;
   const hint = imageDraft ? "Save or cancel the image brief to continue." : imageCount > 8 ? "Remove extra images to keep up to eight." : loading ? "Opening your project…" : loadError ? "Retry loading your project to continue."
@@ -586,7 +588,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
           <label className="motion-graphics-label" htmlFor="motion-narration">Script</label><span className="motion-limit">{narration.length} / 5,000</span>
           <textarea disabled={creatingVideo || busy === "prepare"} id="motion-narration" value={narration} onChange={event => { narrationTouched.current = true; setNarration(event.target.value); }} maxLength={5000} rows={6} placeholder={extractingNarration ? "Extracting narration…" : "Type or paste exactly what the narrator should say…"} />
           {extractingNarration && <p className="motion-graphics-muted motion-graphics-extracting" role="status"><LoaderCircle className="motion-spin" size={14} /> Extracting from brief…</p>}
-          <div className="motion-graphics-form-row"><label className="motion-graphics-label" htmlFor="motion-voice">Narrator</label><div className="motion-voice-picker"><select disabled={creatingVideo || loading || busy === "prepare"} id="motion-voice" value={voiceId} onChange={event => { narrationTouched.current = true; setVoiceId(event.target.value); }}><option value="">Choose a voice</option>{voices.map(voice => <option key={voice.id} value={voice.id}>{voice.name}</option>)}</select><VoicePreviewButton className={`motion-voice-preview${voicePreviewPlaying ? " is-playing" : ""}`} name={selectedVoice?.name ?? "selected voice"} isPlaying={voicePreviewPlaying} isLoading={voicePreviewLoading} disabled={creatingVideo || !selectedVoice?.previewUrl} onClick={() => void toggleVoicePreview()} /><audio ref={voicePreviewAudio} src={selectedVoice?.previewUrl} preload="none" onEnded={() => setVoicePreviewPlaying(false)} onPause={() => setVoicePreviewPlaying(false)} /></div></div>
+          <div className="motion-graphics-form-row"><label className="motion-graphics-label" htmlFor="motion-voice">Narrator</label><div className="motion-voice-picker"><select disabled={creatingVideo || loading || busy === "prepare"} id="motion-voice" value={voiceId} onChange={event => { narrationTouched.current = true; setVoiceChanged(true); setVoiceId(event.target.value); }}><option value="">Choose a voice</option>{voices.map(voice => <option key={voice.id} value={voice.id}>{voice.name}</option>)}</select><VoicePreviewButton className={`motion-voice-preview${voicePreviewPlaying ? " is-playing" : ""}`} name={selectedVoice?.name ?? "selected voice"} isPlaying={voicePreviewPlaying} isLoading={voicePreviewLoading} disabled={creatingVideo || !selectedVoice?.previewUrl} onClick={() => void toggleVoicePreview()} /><audio ref={voicePreviewAudio} src={selectedVoice?.previewUrl} preload="none" onEnded={() => setVoicePreviewPlaying(false)} onPause={() => setVoicePreviewPlaying(false)} /></div></div>
           {voiceError && <p role="alert">{voiceError} <button className="text-button" onClick={() => setReload(n => n+1)}>Retry</button></p>}
           </>}
           </>}
@@ -604,10 +606,10 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
           <p className="motion-graphics-muted">Choose the finishing touches, then create your video.</p>
           <div className="motion-options">
           <label className="motion-graphics-toggle"><input type="checkbox" checked={backgroundAudio} disabled={creatingVideo} onChange={event => setBackgroundAudio(event.target.checked)} /><Music size={15} /> Music &amp; effects</label>
-          <label className="motion-graphics-toggle" title={state.animatedScenesAvailable === false ? "Animated backgrounds are temporarily unavailable (fal.ai balance low)" : undefined}><input type="checkbox" checked={animateScenes && state.animatedScenesAvailable !== false} disabled={creatingVideo || state.animatedScenesAvailable === false} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds{state.animatedScenesAvailable === false ? " (unavailable)" : ""}</label>
+          <label className="motion-graphics-toggle" title={state.animatedScenesAvailable === false ? "Animated backgrounds are temporarily unavailable (fal.ai balance low)" : undefined}><input type="checkbox" checked={effectiveAnimateScenes} disabled={creatingVideo || state.animatedScenesAvailable === false} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds{state.animatedScenesAvailable === false ? " (unavailable)" : ""}</label>
 
           </div>
-          {pipelineStep || active ? <PipelineProgress step={pipelineStep ?? "done"} detail={pipelineDetail} animateScenes={animateScenes} backgroundAudio={backgroundAudio} active={active} progress={state.versions.find(v => v.status === "queued" || v.status === "rendering")?.progress} /> : (
+          {pipelineStep || active ? <PipelineProgress step={pipelineStep ?? "done"} detail={pipelineDetail} animateScenes={effectiveAnimateScenes} backgroundAudio={backgroundAudio} active={active} progress={state.versions.find(v => v.status === "queued" || v.status === "rendering")?.progress} /> : (
             <div className="motion-render-action">
               <button type="button" className="primary-button motion-render-button" disabled={creatingVideo || locked || missingBriefCount > 0 || stale || !state.prepared} onClick={() => void render()}>
                 <Play size={18} />

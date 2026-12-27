@@ -48,11 +48,13 @@ export function numberWords(value: number): string[] {
 /** Speech recognition writes numbers as digits ("80,000.") while scripts spell them
  * out ("Eighty thousand."). Spell heard numerals so they can anchor script words;
  * each spelled word shares the numeral's time span. */
-function spellHeardNumbers(words: TimedWord[]): TimedWord[] {
+function spellHeardNumbers(words: TimedWord[], sourceText?: string): TimedWord[] {
+  const preserved = new Set((sourceText ?? "").split(/\s+/).map(wordIdentity));
   return words.flatMap(word => {
+    if (preserved.has(wordIdentity(word.text))) return [word];
     const match = /^([^\p{L}\p{N}]*)(\d{1,3}(?:,\d{3})+|\d+)([^\p{L}\p{N}]*)$/u.exec(word.text.trim());
     const spelled = match ? numberWords(Number(match[2].replace(/,/g, ""))) : [];
-    if (spelled.length < 2) return [word];
+    if (!spelled.length) return [word];
     const step = (word.end - word.start) / spelled.length;
     return spelled.map((text, i) => ({ ...word, text: (i === 0 ? match![1] : "") + text +
       (i === spelled.length - 1 ? match![3] : ""), start: word.start + i * step, end: word.start + (i + 1) * step }));
@@ -73,9 +75,9 @@ function timeScriptWords(script: string[], timing: TimedWord[]): TimedWord[] {
   });
 }
 
-function timeSubtitleScript(words: TimedWord[], sourceText?: string, requireAnchors = false): TimedWord[] {
+export function timeSubtitleScript(words: TimedWord[], sourceText?: string, requireAnchors = false): TimedWord[] {
   if (sourceText === undefined) return words;
-  words = spellHeardNumbers(words);
+  words = spellHeardNumbers(words, sourceText);
   const source = sourceText.trim().split(/\s+/).filter(Boolean);
   if (!source.length || !words.length) return [];
   const expected = source.map(wordIdentity);

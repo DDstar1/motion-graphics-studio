@@ -35,3 +35,7 @@ test('journal recovery restores automatic music briefs after a database outage',
  const f=audioFixture();f.failDatabase=true;await assert.rejects(f.receipts.insertReceipt({...input,soundId:undefined,operation:'music',idempotencyId:'music',catalogue:{kind:'music',name:'Piano',brief:'Soft calm piano',originalPrompt:'Original piano prompt',duration:30}}));
  f.failDatabase=false;await f.cleanup.recoverReceiptOutbox();assert.equal(f.catalogued[0].brief,'Soft calm piano');assert.equal(f.catalogued[0].originalPrompt,'Original piano prompt');assert.equal(f.catalogued[0].receiptId,f.rows[0].id);
 });
+
+test('fal receipts can never trigger ElevenLabs deletion even if an erroneous history ID is present',async t=>{
+ const f=audioFixture();await f.receipts.insertReceipt({...input,provider:'fal'});t.mock.method(globalThis,'fetch',()=>{throw Error('Fal jobs must not enter ElevenLabs cleanup');});assert.equal(await f.cleanup.processProviderCleanup(),0);assert.equal(f.rows[0].provider_deleted,false);
+});

@@ -2,7 +2,7 @@ import { CREDITS_EXHAUSTED_MESSAGE } from "./credit-support.ts";
 export function generatedAudioDetails(path: string | null | undefined) {
   const dialogue = path?.match(/\/dialogue-([0-9a-f-]{36})-(\d+)-(\d+)\.m4a$/);
   if (dialogue) return { kind: "dialogue" as const, clipId: dialogue[1], start: Number(dialogue[2]) / 1000, end: Number(dialogue[3]) / 1000 };
-  const narration = path?.match(/\/elevenlabs-narration-([0-9a-f-]{36})\.m4a$/);
+  const narration = path?.match(/\/(?:elevenlabs-)?narration-([0-9a-f-]{36})\.m4a$/);
   return narration ? { kind: "narration" as const, projectId: narration[1] } : { kind: "music" as const };
 }
 
