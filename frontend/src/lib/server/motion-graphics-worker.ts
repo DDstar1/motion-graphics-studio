@@ -1,5 +1,6 @@
 import "server-only";
 import { allocateMotionWorker, motionRentalBody, MotionRentalRejected, type MotionInstance, type MotionLease } from "../motion-worker-allocation.ts";
+import { authenticatedMotionWorker, motionInstanceApiKey } from "../motion-worker-auth.ts";
 import { randomUUID } from "node:crypto";
 import { zipFiles, type ZipFile, type MotionCreativePlan, type SceneImage, type SceneVideo, type BackgroundAudio } from "./motion-graphics.ts";
 import { adminClient } from "./admin.ts";
@@ -51,8 +52,15 @@ async function resolveMotionWorker(): Promise<{ url: string; key: string }> {
     throw new Error("Vast motion render endpoint credentials are unavailable.");
 
   const label = `${MOTION_LABEL_PREFIX}${endpointId}`;
+  const credentials = new Map<string, string>();
   const url = await allocateMotionWorker({
-    claim: () => claimMotionLease(endpointId), list: listMotionInstances, healthy: healthyMotionWorker,
+    claim: () => claimMotionLease(endpointId), list: listMotionInstances,
+    healthy: async instance => {
+      const worker = await authenticatedMotionWorker(instance, endpointKey);
+      if (!worker) return false;
+      credentials.set(worker.url, worker.key);
+      return true;
+    },
     rent: () => rentMotionWorker(label, endpointKey),
     destroy: async id => {
       const result = await vastJson(`${VAST_API}/instances/${id}/`, undefined, "DELETE");
@@ -60,7 +68,9 @@ async function resolveMotionWorker(): Promise<{ url: string; key: string }> {
     },
     now: Date.now, sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
   }, label, MOTION_BOOT_TIMEOUT_MS);
-  return { url, key: endpointKey };
+  const key = credentials.get(url);
+  if (!key) throw new Error("The motion worker did not pass authenticated readiness.");
+  return { url, key };
 }
 
 async function claimMotionLease(endpoint: number): Promise<MotionLease | null> {
@@ -100,6 +110,7 @@ async function listMotionInstances(): Promise<MotionInstance[]> {
       const port = Number(ports["8000/tcp"]?.[0]?.HostPort), ip = String(w.public_ipaddr ?? "");
       if (!Number.isSafeInteger(Number(w.id)) || Number(w.id)<=0) throw new Error("Invalid Vast instance inventory.");
       rows.push({id:Number(w.id), label:String(w.label ?? ""), status:String(w.actual_status ?? ""),
+        apiKey: motionInstanceApiKey(w.extra_env),
         url: /^\d{1,3}(\.\d{1,3}){3}$/.test(ip) && port>0 && port<=65535 ? `http://${ip}:${port}` : null});
     }
     if (data.next_token === null || (data.next_token === undefined && data.instances.length < 100)) return rows;
@@ -110,15 +121,12 @@ async function listMotionInstances(): Promise<MotionInstance[]> {
   throw new Error("Vast instance inventory exceeded its page limit.");
 }
 
-async function healthyMotionWorker(instance: MotionInstance): Promise<boolean> {
-  if (!instance.url) return false;
-  try { return (await fetch(`${instance.url}/healthz`, { signal: AbortSignal.timeout(8000), cache:"no-store" })).ok; }
-  catch { return false; }
-}
-
-async function findMotionWorker(label: string): Promise<string | null> {
-  for (const instance of await listMotionInstances())
-    if (instance.label === label && instance.status === "running" && await healthyMotionWorker(instance)) return instance.url;
+async function findMotionWorker(label: string, endpointKey: string, savedUrl?: string | null) {
+  for (const instance of await listMotionInstances()) {
+    if (instance.label !== label || instance.status !== "running" || (savedUrl && instance.url !== savedUrl)) continue;
+    const ready = await authenticatedMotionWorker(instance, endpointKey);
+    if (ready) return ready;
+  }
   return null;
 }
 
@@ -273,24 +281,14 @@ export async function destroyIdleMotionWorkers() {
 }
 
 export async function pollWorker(jobId: string, savedWorkerUrl?: string | null) {
-  let url: string, key: string;
-  if (savedWorkerUrl) {
-    const endpointId = motionEndpointId();
-    const data = await vastJson(`${VAST_API}/endptjobs/${endpointId}/`);
-    const endpointKey = (data.result as Record<string, unknown> | undefined)?.api_key;
-    if (typeof endpointKey !== "string" || !endpointKey) throw new Error("Vast motion endpoint credentials unavailable.");
-    url = savedWorkerUrl;
-    key = endpointKey;
-  } else {
-    // Polling must never rent a replacement which cannot know the old job.
-    const endpointId = motionEndpointId();
-    const data = await vastJson(`${VAST_API}/endptjobs/${endpointId}/`);
-    const endpointKey = (data.result as Record<string, unknown> | undefined)?.api_key;
-    if (typeof endpointKey !== "string" || !endpointKey) throw new Error("Vast motion endpoint credentials unavailable.");
-    const existing = await findMotionWorker(`${MOTION_LABEL_PREFIX}${endpointId}`);
-    if (!existing) throw new Error("The motion render worker is unavailable.");
-    url = existing; key = endpointKey;
-  }
+  // Poll only an owned, authenticated existing worker; never rent a replacement for an old job.
+  const endpointId = motionEndpointId();
+  const data = await vastJson(`${VAST_API}/endptjobs/${endpointId}/`);
+  const endpointKey = (data.result as Record<string, unknown> | undefined)?.api_key;
+  if (typeof endpointKey !== "string" || !endpointKey) throw new Error("Vast motion endpoint credentials unavailable.");
+  const existing = await findMotionWorker(`${MOTION_LABEL_PREFIX}${endpointId}`, endpointKey, savedWorkerUrl);
+  if (!existing) throw new Error("The motion render worker is unavailable or failed authenticated readiness.");
+  const { url, key } = existing;
   const response = await fetch(`${url}/v1/jobs/${encodeURIComponent(jobId)}`, { cache: "no-store",
     headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error("Could not check the motion render worker status.");

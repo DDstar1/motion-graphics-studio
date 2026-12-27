@@ -1,4 +1,4 @@
-export type MotionInstance = { id: number; label: string; status: string; url: string | null };
+export type MotionInstance = { id: number; label: string; status: string; url: string | null; apiKey?: string };
 export type MotionLease = {
   instance_id: number | null; rental_pending: boolean;
   save: (instanceId: number | null, pending: boolean) => Promise<void>;

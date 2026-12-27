@@ -27,9 +27,10 @@ The image is built and pushed by `.github/workflows/publish-packages.yml` on pus
 
 ## API
 
-All endpoints require `Authorization: Bearer <MOTION_WORKER_API_KEY>`.
+Job and readiness endpoints require `Authorization: Bearer <MOTION_WORKER_API_KEY>`. The liveness endpoint is public.
 
 - `GET /healthz` -- liveness check (no auth required)
+- `GET /readyz` -- authenticated readiness check; requires the same bearer key as job submission
 - `POST /v1/jobs` -- submit a render job (fields defined by `RenderRequest` in `app/main.py`)
 - `GET /v1/jobs/{job_id}` -- poll job status, progress, and error
 

@@ -306,6 +306,12 @@ def health():
     return {"ok": True, "service": "motion-graphics-worker-vast"}
 
 
+@app.get("/readyz")
+def ready(authorization: str | None = Header(default=None)):
+    _auth(authorization)
+    return {"ok": True, "service": "motion-graphics-worker-vast"}
+
+
 @app.post("/v1/jobs", status_code=202)
 def create_job(body: RenderRequest, authorization: str | None = Header(default=None)):
     _auth(authorization)
