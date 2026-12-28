@@ -1,5 +1,5 @@
 import "server-only";
-import { motionPipelineState, withoutPipelineMarkers } from "@/lib/motion-pipeline-state";
+import { interruptedMotionPipeline, motionPipelineState, withoutPipelineMarkers } from "@/lib/motion-pipeline-state";
 import { abandonedMotionRender, MOTION_WORKER_FAILURE, MOTION_WORKER_RETRY } from "@/lib/motion-render-recovery";
 import { previewImages } from "../references/storage";
 import { z } from "zod";
@@ -124,8 +124,13 @@ export async function GET(request: Request) {
     const pipeline = motionPipelineState(renderCache, resultVersions.data ?? []);
     let pipelineStep = pipeline.step;
     if (pipeline.clear && renderCache) {
+      const interruption = interruptedMotionPipeline(renderCache, resultVersions.data ?? []);
+      const retainedCache = { ...withoutPipelineMarkers(renderCache), ...(interruption ? {
+        pipeline_error: interruption, pipeline_failed_step: renderCache.pipeline_step,
+        pipeline_failed_at: new Date().toISOString(),
+      } : {}) };
       let cleanup = db.from("comfyTR_motion_graphics_projects")
-        .update({ render_cache: withoutPipelineMarkers(renderCache), updated_at: new Date().toISOString() })
+        .update({ render_cache: retainedCache, updated_at: new Date().toISOString() })
         .eq("project_id", projectId).eq("owner_id", user.id)
         .eq("render_cache->>pipeline_step", String(renderCache.pipeline_step));
       cleanup = typeof renderCache.pipeline_started_at === "string"
@@ -134,6 +139,7 @@ export async function GET(request: Request) {
       if (state.data?.updated_at) cleanup = cleanup.eq("updated_at", state.data.updated_at);
       const cleared = await cleanup.select("project_id").maybeSingle();
       if (cleared.error) throw cleared.error;
+      if (cleared.data) renderCache = retainedCache;
       if (!cleared.data) {
         // Another render changed the snapshot. Never overwrite or hide its fresh progress.
         const latest = await db.from("comfyTR_motion_graphics_projects").select("render_cache")
@@ -158,6 +164,7 @@ export async function GET(request: Request) {
       animatedScenesAvailable: falBalanceSufficient(balance),
       freeMotionRendersRemaining: Math.max(0, 3 - (freeMotionUsed ?? 0)),
       pipelineStep,
+      pipelineError: typeof renderCache?.pipeline_error === "string" ? renderCache.pipeline_error : null,
       plan: state.data?.creative_plan ?? null, versions: output }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) { return apiError(error); }
 }

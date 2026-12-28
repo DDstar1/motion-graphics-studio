@@ -1,5 +1,7 @@
 # Motion render references and repair handoff
 
+For preparation disappearing after navigation, see [render preparation lifecycle](MOTION_RENDER_RETURN.md). That fix is separate from the unfinished source-repair coordinator described below.
+
 ## Reference contract fix
 
 Project `ed2ea459-8e5e-452b-ad9b-020feb58f84c` was reported to have failed revisions 1 and 3 with `references.map/filter is not a function`. The submission code sent an ID-to-path dictionary. Generated code expected an array.

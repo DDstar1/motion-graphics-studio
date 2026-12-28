@@ -18,5 +18,17 @@ export function withoutPipelineMarkers(cache: Record<string, unknown>) {
   const result = { ...cache };
   delete result.pipeline_step;
   delete result.pipeline_started_at;
+  delete result.pipeline_error;
+  delete result.pipeline_failed_step;
+  delete result.pipeline_failed_at;
   return result;
+}
+
+/** An expired pre-submission attempt must leave a visible outcome, not silently disappear. */
+export function interruptedMotionPipeline(cache: Record<string, unknown> | null, versions: PipelineVersion[], now = Date.now()): string | null {
+  if (!motionPipelineState(cache, versions, now).clear) return null;
+  const started = Date.parse(String(cache?.pipeline_started_at ?? ""));
+  const hasOutcome = versions.some(version => (!Number.isFinite(started) || Date.parse(version.created_at) >= started)
+    && (active(version) || terminal(version)));
+  return hasOutcome ? null : "Video preparation was interrupted before a render job was saved. Please try again.";
 }

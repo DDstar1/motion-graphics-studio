@@ -30,7 +30,7 @@ type Plan = { title: string; visualDirection: string; selectedSkills?: string[];
 type Version = { id: string; revision: number; instruction: string; status: string; progress: number; repairAttempt: number; error: string | null; createdAt: string; videoUrl: string | null };
 type DeviceImage = { description?: string; id: string; name: string; url: string };
 type UploadedNarration = { id: string; name: string; duration: number; audioUrl: string };
-type State = { referenceBriefs?: Record<string, string>; uploadedNarration?: UploadedNarration | null; duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; animateScenesEnabled?: boolean; animatedScenesAvailable?: boolean; freeMotionRendersRemaining?: number; pipelineStep?: string | null; plan: Plan | null; versions: Version[] };
+type State = { referenceBriefs?: Record<string, string>; uploadedNarration?: UploadedNarration | null; duration?: number; images?: DeviceImage[]; prepared: boolean; narration: string | null; voiceId?: string | null; backgroundAudioEnabled?: boolean; animateScenesEnabled?: boolean; animatedScenesAvailable?: boolean; freeMotionRendersRemaining?: number; pipelineStep?: string | null; pipelineError?: string | null; plan: Plan | null; versions: Version[] };
 const empty: State = { prepared: false, narration: null, voiceId: null, plan: null, versions: [] };
 
 export function MotionGraphicsProject({ project, references, onBack, onOpenSettings, accessToken, onDetach, onSaveBrief }: {
@@ -199,9 +199,14 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
   }, [editingBrief, project.story]);
   useEffect(() => {
     if (!active && !pipelineStep) return;
-    const timer = window.setTimeout(() => { void refresh().catch(() => undefined); }, 5000);
-    return () => window.clearTimeout(timer);
-  }, [active, pipelineStep, refresh, state.versions]);
+    let polling = false;
+    const timer = window.setInterval(() => {
+      if (polling) return;
+      polling = true;
+      void refresh().catch(() => undefined).finally(() => { polling = false; });
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [active, pipelineStep, refresh]);
 
   useEffect(() => {
     const audio = voicePreviewAudio.current;
@@ -600,6 +605,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
           <div className="motion-graphics-actions"><button type="button" className="primary-button" aria-describedby="motion-setup-hint" disabled={creatingVideo || locked || missingBriefCount > 0 || (useUploadedNarration ? !uploadedNarration : spoken ? !narration.trim() || !selectedVoice : !validDuration)} onClick={() => void prepare()}>{busy === "prepare" ? <LoaderCircle className="motion-spin" size={16} /> : <Sparkles size={16} />}{busy === "prepare" ? useUploadedNarration ? "Transcribing & planning…" : "Preparing scenes…" : !spoken ? (state.prepared ? "Update scene plan" : "Create scene plan") : useUploadedNarration ? state.prepared ? "Update scenes from recording" : "Transcribe & create scene plan" : state.prepared ? "Update voice-over & plan" : "Create voice-over & plan"}</button></div>
         </section>
         </div>}
+        {state.pipelineError && !creatingVideo && <p className="motion-graphics-error" role="alert">Video creation stopped. {state.pipelineError} Your scene plan is saved.</p>}
         {error && busy !== "render" && busy !== "revise" && <p ref={alert} tabIndex={-1} className="motion-graphics-error" role="alert">{error}</p>}
         {hasBrief && state.plan && <section ref={review} tabIndex={-1} aria-label="Review scenes" className="motion-panel motion-review">
           <div className="motion-section-heading"><span className="motion-section-number" aria-hidden="true">04</span><div><h2>Review your scenes</h2><p>Check the story, on-screen text, and visual direction before creating your video.</p></div></div>
