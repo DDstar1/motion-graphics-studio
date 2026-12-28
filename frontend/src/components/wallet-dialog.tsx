@@ -5,7 +5,6 @@ import { CreditCard } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { trackEvent } from "@/lib/mixpanel";
 import { Modal } from "./ui";
-import ReferralPanel from "./referral-panel";
 
 const formatNgn = (value: number) =>
   new Intl.NumberFormat("en-NG", {
@@ -174,7 +173,6 @@ export function WalletDialog({
           Your account has unlimited generation credit. No wallet top-up is
           required.
         </p>
-        <ReferralPanel />
       </Modal>
     );
   if (freeClipsRemaining > 0 || freeClipsReserved > 0)
@@ -297,7 +295,6 @@ export function WalletDialog({
         <span>=</span>
         <span>{maxNgn !== undefined ? formatNgn(maxNgn) : "Loading…"}</span>
       </div>
-      <ReferralPanel />
       <p className="small muted">
         Shared clip renders are free. Dedicated GPU time uses the hourly rate shown before rental. Failed clips are refunded. Payments are collected by DTECH SOFTWARE LAB
         ENTERPRISE (Nigeria); wallet credit is non-transferable, non-cash, and

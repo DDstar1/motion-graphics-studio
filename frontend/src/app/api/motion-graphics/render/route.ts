@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { generateRemotionFiles, generateSceneImages, generateSceneVideos, generateBackgroundAudio } from "@/lib/server/motion-graphics";
+import { generateRemotionFiles, generateSceneImages, generateSceneVideos, generateBackgroundAudio, summarizeMotionRenderError } from "@/lib/server/motion-graphics";
 import { submitMotionRender } from "@/lib/server/motion-graphics-worker";
 import { apiError, authorizedProject, checkOrigin } from "../shared";
 import { adminClient } from "@/lib/server/admin";
@@ -168,8 +168,16 @@ export async function POST(request: Request) {
 
             send("source");
             await persistStep("source");
+            const { data: failedVersions, error: failedVersionsError } = await db.from("comfyTR_motion_graphics_versions")
+              .select("revision,error").eq("project_id", input.projectId).eq("owner_id", user.id).eq("status", "failed")
+              .not("error", "is", null).order("revision", { ascending: true });
+            if (failedVersionsError) throw failedVersionsError;
+            const previousRenderFailures = (failedVersions ?? []).map(row => ({
+              revision: row.revision,
+              summary: summarizeMotionRenderError(row.error),
+            }));
             files = await generateRemotionFiles({ prompt: project.story, narration: session.narration_text, duration: Number(session.narration_manifest.duration),
-              words, plan, instruction: input.instruction, previousFiles, references, sceneImages, sceneVideos, backgroundAudio },
+              words, plan, instruction: input.instruction, previousFiles, previousRenderFailures, references, sceneImages, sceneVideos, backgroundAudio },
               { distinctId: user.id, sessionId: input.projectId, traceId: crypto.randomUUID() });
 
             await db.from("comfyTR_motion_graphics_projects").update({
