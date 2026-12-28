@@ -5,7 +5,6 @@ import { CreditCard } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { trackEvent } from "@/lib/mixpanel";
 import { Modal } from "./ui";
-import ReferralPanel from "./referral-panel";
 
 const formatNgn = (value: number) =>
   new Intl.NumberFormat("en-NG", {
@@ -174,7 +173,6 @@ export function WalletDialog({
           Your account includes unlimited video creation. You do not need to add
           funds.
         </p>
-        <ReferralPanel />
       </Modal>
     );
   if (freeClipsRemaining > 0 || freeClipsReserved > 0)
@@ -302,7 +300,6 @@ export function WalletDialog({
         <span>=</span>
         <span>{maxNgn !== undefined ? formatNgn(maxNgn) : "Loading…"}</span>
       </div>
-      <ReferralPanel />
       <p className="small muted">
         Payments are made in NGN and added to your balance as the USD credit
         shown above. Payments are collected by DTECH SOFTWARE LAB ENTERPRISE

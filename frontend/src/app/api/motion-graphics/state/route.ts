@@ -6,7 +6,7 @@ import { z } from "zod";
 import { apiError, authorizedProject } from "../shared";
 import { adminClient } from "@/lib/server/admin";
 import { destroyIdleMotionWorkers, pollWorker, submitMotionRender } from "@/lib/server/motion-graphics-worker";
-import { generateRemotionFiles } from "@/lib/server/motion-graphics";
+import { generateRemotionFiles, summarizeMotionRenderError } from "@/lib/server/motion-graphics";
 import { signedMediaUrl } from "@/lib/server/video-storage";
 import { falBalance, falBalanceSufficient } from "@/lib/server/fal-audio";
 
@@ -83,9 +83,17 @@ export async function GET(request: Request) {
           const source = failed.source_files as Array<{ path: string; content: string }>;
           const words = (session.narration_manifest as { words: Array<{ text: string; start: number; end: number }> }).words;
           const repairInstruction = `Automatic render repair. The worker reported this compiler/render error:\n${failed.error ?? "Unknown render error"}\nFix the generated project while preserving its intent, exact voiceover words, timestamps, assets, duration, and style.`;
+          const { data: priorFailures, error: priorFailuresError } = await db.from("comfyTR_motion_graphics_versions")
+            .select("revision,error").eq("project_id", projectId).eq("owner_id", user.id).eq("status", "failed")
+            .not("error", "is", null).order("revision", { ascending: true });
+          if (priorFailuresError) throw priorFailuresError;
+          const previousRenderFailures = (priorFailures ?? []).map(row => ({
+            revision: row.revision,
+            summary: summarizeMotionRenderError(row.error),
+          }));
           const files = await generateRemotionFiles({ prompt: project.story, narration: session.narration_text, duration: Number(session.narration_manifest.duration), words,
             plan: session.creative_plan, instruction: repairInstruction,
-            previousFiles: source, references }, { distinctId: user.id, sessionId: projectId, traceId: crypto.randomUUID() });
+            previousFiles: source, previousRenderFailures, references }, { distinctId: user.id, sessionId: projectId, traceId: crypto.randomUUID() });
           const sound = session.narration_sound_id ? await db.from("comfyTR_background_sounds").select("storage_path").eq("id", session.narration_sound_id)
             .eq("owner_id", user.id).eq("status", "ready").single() : null;
           if (sound && (sound.error || !sound.data?.storage_path)) throw new Error("The prepared narration audio is unavailable.");

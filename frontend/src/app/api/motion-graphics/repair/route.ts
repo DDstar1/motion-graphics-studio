@@ -1,5 +1,5 @@
 import { adminClient } from "@/lib/server/admin";
-import { generateRemotionFiles, originalMotionAssets, zipFiles } from "@/lib/server/motion-graphics";
+import { generateRemotionFiles, originalMotionAssets, summarizeMotionRenderError, zipFiles } from "@/lib/server/motion-graphics";
 import { submitMotionRender, type GeneratedSourceFile } from "@/lib/server/motion-graphics-worker";
 import { randomUUID } from "node:crypto";
 
@@ -28,12 +28,22 @@ async function handleRepair() {
 
     if (!sourceFiles.length) throw new Error("No source files in render context");
 
+    const { data: priorFailures, error: priorFailuresError } = await db.from("comfyTR_motion_graphics_versions")
+      .select("revision,error").eq("project_id", project_id).eq("owner_id", owner_id).eq("status", "failed")
+      .not("error", "is", null).order("revision", { ascending: true });
+    if (priorFailuresError) throw priorFailuresError;
+    const previousRenderFailures = (priorFailures ?? []).map(row => ({
+      revision: row.revision,
+      summary: summarizeMotionRenderError(row.error),
+    }));
+
     // Regenerate with error context
     const regenerated = await generateRemotionFiles(
       {
         ...render_context,
         instruction: render_context.instruction + `\n\nFix this error: ${error}`,
         previousFiles: sourceFiles,
+        previousRenderFailures,
       },
       context as any
     );
