@@ -5,6 +5,8 @@ import { createRequire } from 'node:module';
 import ts from 'typescript';
 import { ElevenLabsError } from '../src/lib/elevenlabs.ts';
 import * as narrationPresets from '../src/lib/narration-presets.ts';
+import * as planOptions from '../src/lib/motion-plan-options.ts';
+import * as pipeline from '../src/lib/motion-pipeline-state.ts';
 import { whisperWordsToNarration, whisperResponseSchema } from '../src/lib/server/narration-timing.ts';
 import { ELEVEN_UNAVAILABLE } from '../src/lib/narration-workflow.ts';
 const require = createRequire(import.meta.url);
@@ -19,7 +21,7 @@ function load(path, deps) {
   const module = { exports: {} };
   const FalAudioError = class extends Error { constructor(m, s=503){super(m);this.name='FalAudioError';this.status=s;} get confirmedRejection(){return this.status===402||this.status===422;} };
   const falDefault = { FalAudioError, falGenerateAudio: async()=>({}), falDownloadAudio: async()=>Buffer.alloc(100), falQueueSubmit: async()=>({}), falQueuePoll: async()=>({}) };
-  new Function('require', 'module', 'exports', code)(name => name === 'server-only' ? {} : name === '@/lib/elevenlabs' ? { ElevenLabsError } : name === '@/lib/narration-workflow' ? { ELEVEN_UNAVAILABLE } : deps[name] ?? (name === '@/lib/server/fal-audio' || name === './fal-audio.ts' || name === './fal-audio' ? falDefault : require(name)), module, module.exports);
+  new Function('require', 'module', 'exports', code)(name => name === 'server-only' ? {} : name === '@/lib/motion-plan-options' ? planOptions : name === '@/lib/motion-pipeline-state' ? pipeline : name === '@/lib/elevenlabs' ? { ElevenLabsError } : name === '@/lib/narration-workflow' ? { ELEVEN_UNAVAILABLE } : deps[name] ?? (name === '@/lib/server/fal-audio' || name === './fal-audio.ts' || name === './fal-audio' ? falDefault : require(name)), module, module.exports);
   return module.exports;
 }
 function database(rows) {
@@ -141,7 +143,30 @@ test('prepare uses uploaded audio timing and never generates a replacement voice
   });
   const response = await api.POST(new Request('http://localhost/api/motion-graphics/prepare',{method:'POST',body:JSON.stringify({projectId:project,voiceoverSoundId:soundId,confirmed:true})}));
   assert.equal(response.status,200);assert.equal(transcriptions,1);
-  assert.deepEqual(planning.words,manifest.words);assert.equal(planning.duration,2);assert.equal(saved.narration_sound_id,soundId);assert.equal(saved.voice_id,'voiceover');
+  assert.deepEqual(planning.renderOptions,{backgroundAudioEnabled:true,animateScenes:false});assert.deepEqual(planning.words,manifest.words);assert.equal(planning.duration,2);assert.equal(saved.narration_sound_id,soundId);assert.equal(saved.voice_id,'voiceover');
+});
+test('changing render options replans with existing narration instead of buying a replacement voice',async()=>{
+ let saved,planning,reads=0;
+ const manifest={text:'Hello world',duration:2,words:[{text:'Hello',start:0,end:.8},{text:'world',start:1,end:2}]};
+ const db={from(){return{select(){return{eq(){return this;},maybeSingle:async()=>({data:{narration_text:manifest.text,voice_id:'elevenlabs-turbo:Sarah',narration_sound_id:soundId}})};},upsert:async value=>{saved=value;return{};}};}};
+ const api=load('../src/app/api/motion-graphics/prepare/route.ts',{
+  '../shared':{checkOrigin(){},authorizedProject:async()=>({db,user:{id:owner},project:{story:'Ad'},references:[]}),apiError:e=>Response.json({error:e.message},{status:400})},
+  '@/lib/server/narration-audio':{createNarrationAudio:async()=>{throw Error('Must reuse approved narration');},readNarrationManifest:async()=>{reads++;return manifest;}},
+  '@/lib/server/motion-graphics':{makeCreativePlan:async value=>{planning=value;return{title:'Ad',scenes:[],renderOptions:value.renderOptions};}},
+ });
+ const response=await api.POST(new Request('http://localhost/api',{method:'POST',body:JSON.stringify({projectId:project,narration:manifest.text,voiceId:'elevenlabs-turbo:Sarah',backgroundAudioEnabled:false,animateScenes:false,confirmed:true})}));
+ assert.equal(response.status,200);assert.equal(reads,1);assert.equal(saved.narration_sound_id,soundId);
+ assert.deepEqual(planning.renderOptions,{backgroundAudioEnabled:false,animateScenes:false});
+ assert.deepEqual(saved.creative_plan.renderOptions,planning.renderOptions);assert.equal((await response.json()).voiceId,'elevenlabs-turbo:Sarah');
+});
+test('unavailable animation is rejected before narration generation or transcription',async()=>{
+ const api=load('../src/app/api/motion-graphics/prepare/route.ts',{
+  '../shared':{checkOrigin(){},authorizedProject:async()=>({db:{},user:{id:owner},project:{story:'Ad'},references:[]})},
+  '@/lib/server/fal-audio':{FalAudioError:class extends Error{},falBalance:async()=>0,falBalanceSufficient:()=>false},
+  '@/lib/server/narration-audio':{},'@/lib/server/motion-graphics':{},
+ });
+ const response=await api.POST(new Request('http://localhost/api',{method:'POST',body:JSON.stringify({projectId:project,narration:'Hello',voiceId:'Roger',animateScenes:true,confirmed:true})}));
+ assert.equal(response.status,503);assert.equal((await response.json()).code,'ANIMATED_BACKGROUNDS_UNAVAILABLE');
 });
 for (const uploaded of [false, true]) {
   for (const failure of [new ElevenLabsError('Credits exhausted',402),new ElevenLabsError(ELEVEN_UNAVAILABLE,503)]) {

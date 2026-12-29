@@ -6,6 +6,7 @@ import { optimizeReferenceImage } from "@/lib/image-upload";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Check, Clapperboard, X, LoaderCircle, Music, PenLine, Settings2, Play, RefreshCw, Sparkles, Upload, Video, ImageIcon, Code, Wand2 } from "lucide-react";
 import { currentNarrationPresetId, isNarrationPresetId } from "@/lib/narration-presets";
+import { motionRenderOptionsChanged, readMotionRenderOptions, type MotionRenderOptions } from "@/lib/motion-plan-options";
 import type { Project, ReferenceImage } from "@/lib/studio-model";
 import MotionSceneReview from "./motion-scene-review";
 import MotionVersionPlayer from "./motion-version-player";
@@ -26,7 +27,7 @@ class MotionRequestError extends Error {
 }
 
 type Voice = { id: string; name: string; previewUrl?: string };
-type Plan = { title: string; visualDirection: string; selectedSkills?: string[]; scenes: Array<{ title: string; intent: string; startWord: number; endWord: number; onScreenText: string; visual: string; animate?: boolean }>; suggestedReferences: Array<{ name: string; description: string; category: "Character"|"Location"|"Object" }> };
+type Plan = { renderOptions?: MotionRenderOptions; title: string; visualDirection: string; selectedSkills?: string[]; scenes: Array<{ title: string; intent: string; startWord: number; endWord: number; onScreenText: string; visual: string; animate?: boolean }>; suggestedReferences: Array<{ name: string; description: string; category: "Character"|"Location"|"Object" }> };
 type Version = { id: string; revision: number; instruction: string; status: string; progress: number; repairAttempt: number; error: string | null; createdAt: string; videoUrl: string | null };
 type DeviceImage = { description?: string; id: string; name: string; url: string };
 type UploadedNarration = { id: string; name: string; duration: number; audioUrl: string };
@@ -66,6 +67,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
   const [voices, setVoices] = useState<Voice[]>([]);
   const [backgroundAudio, setBackgroundAudio] = useState(false);
   const [animateScenes, setAnimateScenes] = useState(false);
+  const [renderOptionsTouched, setRenderOptionsTouched] = useState(false);
   const effectiveAnimateScenes = animateScenes && state.animatedScenesAvailable !== false;
 
   const [instruction, setInstruction] = useState("");
@@ -344,12 +346,16 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
     narrationTouched.current = true;
     setError(""); setBusy("prepare");
     try {
-      const result = await request("/api/motion-graphics/prepare", "POST", { projectId: project.id, ...(useUploadedNarration ? { voiceoverSoundId: uploadedNarration?.id } : spoken ? { narration: narration.trim(), voiceId } : { duration: seconds }), backgroundAudioEnabled: backgroundAudio, animateScenes: effectiveAnimateScenes, confirmed: true });
+      const preparedVoiceId = !voiceChanged && state.prepared && narration.trim() === state.narration?.trim()
+        && state.voiceId && state.voiceId !== "voiceover" ? state.voiceId : voiceId;
+      const result = await request("/api/motion-graphics/prepare", "POST", { projectId: project.id, ...(useUploadedNarration ? { voiceoverSoundId: uploadedNarration?.id } : spoken ? { narration: narration.trim(), voiceId: preparedVoiceId } : { duration: seconds }), backgroundAudioEnabled: backgroundAudio, animateScenes: effectiveAnimateScenes, confirmed: true });
+      const renderOptions = result.renderOptions ?? { backgroundAudioEnabled: backgroundAudio, animateScenes: effectiveAnimateScenes };
+      setRenderOptionsTouched(false);
       if (useUploadedNarration) setNarration(result.narration ?? "");
       setPlanBrief(project.story);
       setReferencesChanged(false);
       requestAnimationFrame(() => review.current?.focus());
-      setState(current => ({ ...current, prepared: true, narration: result.narration, duration: result.manifest.duration, voiceId: useUploadedNarration ? "voiceover" : spoken ? voiceId : null, uploadedNarration: useUploadedNarration ? uploadedNarration : null, plan: result.plan }));
+      setState(current => ({ ...current, prepared: true, narration: result.narration, duration: result.manifest.duration, voiceId: useUploadedNarration ? "voiceover" : spoken ? result.voiceId ?? preparedVoiceId : null, uploadedNarration: useUploadedNarration ? uploadedNarration : null, backgroundAudioEnabled: renderOptions.backgroundAudioEnabled, animateScenesEnabled: renderOptions.animateScenes, plan: { ...result.plan, renderOptions } }));
     } catch (reason) {
       if (reason instanceof MotionRequestError && reason.code === "NARRATION_GENERATION_UNAVAILABLE") {
         setVoiceGenerationUnavailable(true); setError("");
@@ -428,7 +434,10 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
             ) : null;
   }
 
-  const stale = state.prepared && (referencesChanged || planBrief !== project.story || (spoken
+  const optionsStale = state.prepared && (readMotionRenderOptions(state.plan)
+    ? motionRenderOptionsChanged(state.plan, { backgroundAudioEnabled: backgroundAudio, animateScenes: effectiveAnimateScenes })
+    : renderOptionsTouched && (backgroundAudio !== (state.backgroundAudioEnabled ?? false) || animateScenes !== (state.animateScenesEnabled ?? false)));
+  const stale = state.prepared && (optionsStale || referencesChanged || planBrief !== project.story || (spoken
     ? useUploadedNarration ? state.voiceId !== "voiceover" || uploadedNarration?.id !== state.uploadedNarration?.id : narration.trim() !== state.narration?.trim() || (voiceId !== state.voiceId && (isNarrationPresetId(state.voiceId) || voiceChanged))
     : Boolean(state.narration) || seconds !== state.duration));
   const locked = Boolean(busy || loading || loadError || active || editingBrief || imageDraft) || imageCount > 8;
@@ -440,6 +449,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
     : useUploadedNarration && !uploadedNarration ? "We’ll transcribe your recording and match the scenes to your voice."
     : spoken && !useUploadedNarration && !narration.trim() ? "Add the words you want the narrator to say."
     : spoken && !useUploadedNarration && !selectedVoice ? "Choose a voice to continue."
+    : optionsStale ? "Your render options changed. Update the scene plan before creating your video."
     : stale ? "Update the plan to include your changes."
     : "You’ll review the scenes before creating the video.";
   const step = !hasBrief ? 0 : !state.prepared || stale ? 1 : state.versions.length ? 3 : 2;
@@ -460,7 +470,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
               <span>{step > i ? <Check size={14}/> : i+1}</span>{label}
             </li>)}
         </ol>
-        <p className="motion-stage-guide">{!hasBrief ? "Start with your idea. You can add brand references and choose timing in the next step." : active ? "Your video is being created. Follow the progress below; you can return to this project later." : stale ? "Your settings have changed. Update the scene plan before rendering a new video." : state.prepared ? "Review each scene below, then choose your render options. Your existing versions stay available." : "Add optional brand references, then choose a duration or voice-over. You’ll review the scenes before rendering."}</p>
+        <p className="motion-stage-guide">{!hasBrief ? "Start with your idea. You can add brand references and choose timing in the next step." : active ? "Your video is being created. Follow the progress below; you can return to this project later." : stale ? "Your settings have changed. Update the scene plan before rendering a new video." : state.prepared ? "Review each scene below, then create your video. Change render options in setup and update the plan when needed. Your existing versions stay available." : "Add optional brand references, then choose timing, voice-over, and render options. You’ll review the scenes before rendering."}</p>
         {creatingVideo && <p className="motion-graphics-muted" role="status">Editing is paused while your video is being created.</p>}
         {!hasBrief && <section className="motion-panel motion-brief-entry">
           <h2><PenLine size={18} /> Describe your video</h2>
@@ -553,7 +563,7 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
             <label className="motion-graphics-label" htmlFor="motion-duration">Duration in seconds</label>
             <input id="motion-duration" type="number" min="1" max="300" step="1" value={duration} disabled={creatingVideo || loading || Boolean(busy)}
               onChange={event => { narrationTouched.current = true; setDuration(event.target.value); }} />
-            <p className="motion-hint">Use visuals and text to tell your story. You can add music and sound effects after reviewing the scenes.</p>
+            <p className="motion-hint">Use visuals and text to tell your story. Choose music and effects below before creating the scene plan.</p>
           </> : <>
 
           <div className="motion-mode" role="group" aria-label="Narration source">
@@ -601,6 +611,15 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
           {voiceError && <p role="alert">{voiceError} <button className="text-button" onClick={() => setReload(n => n+1)}>Retry</button></p>}
           </>}
           </>}
+          <fieldset className="motion-plan-options">
+            <legend>Render options</legend>
+            <p className="motion-graphics-muted">Choose these before creating your plan so the director can shape the scenes around them.</p>
+          <div className="motion-options">
+          <label className="motion-graphics-toggle"><input type="checkbox" checked={backgroundAudio} disabled={creatingVideo || locked} onChange={event => { setRenderOptionsTouched(true); setBackgroundAudio(event.target.checked); }} /><Music size={15} /> Music &amp; effects</label>
+          <label className="motion-graphics-toggle" title={state.animatedScenesAvailable === false ? "Animated backgrounds are temporarily unavailable (fal.ai balance low)" : undefined}><input type="checkbox" checked={effectiveAnimateScenes} disabled={creatingVideo || locked || state.animatedScenesAvailable === false} onChange={event => { setRenderOptionsTouched(true); setAnimateScenes(event.target.checked); }} /><Video size={15} /> Animated backgrounds{state.animatedScenesAvailable === false ? " (unavailable)" : ""}</label>
+
+          </div>
+          </fieldset>
           <p id="motion-setup-hint" className="motion-hint" role="status">{hint}</p>
           <div className="motion-graphics-actions"><button type="button" className="primary-button" aria-describedby="motion-setup-hint" disabled={creatingVideo || locked || missingBriefCount > 0 || (useUploadedNarration ? !uploadedNarration : spoken ? !narration.trim() || !selectedVoice : !validDuration)} onClick={() => void prepare()}>{busy === "prepare" ? <LoaderCircle className="motion-spin" size={16} /> : <Sparkles size={16} />}{busy === "prepare" ? useUploadedNarration ? "Transcribing & planning…" : "Preparing scenes…" : !spoken ? (state.prepared ? "Update scene plan" : "Create scene plan") : useUploadedNarration ? state.prepared ? "Update scenes from recording" : "Transcribe & create scene plan" : state.prepared ? "Update voice-over & plan" : "Create voice-over & plan"}</button></div>
         </section>
@@ -612,13 +631,8 @@ export function MotionGraphicsProject({ project, references, onBack, onOpenSetti
           {stale && <p role="status">This plan uses your previous settings. Update it above before creating a video.</p>}
           <MotionSceneReview key={JSON.stringify(state.plan)} plan={state.plan} narrated={Boolean(state.narration)} />
           <div className="motion-render-settings">
-          <h3>Render options</h3>
-          <p className="motion-graphics-muted">Choose the finishing touches, then create your video.</p>
-          <div className="motion-options">
-          <label className="motion-graphics-toggle"><input type="checkbox" checked={backgroundAudio} disabled={creatingVideo} onChange={event => setBackgroundAudio(event.target.checked)} /><Music size={15} /> Music &amp; effects</label>
-          <label className="motion-graphics-toggle" title={state.animatedScenesAvailable === false ? "Animated backgrounds are temporarily unavailable (fal.ai balance low)" : undefined}><input type="checkbox" checked={effectiveAnimateScenes} disabled={creatingVideo || state.animatedScenesAvailable === false} onChange={event => setAnimateScenes(event.target.checked)} /><Video size={15} /> Animated backgrounds{state.animatedScenesAvailable === false ? " (unavailable)" : ""}</label>
-
-          </div>
+          <h3>Create your video</h3>
+          <p className="motion-graphics-muted">Your scene plan uses the render options chosen in setup. Review it, then create your video.</p>
           {pipelineStep || active ? <PipelineProgress step={pipelineStep ?? "done"} detail={pipelineDetail} animateScenes={effectiveAnimateScenes} backgroundAudio={backgroundAudio} active={active} progress={state.versions.find(v => v.status === "queued" || v.status === "rendering")?.progress} /> : (
             <div className="motion-render-action">
               <button type="button" className="primary-button motion-render-button" disabled={creatingVideo || locked || missingBriefCount > 0 || stale || !state.prepared} onClick={() => void render()}>

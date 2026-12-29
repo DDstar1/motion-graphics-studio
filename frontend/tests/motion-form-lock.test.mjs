@@ -6,6 +6,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import * as narrationPresets from '../src/lib/narration-presets.ts';
+import * as planOptions from '../src/lib/motion-plan-options.ts';
 
 const require = createRequire(import.meta.url);
 const source = readFileSync(new URL('../src/components/motion-graphics-project.tsx', import.meta.url), 'utf8');
@@ -32,6 +33,7 @@ function render(overrides = {}) {
   new Function('require', 'module', 'exports', code)(name => {
     if (name === 'react') return react;
     if (name === '@/lib/narration-presets') return narrationPresets;
+    if (name === '@/lib/motion-plan-options') return planOptions;
     if (name === '@/lib/studio-store') return { useStudioStore: () => () => {} };
     if (name === '@/lib/sound-upload') return {};
     if (name === '@/lib/image-upload') return {};

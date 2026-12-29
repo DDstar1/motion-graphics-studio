@@ -90,7 +90,7 @@ Specific exclusions, unsupported claims, unwanted visual treatments and anything
 ## 6. Validate and hand off
 Before returning the brief, verify the timeline, scene count, legibility, asset mapping, exact copy, narration mode and consistency of the call to action. If a required decision is missing, ask rather than outputting an unfinished prompt.
 
-Tell the creator to paste the final brief into their project, upload the named reference images, select the matching voice-over mode and narrator or visual-only duration, and review the generated scenes. The studio may extract narration from the brief: check the separate Script field before preparing. Music/effects and animated backgrounds must be selected in the studio. Review the displayed usage/cost before creating a video. You are not authorizing generation, purchases or publication on the creator's behalf.
+Tell the creator to paste the final brief into their project, upload the named reference images, select the matching voice-over mode and narrator or visual-only duration, and review the generated scenes. The studio may extract narration from the brief: check the separate Script field before preparing. Music/effects and animated backgrounds must be selected in the studio before creating the scene plan, so the director can plan around them. Changing those choices afterward requires updating the plan. Review the displayed usage/cost before creating a video. You are not authorizing generation, purchases or publication on the creator's behalf.
 `;
 
 export const visualBriefExample = `PROJECT

@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { ElevenLabsError } from "@/lib/elevenlabs";
-import { FalAudioError } from "@/lib/server/fal-audio";
+import { FalAudioError, falBalance, falBalanceSufficient } from "@/lib/server/fal-audio";
 import { ELEVEN_UNAVAILABLE } from "@/lib/narration-workflow";
 import { createNarrationAudio, transcribeVoiceover } from "@/lib/server/narration-audio";
 import { makeCreativePlan } from "@/lib/server/motion-graphics";
@@ -28,6 +28,10 @@ export async function POST(request: Request) {
       code: "REFERENCE_BRIEFS_REQUIRED",
       error: "Add an image brief to every reference image before creating or updating your video plan.",
     }, { status: 400 });
+    if (input.animateScenes && !falBalanceSufficient(await falBalance())) return Response.json({
+      code: "ANIMATED_BACKGROUNDS_UNAVAILABLE",
+      error: "Animated backgrounds are temporarily unavailable. Turn them off before creating your scene plan.",
+    }, { status: 503 });
     const existing = await db.from("comfyTR_motion_graphics_projects").select("narration_text,voice_id,narration_sound_id,narration_manifest")
       .eq("project_id", input.projectId).eq("owner_id", user.id).maybeSingle();
     if (existing.error) throw existing.error;
@@ -62,7 +66,8 @@ export async function POST(request: Request) {
       }
     }
     const context = { distinctId: user.id, sessionId: input.projectId, traceId: crypto.randomUUID() };
-    const plan = await makeCreativePlan({ prompt: project.story, narration: narrationText, duration: manifest.duration, words: manifest.words, references }, context);
+    const renderOptions = { backgroundAudioEnabled: input.backgroundAudioEnabled, animateScenes: input.animateScenes };
+    const plan = await makeCreativePlan({ prompt: project.story, narration: narrationText, duration: manifest.duration, words: manifest.words, references, renderOptions }, context);
     const voiceId = "duration" in input ? null : "voiceoverSoundId" in input ? "voiceover" : input.voiceId;
     const saved = await db.from("comfyTR_motion_graphics_projects").upsert({
       project_id: input.projectId, owner_id: user.id, narration_text: narrationText, voice_id: voiceId,
@@ -72,7 +77,7 @@ export async function POST(request: Request) {
       updated_at: new Date().toISOString(),
     }, { onConflict: "project_id" });
     if (saved.error) throw saved.error;
-    return Response.json({ narration: narrationText, manifest, plan, references: references.map(({ id, name, description }) => ({ id, name, description })) },
+    return Response.json({ narration: narrationText, manifest, plan, voiceId, renderOptions, references: references.map(({ id, name, description }) => ({ id, name, description })) },
       { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     const isFalError = error instanceof FalAudioError && error.confirmedRejection;

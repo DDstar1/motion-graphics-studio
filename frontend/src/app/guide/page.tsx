@@ -115,9 +115,10 @@ export default function GuidePage() {
               <p>
                 Upload the reference images named in your brief. Check the
                 separate Script field, choose the voice-over mode or visual-only
-                duration, and review the generated scene plan. Music, effects
-                and animated backgrounds must be chosen in the studio. Confirm
-                the displayed usage before creating your video.
+                duration, then choose music, effects and animated backgrounds
+                before creating the scene plan. Review the generated scenes;
+                changing render options requires updating the plan. Confirm the
+                displayed usage before creating your video.
               </p>
               <Link href="/studio" className={styles.textLink}>
                 Open the studio <ArrowUpRight size={16} />

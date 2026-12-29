@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import ts from 'typescript';
 import * as pipeline from '../src/lib/motion-pipeline-state.ts';
+import * as planOptions from '../src/lib/motion-plan-options.ts';
 
 const require=createRequire(import.meta.url);
 const path=new URL('../src/app/api/motion-graphics/render/route.ts',import.meta.url);
@@ -28,7 +29,7 @@ function fixture(t,{paid=false}={}){
    return {data:null,count:0,error:null};
   }return q;}};
  const deps={
-  'server-only':{},'next/server':{after:fn=>tasks.push(fn)},'@/lib/motion-pipeline-state':pipeline,
+  'server-only':{},'next/server':{after:fn=>tasks.push(fn)},'@/lib/motion-pipeline-state':pipeline,'@/lib/motion-plan-options':planOptions,
   '@/lib/server/admin':{adminClient:()=>db},'@/lib/server/billing-access':{isPlatformAdmin:()=>!paid},
   '@/lib/server/exchange-rate':{liveNgnPerUsd:async()=>1500},'@/lib/server/fal-audio':{falBalance:async()=>10,falBalanceSufficient:()=>true},
   '../shared':{checkOrigin(){},authorizedProject:async()=>({user:{id:'owner'},project:{story:'Ad'},references:[]}),apiError:error=>Response.json({error:error.message},{status:503})},
@@ -64,4 +65,10 @@ test('a worker acknowledgement cannot overwrite a newer pipeline snapshot',async
  const f=fixture(t);f.onSubmit=()=>{f.session.render_cache={pipeline_started_at:'newer',pipeline_step:'images',files:[{path:'new'}]};};
  assert.equal((await f.post()).status,202);await f.tasks.shift()();
  assert.equal(f.session.render_cache.pipeline_started_at,'newer');assert.deepEqual(f.session.render_cache.files,[{path:'new'}]);
+});
+
+test('changed director options are rejected before claiming or charging for a render',async t=>{
+ const f=fixture(t,{paid:true});f.session.creative_plan.renderOptions={backgroundAudioEnabled:true,animateScenes:false};
+ const response=await f.post();assert.equal(response.status,409);assert.equal((await response.json()).code,'PLAN_SETTINGS_CHANGED');
+ assert.equal(f.tasks.length,0);assert.equal(f.claims,0);assert.equal(f.submissions,0);assert.equal(f.session.render_cache,null);
 });

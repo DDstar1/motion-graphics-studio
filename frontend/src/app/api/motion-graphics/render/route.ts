@@ -1,4 +1,5 @@
 import "server-only";
+import { motionRenderOptionsChanged } from "@/lib/motion-plan-options";
 import { after } from "next/server";
 import { withoutPipelineMarkers } from "@/lib/motion-pipeline-state";
 import { z } from "zod";
@@ -74,6 +75,9 @@ export async function POST(request: Request) {
       .maybeSingle();
     if (error) throw error;
     if (!session) throw new Error("Create a scene plan before rendering.");
+    const bgAudio = input.backgroundAudioEnabled ?? session.background_audio_enabled ?? true;
+    if (motionRenderOptionsChanged(session.creative_plan, { backgroundAudioEnabled: bgAudio, animateScenes: input.animateScenes }))
+      return Response.json({ code: "PLAN_SETTINGS_CHANGED", error: "Your render options changed. Update the scene plan before creating your video." }, { status: 409 });
     if (input.animateScenes && !falBalanceSufficient(await falBalance()))
       return Response.json(
         {
@@ -102,8 +106,7 @@ export async function POST(request: Request) {
         );
     }
 
-    const bgAudio =
-      input.backgroundAudioEnabled ?? session.background_audio_enabled ?? true;
+
     let previousFiles: Array<{ path: string; content: string }> | undefined;
     if (input.fromVersionId) {
       const { data: fromVersion } = await db
