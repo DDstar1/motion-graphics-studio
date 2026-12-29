@@ -20,6 +20,10 @@
   --text: #20221f;
   --font-editorial: var(--font-geist-sans), Arial, sans-serif;
 }
+.app-shell {
+  background: #dfdbd1;
+  --muted: #565b53;
+}
 .sidebar {
   border-color: var(--border);
 }
@@ -302,7 +306,7 @@
   border: 1px solid #d6d8cd;
   border-top: 3px solid #b6c7f1;
   border-radius: 12px;
-  box-shadow: 0 5px 18px #38372805;
+  box-shadow: 0 6px 20px #3837280d, 0 1px 2px #38372808;
 }
 .motion-section-heading {
   display: flex;
