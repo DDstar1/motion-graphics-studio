@@ -45,3 +45,8 @@ test('cross-tenant RPC checks verified identity and prohibits customer telemetry
   assert.match(sql, /revoke all on public\."comfyTR_generation_usage" from public, anon, authenticated/);
   assert.match(sql, /else raise exception 'Unknown dataset'/);
 });
+test('fal requests preserve fractional-cent costs and contribute no invented render revenue',()=>{
+ const rows=generations([], [{id:'fal-plan',provider:'fal',status:'completed',created_at:'2026-12-30',estimated_cost_cents:0.19735,input_tokens:9435,output_tokens:2060}], [], null);
+ assert.equal(rows.length,1);assert.equal(rows[0].provider,'fal');assert.equal(rows[0].cost,0.19735);assert.equal(rows[0].revenue,0);
+ assert.equal(summarize(rows).cost,0.19735);
+});

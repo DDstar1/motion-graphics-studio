@@ -22,11 +22,11 @@ const code=ts.transpileModule(fn.getText(ast).replace(/^export /,''),{compilerOp
 for(const backgroundAudioEnabled of [false,true])for(const animateScenes of [false,true])test(`director receives and obeys music=${backgroundAudioEnabled}, backgrounds=${animateScenes}`,async()=>{
  let request;
  const raw={title:'Ad',scenes:[{title:'Intro',startWord:0,endWord:1,animate:true,animationPrompt:'Move camera'}]};
- const generate=new Function('approveMotionPlan','signedMediaUrl','motionSkillCatalogForPlanner','tracked','withRetry','client','MOTION_GRAPHICS_PLAN_MODEL','zodTextFormat','creativePlanSchema','aiCallOptions','flushAiObservability','recordUsage',code+';return makeCreativePlan;')(
-  approveMotionPlan,async()=>'',()=>'',async(_c,_a,fn)=>fn(()=>{}),async fn=>fn(),()=>({responses:{parse:async value=>{request=value;return{output_parsed:structuredClone(raw)};}}}),'test',()=>({}),{parse:v=>v},()=>({}),async()=>{},async()=>{});
+ const generate=new Function('approveMotionPlan','signedMediaUrl','motionSkillCatalogForPlanner','falStructured','MOTION_GRAPHICS_PLAN_MODEL','creativePlanSchema','PLAN_TIMEOUT',code+';return makeCreativePlan;')(
+  approveMotionPlan,async()=>'',()=>'',async value=>{request=value;return{output_parsed:structuredClone(raw)};},'anthropic/claude-haiku-5.5',{parse:v=>v},120000);
  const options={backgroundAudioEnabled,animateScenes};
  const result=await generate({prompt:'Ad',narration:null,duration:2,words:[],references:[],renderOptions:options},{});
- assert.deepEqual(JSON.parse(request.input[0].content[0].text).renderOptions,options);
+ assert.deepEqual(JSON.parse(request.messages[0].content[0].text).renderOptions,options);
  assert.deepEqual(result.renderOptions,options);
  assert.equal(result.scenes[0].animate,animateScenes);
  assert.equal(result.scenes[0].animationPrompt,animateScenes?'Move camera':null);

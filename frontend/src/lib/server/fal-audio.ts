@@ -12,7 +12,7 @@ function falKey() {
   if (!key) throw new FalAudioError("Audio generation is temporarily unavailable.", 503);
   return key;
 }
-const endpoints = new Set(["fal-ai/kokoro/american-english", "fal-ai/elevenlabs/tts/turbo-v2.5", "elevenlabs/tts/eleven-v4-turbo", "fal-ai/whisper", "fal-ai/ace-step", "fal-ai/mmaudio-v2/text-to-audio"]);
+const endpoints = new Set(["fal-ai/kokoro/american-english", "fal-ai/elevenlabs/tts/turbo-v2.5", "elevenlabs/tts/eleven-v4-turbo", "fal-ai/whisper", "fal-ai/ace-step", "fal-ai/mmaudio-v2/text-to-audio", "openrouter/router/vision", "fal-ai/flux-2/klein/4b"]);
 type QueuedJob = { requestId: string; statusUrl: string; responseUrl: string };
 function queueUrl(value: string) {
   const url = new URL(value);
@@ -39,7 +39,7 @@ export async function falQueueSubmit(endpointId: string, input: Record<string, u
     statusUrl: queueUrl(queued.status_url ?? `https://queue.fal.run/${endpointId}/requests/${queued.request_id}/status`),
     responseUrl: queueUrl(queued.response_url ?? `https://queue.fal.run/${endpointId}/requests/${queued.request_id}`) };
 }
-export async function falQueuePoll<T = unknown>(job: QueuedJob, timeoutMs = 300_000): Promise<T> {
+export async function falQueuePoll<T = unknown>(job: QueuedJob, timeoutMs = 300_000, maxResultChars = 200000): Promise<T> {
   const key = falKey(), deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const statusRes = await fetch(queueUrl(job.statusUrl), { headers: { Authorization: `Key ${key}` }, signal: AbortSignal.timeout(10_000) }).catch(() => null);
@@ -50,7 +50,7 @@ export async function falQueuePoll<T = unknown>(job: QueuedJob, timeoutMs = 300_
         const response = await fetch(queueUrl(job.responseUrl), { headers: { Authorization: `Key ${key}` }, signal: AbortSignal.timeout(30_000) });
         if (!response.ok) throw new FalAudioError("The saved audio result is not available yet. Retry to resume this request.");
         const result = await response.text();
-        if (result.length > 200000) throw new FalAudioError("The audio service returned an oversized result.");
+        if (result.length > Math.min(maxResultChars, 1000000)) throw new FalAudioError("The audio service returned an oversized result.");
         return JSON.parse(result) as T;
       }
       if (status.status === "FAILED") throw new FalAudioError("The saved audio request failed. It will not be repurchased automatically.");

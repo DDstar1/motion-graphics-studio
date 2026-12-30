@@ -6,7 +6,7 @@ import { authenticatedUser } from "@/lib/server/render-auth";
 import { apiError, checkOrigin } from "../shared";
 
 export const runtime = "nodejs";
-export const maxDuration = 90;
+export const maxDuration = 240;
 const schema = z.object({ brief: z.string().trim().min(1).max(50_000) }).strict();
 
 export async function POST(request: Request) {

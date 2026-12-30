@@ -2,7 +2,7 @@
 
 **Motion graphics studio** at [weavemotion.xyz](https://weavemotion.xyz) -- a subset of ClipWeave, sharing the same Supabase backend but branded and deployed separately.
 
-Last updated: 2026-12-26
+Last updated: 2026-12-30
 
 ## Architecture
 
@@ -15,11 +15,11 @@ Last updated: 2026-12-26
 ## Render pipeline
 
 1. User writes a brief describing the video
-2. ElevenLabs generates voiceover narration
-3. OpenAI plans scenes (with `durationSeconds` per scene for timing)
-4. OpenAI generates scene images (`gpt-image-2.5-flare`, 1080x1920)
+2. fal ElevenLabs generates voice-over narration, or the user uploads a recording
+3. Claude Haiku 5.5 through fal plans scenes (with `durationSeconds` per scene for timing)
+4. fal FLUX.2 Klein 4B generates portrait scene images (720×1280, stored as 1080×1920 WebP)
 5. fal.ai MiniMax generates animated background videos (480P, ~5s clips) when enabled
-6. OpenAI generates Remotion source code (TypeScript/React)
+6. Claude Sonnet 5.6 through fal generates Remotion source code (TypeScript/React)
 7. Source archive submitted to Vast.ai worker for rendering
 8. Worker renders MP4 with Remotion and uploads directly to R2
 
@@ -60,7 +60,7 @@ motion-graphics-studio/
       components/            # React components
       lib/
         server/              # Server-side utilities
-          motion-graphics.ts           # Scene planning schema + OpenAI planner
+          motion-graphics.ts           # Scene planning schema + Claude planner
           motion-graphics-worker.ts    # Vast.ai worker allocation + job submission
   motion_graphics_worker/    # Vast.ai worker (Dockerfile + Python FastAPI app)
     app/main.py              # Worker API and render logic
@@ -74,7 +74,7 @@ motion-graphics-studio/
 
 | File | Purpose |
 |------|---------|
-| `frontend/src/lib/server/motion-graphics.ts` | Scene planning schema (Zod), OpenAI structured output for creative plan |
+| `frontend/src/lib/server/motion-graphics.ts` | Scene planning schema (Zod), Claude structured output for creative plan |
 | `frontend/src/lib/server/motion-graphics-worker.ts` | Vast.ai worker allocation, job submission, polling, cleanup |
 | `frontend/src/lib/motion-worker-allocation.ts` | Vast.ai rental body (image name, args, env) |
 | `frontend/src/app/api/motion-graphics/render/route.ts` | Render submission endpoint, free render tracking |
@@ -102,9 +102,9 @@ motion-graphics-studio/
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY
-OPENAI_API_KEY            # Scene planning, image generation, source code generation
-FAL_API_KEY               # Animated background video generation (MiniMax)
-ELEVENLABS_API_KEY        # Voiceover narration
+CHATGPT_KEY              # Optional legacy story/editing tools; not used by Motion Studio
+FAL_API_KEY              # Claude planning/source, Klein images, speech/transcription/audio, MiniMax
+ELEVENLABS_API_KEY       # Optional legacy ElevenLabs catalogue/cleanup
 VASTAI_API_KEY            # Vast.ai GPU/CPU worker provisioning
 VAST_MOTION_ENDPOINT_ID   # Vast.ai endpoint for motion workers
 R2_ACCESS_KEY_ID          # Cloudflare R2 storage
@@ -135,3 +135,5 @@ npx supabase db query --remote hjhvtnvffpppzpdzozbq --read-only "SELECT ..."
 ## License
 
 Proprietary -- Weavemotion 2024
+
+Motion Studio provider migration, recovery and required analytics SQL: [Claude + Klein migration](docs/MOTION_FAL_MIGRATION.md).

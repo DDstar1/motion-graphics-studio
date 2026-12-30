@@ -5,7 +5,6 @@ import { randomUUID } from "node:crypto";
 
 const REPAIR_TOKEN = randomUUID();
 const REPAIR_TIMEOUT = 300_000;
-const context = { distinctId: "motion-repair-service", sessionId: "repair-service" };
 
 async function handleRepair() {
   const db = adminClient();
@@ -45,7 +44,7 @@ async function handleRepair() {
         previousFiles: sourceFiles,
         previousRenderFailures,
       },
-      context as any
+      {distinctId:owner_id,sessionId:project_id,traceId:randomUUID()}
     );
 
     if (!Array.isArray(regenerated) || !regenerated.length) throw new Error("Failed to generate corrected source");

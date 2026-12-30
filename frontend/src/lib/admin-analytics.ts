@@ -1,6 +1,6 @@
 export type Generation = {
   id: string; owner_id: string | null; project_id: string | null;
-  provider: 'openai' | 'runpod' | 'vast'; status: string; created_at: string;
+  provider: 'openai' | 'fal' | 'runpod' | 'vast'; status: string; created_at: string;
   model?: string | null; action?: string; input_tokens?: number | null;
   output_tokens?: number | null; runtime_ms?: number | null; worker_metadata?: { waiting_ms?: number | null; cold_boot_ms?: number | null; execution_ms?: number | null;
     vast_market?: { offers_available?: number; cheapest_dollars_per_hour?: number | null; gpu_types?: Record<string, number>; workers_running?: number; workers_stopped?: number } | null;
@@ -43,7 +43,7 @@ export function generations(renders: RenderRow[], usage: UsageRow[], voices: Voi
         cost: snapshot ? snapshot.estimated_cost_cents :
           (provider === 'runpod' && legacyRate !== null && Number(row.runtime_ms) > 0 ? Number(row.runtime_ms) / 3_600_000 * legacyRate : null) };
     }),
-    ...usage.filter(row => row.provider === 'openai').map(row => ({ ...row, revenue: 0, cost: row.estimated_cost_cents })),
+    ...usage.filter(row => row.provider === 'openai' || row.provider === 'fal').map(row => ({ ...row, revenue: 0, cost: row.estimated_cost_cents })),
     ...voices.map(row => ({
       id: row.id, owner_id: row.owner_id, project_id: null, provider: 'vast' as const,
       status: row.status === 'ready' || row.status === 'archived' ? 'completed' : row.status,

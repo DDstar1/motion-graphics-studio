@@ -65,7 +65,7 @@ export async function GET(request: Request) {
     const noActiveRenders = rows.every(r => !["queued", "rendering"].includes(r.status));
     if (noActiveRenders) void destroyIdleMotionWorkers();
 
-    // A worker failure is returned to OpenAI with the previous generated files.
+    // A worker failure is returned to the Claude director with the previous generated files.
     // Polling can initiate one eligible source repair; this is separate from the draft repair service.
     const latest = rows[0];
     const failed = latest?.status === "failed" && !latest.error?.startsWith(MOTION_WORKER_FAILURE) && latest.worker_job_id && latest.repair_attempt < 1
