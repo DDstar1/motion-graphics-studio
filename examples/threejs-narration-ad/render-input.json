@@ -1,0 +1,524 @@
+{
+  "durationInFrames": 810,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "words": [
+    {
+      "text": "Stop",
+      "from": 0,
+      "to": 4,
+      "start": 0.03,
+      "end": 0.21
+    },
+    {
+      "text": "letting",
+      "from": 5,
+      "to": 12,
+      "start": 0.21,
+      "end": 0.53
+    },
+    {
+      "text": "your",
+      "from": 13,
+      "to": 17,
+      "start": 0.53,
+      "end": 0.75
+    },
+    {
+      "text": "best",
+      "from": 18,
+      "to": 22,
+      "start": 0.75,
+      "end": 1.05
+    },
+    {
+      "text": "offer",
+      "from": 23,
+      "to": 28,
+      "start": 1.05,
+      "end": 1.41
+    },
+    {
+      "text": "get",
+      "from": 29,
+      "to": 32,
+      "start": 1.41,
+      "end": 1.65
+    },
+    {
+      "text": "scrolled",
+      "from": 33,
+      "to": 41,
+      "start": 1.65,
+      "end": 2.17
+    },
+    {
+      "text": "past",
+      "from": 42,
+      "to": 46,
+      "start": 2.17,
+      "end": 2.67
+    },
+    {
+      "text": "Turn",
+      "from": 48,
+      "to": 52,
+      "start": 3.19,
+      "end": 3.25
+    },
+    {
+      "text": "one",
+      "from": 53,
+      "to": 56,
+      "start": 3.25,
+      "end": 3.59
+    },
+    {
+      "text": "idea",
+      "from": 57,
+      "to": 61,
+      "start": 3.59,
+      "end": 3.87
+    },
+    {
+      "text": "into",
+      "from": 62,
+      "to": 66,
+      "start": 3.87,
+      "end": 4.29
+    },
+    {
+      "text": "a",
+      "from": 67,
+      "to": 68,
+      "start": 4.29,
+      "end": 4.49
+    },
+    {
+      "text": "branded",
+      "from": 69,
+      "to": 76,
+      "start": 4.49,
+      "end": 4.89
+    },
+    {
+      "text": "video",
+      "from": 77,
+      "to": 82,
+      "start": 4.89,
+      "end": 5.17
+    },
+    {
+      "text": "that",
+      "from": 83,
+      "to": 87,
+      "start": 5.17,
+      "end": 5.53
+    },
+    {
+      "text": "gets",
+      "from": 88,
+      "to": 92,
+      "start": 5.53,
+      "end": 5.73
+    },
+    {
+      "text": "noticed",
+      "from": 93,
+      "to": 100,
+      "start": 5.73,
+      "end": 6.37
+    },
+    {
+      "text": "Your",
+      "from": 102,
+      "to": 106,
+      "start": 6.81,
+      "end": 6.91
+    },
+    {
+      "text": "colours",
+      "from": 107,
+      "to": 114,
+      "start": 6.91,
+      "end": 7.55
+    },
+    {
+      "text": "Your",
+      "from": 116,
+      "to": 120,
+      "start": 7.55,
+      "end": 7.87
+    },
+    {
+      "text": "message",
+      "from": 121,
+      "to": 128,
+      "start": 7.87,
+      "end": 8.57
+    },
+    {
+      "text": "Your",
+      "from": 130,
+      "to": 134,
+      "start": 8.57,
+      "end": 8.95
+    },
+    {
+      "text": "business",
+      "from": 135,
+      "to": 143,
+      "start": 8.95,
+      "end": 9.73
+    },
+    {
+      "text": "in",
+      "from": 145,
+      "to": 147,
+      "start": 9.73,
+      "end": 10.01
+    },
+    {
+      "text": "motion",
+      "from": 148,
+      "to": 154,
+      "start": 10.01,
+      "end": 10.63
+    },
+    {
+      "text": "Describe",
+      "from": 156,
+      "to": 164,
+      "start": 11.05,
+      "end": 11.41
+    },
+    {
+      "text": "it",
+      "from": 165,
+      "to": 167,
+      "start": 11.41,
+      "end": 11.71
+    },
+    {
+      "text": "Weavemotion",
+      "from": 169,
+      "to": 180,
+      "start": 12.13,
+      "end": 12.65
+    },
+    {
+      "text": "brings",
+      "from": 181,
+      "to": 187,
+      "start": 12.65,
+      "end": 13.01
+    },
+    {
+      "text": "it",
+      "from": 188,
+      "to": 190,
+      "start": 13.01,
+      "end": 13.29
+    },
+    {
+      "text": "to",
+      "from": 191,
+      "to": 193,
+      "start": 13.29,
+      "end": 13.41
+    },
+    {
+      "text": "life",
+      "from": 194,
+      "to": 198,
+      "start": 13.41,
+      "end": 13.87
+    },
+    {
+      "text": "Ready",
+      "from": 200,
+      "to": 205,
+      "start": 14.17,
+      "end": 14.41
+    },
+    {
+      "text": "for",
+      "from": 206,
+      "to": 209,
+      "start": 14.41,
+      "end": 14.61
+    },
+    {
+      "text": "ads",
+      "from": 210,
+      "to": 213,
+      "start": 14.61,
+      "end": 15.15
+    },
+    {
+      "text": "socials",
+      "from": 215,
+      "to": 222,
+      "start": 15.15,
+      "end": 15.89
+    },
+    {
+      "text": "and",
+      "from": 224,
+      "to": 227,
+      "start": 15.89,
+      "end": 16.15
+    },
+    {
+      "text": "your",
+      "from": 228,
+      "to": 232,
+      "start": 16.15,
+      "end": 16.37
+    },
+    {
+      "text": "next",
+      "from": 233,
+      "to": 237,
+      "start": 16.37,
+      "end": 16.61
+    },
+    {
+      "text": "big",
+      "from": 238,
+      "to": 241,
+      "start": 16.61,
+      "end": 16.85
+    },
+    {
+      "text": "launch",
+      "from": 242,
+      "to": 248,
+      "start": 16.85,
+      "end": 17.37
+    },
+    {
+      "text": "Make",
+      "from": 250,
+      "to": 254,
+      "start": 17.71,
+      "end": 17.91
+    },
+    {
+      "text": "your",
+      "from": 255,
+      "to": 259,
+      "start": 17.91,
+      "end": 18.15
+    },
+    {
+      "text": "next",
+      "from": 260,
+      "to": 264,
+      "start": 18.15,
+      "end": 18.39
+    },
+    {
+      "text": "move",
+      "from": 265,
+      "to": 269,
+      "start": 18.39,
+      "end": 18.89
+    },
+    {
+      "text": "Try",
+      "from": 271,
+      "to": 274,
+      "start": 19.25,
+      "end": 19.33
+    },
+    {
+      "text": "it",
+      "from": 275,
+      "to": 277,
+      "start": 19.33,
+      "end": 19.53
+    },
+    {
+      "text": "free",
+      "from": 278,
+      "to": 282,
+      "start": 19.53,
+      "end": 19.75
+    },
+    {
+      "text": "at",
+      "from": 283,
+      "to": 285,
+      "start": 19.75,
+      "end": 20.15
+    },
+    {
+      "text": "weave",
+      "from": 286,
+      "to": 291,
+      "start": 20.15,
+      "end": 20.383333333333333
+    },
+    {
+      "text": "motion",
+      "from": 292,
+      "to": 298,
+      "start": 20.383333333333333,
+      "end": 20.616666666666667
+    },
+    {
+      "text": "dot",
+      "from": 299,
+      "to": 302,
+      "start": 20.616666666666667,
+      "end": 20.85
+    },
+    {
+      "text": "X",
+      "from": 303,
+      "to": 304,
+      "start": 20.85,
+      "end": 21.203333333333333
+    },
+    {
+      "text": "Y",
+      "from": 305,
+      "to": 306,
+      "start": 21.203333333333333,
+      "end": 21.55666666666667
+    },
+    {
+      "text": "Z",
+      "from": 307,
+      "to": 308,
+      "start": 21.55666666666667,
+      "end": 21.91
+    }
+  ],
+  "scenes": [
+    {
+      "title": "Stop the scroll",
+      "intent": "Hook the viewer immediately with a bold stop-the-scroll moment.",
+      "startWord": 0,
+      "endWord": 7,
+      "onScreenText": "STOP THE SCROLL",
+      "visual": "Ivory studio opens on a dramatically lit floating orange sculptural pedestal rendered in real Three.js geometry with glossy highlights and contact shadow; kinetic headline slams in above it, camera begins a slow push-in.",
+      "sceneImagePrompt": "Minimal ivory studio backdrop, soft warm gradient, dramatic directional studio lighting, subtle floor reflection, cinematic depth of field, premium product photography atmosphere, no text, no people",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 4.5
+    },
+    {
+      "title": "One idea becomes a brand",
+      "intent": "Show the transformation from a single idea into a branded video.",
+      "startWord": 8,
+      "endWord": 17,
+      "onScreenText": "ONE IDEA → YOUR BRAND",
+      "visual": "Miniature orange cube blooms in the Three.js scene into a layered dimensional display with rings and pedestal; match cut from the cube to the full display; headline types out with expressive kinetic motion.",
+      "sceneImagePrompt": "Ivory studio with teal depth gradient, soft volumetric light beams, glossy orange geometric forms emerging from shadow, premium dimensional atmosphere, no text, no people",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 4.5
+    },
+    {
+      "title": "Your colours, your message",
+      "intent": "Reinforce personalised brand colours and messaging.",
+      "startWord": 18,
+      "endWord": 21,
+      "onScreenText": "YOUR COLOURS. YOUR MESSAGE.",
+      "visual": "Orbiting portrait cards swap palette accents to show brand colour options; short stacked headline words cut in with depth parallax.",
+      "sceneImagePrompt": "Ivory and deep teal studio backdrop, colour swatch light reflections, glossy orange and electric blue accents, soft focus depth, no text, no people",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 3
+    },
+    {
+      "title": "Your business, in motion",
+      "intent": "Land the core promise that the business comes alive in motion.",
+      "startWord": 22,
+      "endWord": 27,
+      "onScreenText": "YOUR BUSINESS, IN MOTION",
+      "visual": "Central 3D hero rotates to full scale with floating portrait cards (gym, skincare, delivery, audio) orbiting around it; camera orbit reveals depth and layered geometry.",
+      "sceneImagePrompt": "Premium ivory studio, teal and orange light gradients, floating abstract geometry, cinematic depth, dramatic rim lighting, no text, no people",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 4.5
+    },
+    {
+      "title": "Describe it, Weavemotion brings it to life",
+      "intent": "Explain how the product works and present example campaigns.",
+      "startWord": 28,
+      "endWord": 41,
+      "onScreenText": "DESCRIBE IT. WEAVEMOTION BRINGS IT TO LIFE.",
+      "visual": "Portrait showcase cards arranged in an elegant orbit around the pedestal; subtle parallax and restrained particles; Weavemotion logo at original proportions appears with the phrase.",
+      "sceneImagePrompt": "Ivory studio with teal and orange ambient gradients, soft particle glow, orbiting translucent card frames suggested by light, cinematic depth, no text, no people",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 6
+    },
+    {
+      "title": "Ready for your next launch",
+      "intent": "Show use cases across ads, socials and launches.",
+      "startWord": 42,
+      "endWord": 49,
+      "onScreenText": "ADS · SOCIALS · YOUR NEXT LAUNCH",
+      "visual": "Cards cycle through gym, skincare, delivery and audio examples around the 3D stage; three quick kinetic labels stack in the lower safe area.",
+      "sceneImagePrompt": "Ivory studio with layered teal and orange light, premium product stage, soft shadows, cinematic depth, no text, no people",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 3.5
+    },
+    {
+      "title": "Try it free",
+      "intent": "Close with a clear call to action that remains on screen.",
+      "startWord": 50,
+      "endWord": 55,
+      "onScreenText": "TRY IT FREE · weavemotion.xyz",
+      "visual": "Final CTA holds at least three seconds with subtle ongoing motion of the 3D pedestal and a gentle logo pulse; camera settles into a centred final frame.",
+      "sceneImagePrompt": "Ivory studio final frame, centred glossy orange pedestal, teal and electric blue accent light, soft contact shadow, cinematic composition, no text, no people",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 4
+    }
+  ],
+  "narrationFile": "assets/narration.m4a",
+  "references": [
+    {
+      "id": "brand",
+      "name": "Weavemotion logo",
+      "description": "Primary brand mark. Preserve the original proportions.",
+      "file": "assets/ref-brand.webp",
+      "assetPath": "assets/ref-brand.webp"
+    },
+    {
+      "id": "gym",
+      "name": "Charlie’s Gym",
+      "description": "Portrait example showing a gym promotion. Use as supporting creative proof.",
+      "file": "assets/ref-gym.webp",
+      "assetPath": "assets/ref-gym.webp"
+    },
+    {
+      "id": "skincare",
+      "name": "GlowUp Skincare",
+      "description": "Portrait skincare campaign example. Use as supporting creative proof.",
+      "file": "assets/ref-skincare.webp",
+      "assetPath": "assets/ref-skincare.webp"
+    },
+    {
+      "id": "delivery",
+      "name": "SwiftHaul",
+      "description": "Portrait delivery campaign example. Use as supporting creative proof.",
+      "file": "assets/ref-delivery.webp",
+      "assetPath": "assets/ref-delivery.webp"
+    },
+    {
+      "id": "aurasound",
+      "name": "AuraSound",
+      "description": "Portrait music brand example. Use as supporting creative proof.",
+      "file": "assets/ref-aurasound.webp",
+      "assetPath": "assets/ref-aurasound.webp"
+    }
+  ]
+}
