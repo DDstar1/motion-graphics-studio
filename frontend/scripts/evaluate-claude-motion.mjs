@@ -10,6 +10,9 @@ const require=createRequire(import.meta.url),ts=require('typescript'),{z}=requir
 const arg=process.argv.indexOf('--dir');
 if(arg<0)throw Error('Pass --dir /absolute/evaluation-directory');
 const threeD=process.argv.includes('--3d');
+function modelOption(flag,fallback){const i=process.argv.indexOf(flag);const model=i<0?fallback:process.argv[i+1];if(!['anthropic/claude-haiku-5.5','anthropic/claude-sonnet-5.6','openai/gpt-6.3-astra'].includes(model))throw Error('Unsupported evaluation model for '+flag);return model;}
+const plannerModel=modelOption('--planner-model','anthropic/claude-haiku-5.5');
+const sourceModel=modelOption('--source-model','anthropic/claude-sonnet-5.6');
 const dir=path.resolve(process.argv[arg+1]),project=path.join(dir,'project');
 const input=JSON.parse(await fs.readFile(path.join(dir,'fixture.json'),'utf8'));
 const apiKey=process.env.FAL_API_KEY;if(!apiKey)throw Error('FAL_API_KEY is required');
@@ -70,15 +73,15 @@ const timing=await paidJob('timing','fal-ai/whisper',{audio_url:input.audioUrl,t
 input.words=whisperWordsToNarration(whisperResponseSchema.parse(timing),input.narration,input.narrationDuration??input.duration);
 const shared={signedMediaUrl:async id=>images.get(id)};
 function structuredBridge(phase){let calls=0;return async payload=>{
- const run=bridge(calls++?`${phase}-timing-retry-${calls-1}`:phase,payload.model,payload.schema,payload.maxTokens,payload.model==='anthropic/claude-sonnet-5.6');
+ const run=bridge(calls++?`${phase}-timing-retry-${calls-1}`:phase,payload.model,payload.schema,payload.maxTokens,payload.model!=='anthropic/claude-haiku-5.5');
  const instructions=threeD&&phase==='source-3d'?payload.instructions.replace('Use only React and Remotion exports already provided by Remotion 4.0.550.','This isolated Three.js test renderer additionally provides three 0.180.0, @react-three/fiber 9.4.0, and @remotion/three 4.0.550. Use ThreeCanvas from @remotion/three for real Three.js geometry with perspective lighting and frame-driven transforms. No external assets, no useFrame, no clock, no requestAnimationFrame. Use ThreeCanvas with width=1080 and height=1920, camera position [0,0,9], fov=40. Use simple standard mesh geometries, materials and lights. Remotion useCurrentFrame is the only animation clock. Keep key content and type in safe areas. No SVG or CSS pretending to be the principal 3D object.'):payload.instructions;
  return run({instructions,input:payload.messages});
 };}
-const plannerDeps={...shared,approveMotionPlan,motionSkillCatalogForPlanner,creativePlanSchema:planSchema,MOTION_GRAPHICS_PLAN_MODEL:'anthropic/claude-haiku-5.5',PLAN_TIMEOUT:120000,falStructured:structuredBridge(threeD?'plan-3d':'plan')};
+const plannerDeps={...shared,approveMotionPlan,motionSkillCatalogForPlanner,creativePlanSchema:planSchema,MOTION_GRAPHICS_PLAN_MODEL:plannerModel,PLAN_TIMEOUT:120000,falStructured:structuredBridge(threeD?'plan-3d':'plan')};
 const planner=new Function(...Object.keys(plannerDeps),functionCode('makeCreativePlan')+';return makeCreativePlan;')(...Object.values(plannerDeps));
 input.plan=await planner(input,{distinctId:'evaluation-only',sessionId:'evaluation-only'});
 await fs.writeFile(path.join(dir,'approved-plan.json'),JSON.stringify(input.plan,null,2));
-const generatorDeps={...shared,sourceFilesSchema:filesSchema,motionSkillGuidance,MOTION_GRAPHICS_SOURCE_MODEL:'anthropic/claude-sonnet-5.6',SOURCE_TIMEOUT:300000,falStructured:structuredBridge(threeD?'source-3d':'source-reasoning')};
+const generatorDeps={...shared,sourceFilesSchema:filesSchema,motionSkillGuidance,MOTION_GRAPHICS_SOURCE_MODEL:sourceModel,SOURCE_TIMEOUT:300000,falStructured:structuredBridge(threeD?'source-3d':'source-reasoning')};
 const generator=new Function(...Object.keys(generatorDeps),functionCode('generateRemotionFiles')+';return generateRemotionFiles;')(...Object.values(generatorDeps));
 const files=await generator(input,{distinctId:'evaluation-only',sessionId:'evaluation-only'});
 await fs.writeFile(path.join(dir,'generated-files.json'),JSON.stringify(files,null,2));
@@ -89,7 +92,7 @@ for(const file of files){
  if(file.path.endsWith('.css'))continue;
  const ast=ts.createSourceFile(file.path,file.content,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  const visit=node=>{
-  if(ts.isImportDeclaration(node)){const id=node.moduleSpecifier.text,target=path.posix.normalize(path.posix.join(path.posix.dirname(file.path),id));if(!['react','remotion','react/jsx-runtime',...(threeD?['three','@react-three/fiber','@remotion/three']:[])].includes(id)&&(!(id.startsWith('./')||id.startsWith('../'))||!target.startsWith('src/')))throw Error('Unsupported generated import '+id);}
+  if(ts.isImportDeclaration(node)){const id=node.moduleSpecifier.text,target=path.posix.normalize(path.posix.join(path.posix.dirname(file.path),id));if(!['react','remotion','react/jsx-runtime',...(threeD?['three','@react-three/fiber','@remotion/three','three/examples/jsm/geometries/RoundedBoxGeometry.js']:[])].includes(id)&&(!(id.startsWith('./')||id.startsWith('../'))||!target.startsWith('src/')))throw Error('Unsupported generated import '+id);}
   if(ts.isIdentifier(node)&&forbidden.has(node.text))throw Error('Forbidden generated API '+node.text);
   if(ts.isPropertyAccessExpression(node)&&node.expression.getText(ast)==='Math'&&node.name.text==='random')throw Error('Nondeterministic source');
   if(ts.isCallExpression(node)&&node.expression.kind===ts.SyntaxKind.ImportKeyword)throw Error('Dynamic import');

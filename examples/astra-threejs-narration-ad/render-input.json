@@ -1,0 +1,512 @@
+{
+  "durationInFrames": 810,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "words": [
+    {
+      "text": "Stop",
+      "from": 0,
+      "to": 4,
+      "start": 0.03,
+      "end": 0.21
+    },
+    {
+      "text": "letting",
+      "from": 5,
+      "to": 12,
+      "start": 0.21,
+      "end": 0.53
+    },
+    {
+      "text": "your",
+      "from": 13,
+      "to": 17,
+      "start": 0.53,
+      "end": 0.75
+    },
+    {
+      "text": "best",
+      "from": 18,
+      "to": 22,
+      "start": 0.75,
+      "end": 1.05
+    },
+    {
+      "text": "offer",
+      "from": 23,
+      "to": 28,
+      "start": 1.05,
+      "end": 1.41
+    },
+    {
+      "text": "get",
+      "from": 29,
+      "to": 32,
+      "start": 1.41,
+      "end": 1.65
+    },
+    {
+      "text": "scrolled",
+      "from": 33,
+      "to": 41,
+      "start": 1.65,
+      "end": 2.17
+    },
+    {
+      "text": "past",
+      "from": 42,
+      "to": 46,
+      "start": 2.17,
+      "end": 2.67
+    },
+    {
+      "text": "Turn",
+      "from": 48,
+      "to": 52,
+      "start": 3.19,
+      "end": 3.25
+    },
+    {
+      "text": "one",
+      "from": 53,
+      "to": 56,
+      "start": 3.25,
+      "end": 3.59
+    },
+    {
+      "text": "idea",
+      "from": 57,
+      "to": 61,
+      "start": 3.59,
+      "end": 3.87
+    },
+    {
+      "text": "into",
+      "from": 62,
+      "to": 66,
+      "start": 3.87,
+      "end": 4.29
+    },
+    {
+      "text": "a",
+      "from": 67,
+      "to": 68,
+      "start": 4.29,
+      "end": 4.49
+    },
+    {
+      "text": "branded",
+      "from": 69,
+      "to": 76,
+      "start": 4.49,
+      "end": 4.89
+    },
+    {
+      "text": "video",
+      "from": 77,
+      "to": 82,
+      "start": 4.89,
+      "end": 5.17
+    },
+    {
+      "text": "that",
+      "from": 83,
+      "to": 87,
+      "start": 5.17,
+      "end": 5.53
+    },
+    {
+      "text": "gets",
+      "from": 88,
+      "to": 92,
+      "start": 5.53,
+      "end": 5.73
+    },
+    {
+      "text": "noticed",
+      "from": 93,
+      "to": 100,
+      "start": 5.73,
+      "end": 6.37
+    },
+    {
+      "text": "Your",
+      "from": 102,
+      "to": 106,
+      "start": 6.81,
+      "end": 6.91
+    },
+    {
+      "text": "colours",
+      "from": 107,
+      "to": 114,
+      "start": 6.91,
+      "end": 7.55
+    },
+    {
+      "text": "Your",
+      "from": 116,
+      "to": 120,
+      "start": 7.55,
+      "end": 7.87
+    },
+    {
+      "text": "message",
+      "from": 121,
+      "to": 128,
+      "start": 7.87,
+      "end": 8.57
+    },
+    {
+      "text": "Your",
+      "from": 130,
+      "to": 134,
+      "start": 8.57,
+      "end": 8.95
+    },
+    {
+      "text": "business",
+      "from": 135,
+      "to": 143,
+      "start": 8.95,
+      "end": 9.73
+    },
+    {
+      "text": "in",
+      "from": 145,
+      "to": 147,
+      "start": 9.73,
+      "end": 10.01
+    },
+    {
+      "text": "motion",
+      "from": 148,
+      "to": 154,
+      "start": 10.01,
+      "end": 10.63
+    },
+    {
+      "text": "Describe",
+      "from": 156,
+      "to": 164,
+      "start": 11.05,
+      "end": 11.41
+    },
+    {
+      "text": "it",
+      "from": 165,
+      "to": 167,
+      "start": 11.41,
+      "end": 11.71
+    },
+    {
+      "text": "Weavemotion",
+      "from": 169,
+      "to": 180,
+      "start": 12.13,
+      "end": 12.65
+    },
+    {
+      "text": "brings",
+      "from": 181,
+      "to": 187,
+      "start": 12.65,
+      "end": 13.01
+    },
+    {
+      "text": "it",
+      "from": 188,
+      "to": 190,
+      "start": 13.01,
+      "end": 13.29
+    },
+    {
+      "text": "to",
+      "from": 191,
+      "to": 193,
+      "start": 13.29,
+      "end": 13.41
+    },
+    {
+      "text": "life",
+      "from": 194,
+      "to": 198,
+      "start": 13.41,
+      "end": 13.87
+    },
+    {
+      "text": "Ready",
+      "from": 200,
+      "to": 205,
+      "start": 14.17,
+      "end": 14.41
+    },
+    {
+      "text": "for",
+      "from": 206,
+      "to": 209,
+      "start": 14.41,
+      "end": 14.61
+    },
+    {
+      "text": "ads",
+      "from": 210,
+      "to": 213,
+      "start": 14.61,
+      "end": 15.15
+    },
+    {
+      "text": "socials",
+      "from": 215,
+      "to": 222,
+      "start": 15.15,
+      "end": 15.89
+    },
+    {
+      "text": "and",
+      "from": 224,
+      "to": 227,
+      "start": 15.89,
+      "end": 16.15
+    },
+    {
+      "text": "your",
+      "from": 228,
+      "to": 232,
+      "start": 16.15,
+      "end": 16.37
+    },
+    {
+      "text": "next",
+      "from": 233,
+      "to": 237,
+      "start": 16.37,
+      "end": 16.61
+    },
+    {
+      "text": "big",
+      "from": 238,
+      "to": 241,
+      "start": 16.61,
+      "end": 16.85
+    },
+    {
+      "text": "launch",
+      "from": 242,
+      "to": 248,
+      "start": 16.85,
+      "end": 17.37
+    },
+    {
+      "text": "Make",
+      "from": 250,
+      "to": 254,
+      "start": 17.71,
+      "end": 17.91
+    },
+    {
+      "text": "your",
+      "from": 255,
+      "to": 259,
+      "start": 17.91,
+      "end": 18.15
+    },
+    {
+      "text": "next",
+      "from": 260,
+      "to": 264,
+      "start": 18.15,
+      "end": 18.39
+    },
+    {
+      "text": "move",
+      "from": 265,
+      "to": 269,
+      "start": 18.39,
+      "end": 18.89
+    },
+    {
+      "text": "Try",
+      "from": 271,
+      "to": 274,
+      "start": 19.25,
+      "end": 19.33
+    },
+    {
+      "text": "it",
+      "from": 275,
+      "to": 277,
+      "start": 19.33,
+      "end": 19.53
+    },
+    {
+      "text": "free",
+      "from": 278,
+      "to": 282,
+      "start": 19.53,
+      "end": 19.75
+    },
+    {
+      "text": "at",
+      "from": 283,
+      "to": 285,
+      "start": 19.75,
+      "end": 20.15
+    },
+    {
+      "text": "weave",
+      "from": 286,
+      "to": 291,
+      "start": 20.15,
+      "end": 20.383333333333333
+    },
+    {
+      "text": "motion",
+      "from": 292,
+      "to": 298,
+      "start": 20.383333333333333,
+      "end": 20.616666666666667
+    },
+    {
+      "text": "dot",
+      "from": 299,
+      "to": 302,
+      "start": 20.616666666666667,
+      "end": 20.85
+    },
+    {
+      "text": "X",
+      "from": 303,
+      "to": 304,
+      "start": 20.85,
+      "end": 21.203333333333333
+    },
+    {
+      "text": "Y",
+      "from": 305,
+      "to": 306,
+      "start": 21.203333333333333,
+      "end": 21.55666666666667
+    },
+    {
+      "text": "Z",
+      "from": 307,
+      "to": 308,
+      "start": 21.55666666666667,
+      "end": 21.91
+    }
+  ],
+  "scenes": [
+    {
+      "title": "01 — Stop the Scroll",
+      "intent": "Interrupt immediately with a memorable dimensional orange pedestal and an assertive headline. Establish the central stage as the visual metaphor for making a business impossible to overlook.",
+      "startWord": 0,
+      "endWord": 7,
+      "onScreenText": "STOP\nTHE SCROLL",
+      "visual": "0.00–3.19s. Start fully composed, never fade from black. Large teal STOP lands at y210; THE SCROLL sits beneath in orange. Centre a genuinely extruded, rounded orange platform spanning roughly 780px, hovering above an ivory floor. A recessed teal underside, inset concentric rim and soft elliptical shadow reveal thickness. Perspective camera pushes in from a low three-quarter angle while the platform rotates 24°. At 'scrolled past', the headline slips upward behind a mask while the platform counter-tilts. A tiny orange beveled cube rises from its centre, catching a sharp rim highlight. Match-cut into its silhouette on the musical pickup.",
+      "sceneImagePrompt": "Portrait 9:16 premium industrial-design studio reference, seamless warm ivory #F7F3E9 cyclorama, dramatic low three-quarter perspective, broad floating sculptural orange #F56935 rounded pedestal occupying the lower middle, deep teal recessed underside, delicately beveled glossy edges, soft grounded elliptical shadow, tiny orange cube poised above the centre, warm upper-left softbox, crisp rim highlights, tactile lacquer and satin textures, generous clean upper negative space, cinematic product photography.",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 3.19
+    },
+    {
+      "title": "02 — One Idea Becomes a Brand",
+      "intent": "Make the transformation from a miniature idea into a premium dimensional presentation the signature visual payoff.",
+      "startWord": 8,
+      "endWord": 17,
+      "onScreenText": "ONE IDEA\n→\nYOUR BRAND\nIN MOTION",
+      "visual": "3.19–6.81s. Match the cube's position into a wider elevated composition. ONE IDEA appears above it as two tightly aligned DOM words. The cube anticipates with a 6% compression, rotates 90° and blooms into nested orange cylinders, a teal torus, ivory beveled capsule and miniature blue sphere. Separate meshes rise sequentially from a shared origin with restrained spring overshoot. Camera arcs 38° around the expanding sculpture, exposing real occlusion and moving highlights. On 'branded video', ONE IDEA splits along a horizontal mask and resolves into YOUR BRAND / IN MOTION. At 'noticed', six deterministic blue and orange dots radiate briefly, then settle into the outer ring.",
+      "sceneImagePrompt": "Portrait 9:16 cinematic luxury object-design reference in a seamless ivory photographic studio, a dimensional sculptural assembly centred below mid-height, layered saturated orange circular plinths, floating deep teal torus, smooth ivory capsule, small electric-blue sphere and a glossy beveled cube, elevated three-quarter view revealing concentric construction, precise material transitions, warm side lighting, luminous edge reflections, subtle contact shadows, rich tactile surfaces, open upper third.",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 3.62
+    },
+    {
+      "title": "03 — Your Business, Centre Stage",
+      "intent": "Express brand ownership through colour, messaging and movement, while presenting one coherent sculpture rather than unrelated decorative objects.",
+      "startWord": 18,
+      "endWord": 25,
+      "onScreenText": "YOUR COLOURS.\nYOUR MESSAGE.\nYOUR BUSINESS,\nCENTRE STAGE.",
+      "visual": "6.81–11.05s. Match the outer torus into a more frontal camera angle. On 'Your colours', three thick physical colour bands rotate into alignment around the pedestal; the upper headline reveals in teal with an orange full stop. On 'Your message', the bands separate vertically and a rounded ivory product tile rises between them; replace the headline through a clean vertical mask. On 'Your business', camera descends and pushes toward the stage, revealing the final two-line YOUR BUSINESS, / CENTRE STAGE. Centre the orange hero beneath the headline with its teal ring framing the product silhouette. At 'in motion', the ring completes a measured quarter-turn and sweeps across the lens for the transition.",
+      "sceneImagePrompt": "Portrait 9:16 high-end editorial product studio, spacious warm ivory cyclorama with subtle floor curvature, monumental central stack of rounded orange lacquer plinths, deep teal circular band, narrow electric-blue accent ring, ivory ceramic product-like rounded rectangle standing vertically at centre, near-frontal perspective with visible top surfaces, sophisticated asymmetric softbox reflections, sculpted shadows and clean upper negative space, elegant minimal art direction.",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 4.24
+    },
+    {
+      "title": "04 — Describe It. Bring It to Life.",
+      "intent": "Demonstrate the simplicity of the creative input and reveal Weavemotion as the mechanism behind the finished campaigns.",
+      "startWord": 26,
+      "endWord": 32,
+      "onScreenText": "DESCRIBE IT.\nWEAVEMOTION\nBRINGS IT TO LIFE.",
+      "visual": "11.05–14.17s. The ring wipe reveals an elevated, almost top-down view of the compact central stage. DESCRIBE IT. enters through a short expanding underline. A narrow physical orange block rises, unfolds into a portrait slab and separates into four thin rounded card meshes. At 'Weavemotion', show the supplied logo at original aspect ratio alongside a restrained DOM brand line, never emboss or distort it. Camera eases downward as the cards turn from edge-on to reveal glimpses of the supplied campaign textures. At 'life', the four cards spring outward onto a shared elliptical orbit, with four tiny blue markers tracing their initial positions. Resolve into the next perspective without a hard reset.",
+      "sceneImagePrompt": "Vertical 9:16 premium creative-studio reference, warm ivory infinity floor, elevated view of a compact orange circular display with four slender ivory portrait-format slabs fanned above it, polished deep teal inner ring and precise blue pin accents, soft warm overhead key, long delicate contact shadows, realistic beveled thickness, elegant radial composition with restrained dimensional depth, clear surrounding space and cinematic material detail.",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 3.12
+    },
+    {
+      "title": "05 — Campaigns in Orbit",
+      "intent": "Show genuine supplied campaign examples as tangible creative proof across four distinct business categories, keeping Weavemotion unmistakably the advertised brand.",
+      "startWord": 33,
+      "endWord": 41,
+      "onScreenText": "ADS.\nSOCIALS.\nYOUR NEXT BIG LAUNCH.",
+      "visual": "14.17–17.71s. Map the four original portraits uncropped onto real beveled card meshes with thin ivory backs and correct aspect ratios. Gym and skincare lead the foreground arc at 'ads'; delivery and audio rotate forward at 'socials'. Maintain readable front-facing moments with restrained yaw; use real perspective, depth testing and shadows. Counter-orbit the camera 18° against the carousel so the central orange pedestal remains anchored. Swap concise upper DOM headings on the narration beats. At 'big launch', fan all four campaigns around the stage in a balanced shallow arc, foreground cards approximately 320px wide. Lift the centre ring on the musical accent, then let the cards pivot edge-on toward a single orange line.",
+      "sceneImagePrompt": "Portrait 9:16 cinematic product-display studio, warm ivory cyclorama, sculptural orange pedestal centred beneath four floating dimensional portrait panels arranged in a shallow elliptical arc. Panel imagery evokes charcoal and orange fitness equipment, rich purple illustrated skincare portrait with gold earrings, navy parcel delivery photography and midnight-blue audio equipment with cyan glow. Substantial ivory edges, realistic depth, warm directional light and subtle floor shadows, premium campaign showcase.",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 3.54
+    },
+    {
+      "title": "06 — Make Your Next Move",
+      "intent": "Convert the presentation into a clear, confidently branded free-trial invitation with an extended, readable closing hold.",
+      "startWord": 42,
+      "endWord": 55,
+      "onScreenText": "MAKE YOUR\nNEXT MOVE.\n\nTRY IT FREE\nweavemotion.xyz",
+      "visual": "17.71–27.00s. The edge-on cards converge into the pedestal's orange rim. MAKE YOUR / NEXT MOVE. rises above the stage; the camera makes one decisive frontal push. At 19.25s replace it with bold teal TRY IT FREE on a rounded orange DOM panel, then reveal weavemotion.xyz by 20.15s. Place the supplied undistorted logo above the CTA. Keep the complete lockup fixed and unobstructed through 27s, with all text inside the safe bounds. Below it, the physical orange pedestal, teal ring and miniature cube continue a restrained 10° orbit and gentle frame-driven hover. After Roger finishes at 21.91s, hold for 5.09s with soft moving highlights, no additional words or cuts. Fade owned music over the final 1.25s.",
+      "sceneImagePrompt": "Portrait 9:16 luxury brand closing composition, immaculate warm ivory seamless studio, broad softly rounded orange lacquer pedestal occupying the lower third, slender deep teal torus hovering above it with a miniature beveled orange cube at the centre, restrained electric-blue edge detail, balanced frontal perspective, warm softbox illumination and elegant floor shadow, crisp realistic specular reflections, expansive uncluttered ivory upper and middle space, premium minimalist product photography.",
+      "animate": false,
+      "animationPrompt": null,
+      "durationSeconds": 9.29
+    }
+  ],
+  "narrationFile": "assets/narration.m4a",
+  "references": [
+    {
+      "id": "brand",
+      "name": "Weavemotion logo",
+      "description": "Primary brand mark. Preserve the original proportions.",
+      "file": "assets/ref-brand.webp",
+      "assetPath": "assets/ref-brand.webp"
+    },
+    {
+      "id": "gym",
+      "name": "Charlie’s Gym",
+      "description": "Portrait example showing a gym promotion. Use as supporting creative proof.",
+      "file": "assets/ref-gym.webp",
+      "assetPath": "assets/ref-gym.webp"
+    },
+    {
+      "id": "skincare",
+      "name": "GlowUp Skincare",
+      "description": "Portrait skincare campaign example. Use as supporting creative proof.",
+      "file": "assets/ref-skincare.webp",
+      "assetPath": "assets/ref-skincare.webp"
+    },
+    {
+      "id": "delivery",
+      "name": "SwiftHaul",
+      "description": "Portrait delivery campaign example. Use as supporting creative proof.",
+      "file": "assets/ref-delivery.webp",
+      "assetPath": "assets/ref-delivery.webp"
+    },
+    {
+      "id": "aurasound",
+      "name": "AuraSound",
+      "description": "Portrait music brand example. Use as supporting creative proof.",
+      "file": "assets/ref-aurasound.webp",
+      "assetPath": "assets/ref-aurasound.webp"
+    }
+  ]
+}
