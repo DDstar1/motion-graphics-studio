@@ -244,6 +244,7 @@
 }
 .filter-toolbar:has(.project-filter-tabs) {
   padding-inline: clamp(12px, 2vw, 24px);
+  border-radius: 14px;
 }
 .studio-banner-art {
   width: 280px;
