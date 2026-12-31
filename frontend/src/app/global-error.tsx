@@ -12,15 +12,17 @@ export default function GlobalError({
   useEffect(() => {
     console.error("[GlobalError]", error);
   }, [error]);
+  const needsReload = /ChunkLoadError|Loading chunk|Failed to load chunk|Failed to fetch dynamically imported module/i
+    .test(`${error.name} ${error.message}`);
 
   return (
     <html lang="en">
       <body>
         <main>
           <h1>Something went wrong</h1>
-          <p>We couldn&apos;t load this page. Please try again.</p>
-          <button type="button" onClick={reset}>
-            Try again
+          <p>{needsReload ? "The page couldn't finish loading. Reload it to try again." : "We couldn't load this page. Please try again."}</p>
+          <button type="button" onClick={() => needsReload ? window.location.reload() : reset()}>
+            {needsReload ? "Reload page" : "Try again"}
           </button>
         </main>
       </body>

@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    return [{
+      source: "/_next/static/:path*",
+      // Stream application bundles through nginx instead of its temporary-file buffer.
+      headers: [{ key: "X-Accel-Buffering", value: "no" }],
+    }];
+  },
   ...(process.env.MOTIONWEAVE_DOCKER_BUILD === "true" || process.env.CLIPWEAVE_DOCKER_BUILD === "true" ? { output: "standalone" as const, cacheMaxMemorySize: 0 } : {}),
   serverExternalPackages: ["ffmpeg-static"],
   outputFileTracingIncludes: {
