@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async headers() {
     return [{
-      source: "/_next/static/:path*",
-      // Stream application bundles through nginx instead of its temporary-file buffer.
+      source: "/:path*",
+      // Stream bundles, public media and App Router responses through nginx.
       headers: [{ key: "X-Accel-Buffering", value: "no" }],
     }];
   },
