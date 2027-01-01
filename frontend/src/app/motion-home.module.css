@@ -1113,6 +1113,98 @@
   scrollbar-width: none;
   padding: 5px 0 12px;
 }
+@media (min-width: 701px) {
+  .carouselTrack {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: 190px;
+    gap: 18px;
+    overflow: hidden;
+    padding: 5px 0 18px;
+  }
+  .carouselSlide {
+    width: auto;
+    min-width: 0;
+    animation-duration: 8s;
+    animation-iteration-count: infinite;
+    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+  }
+  .carouselSlide:nth-child(1) {
+    grid-column: span 6;
+    grid-row: span 2;
+    animation-name: bentoFromLeft;
+  }
+  .carouselSlide:nth-child(2) {
+    grid-column: span 3;
+    grid-row: span 2;
+    animation-name: bentoFromUp;
+    animation-delay: -1.4s;
+  }
+  .carouselSlide:nth-child(3) {
+    grid-column: span 3;
+    grid-row: span 2;
+    animation-name: bentoFromRight;
+    animation-delay: -2.6s;
+  }
+  .carouselSlide:nth-child(4) {
+    grid-column: span 3;
+    grid-row: span 2;
+    animation-name: bentoFromDown;
+    animation-delay: -3.8s;
+  }
+  .carouselSlide:nth-child(5) {
+    grid-column: span 3;
+    grid-row: span 2;
+    animation-name: bentoFromLeft;
+    animation-delay: -4.7s;
+  }
+  .carouselSlide:nth-child(6) {
+    grid-column: span 6;
+    grid-row: span 2;
+    animation-name: bentoFromRight;
+    animation-delay: -5.6s;
+  }
+  .carouselSlide:nth-child(7),
+  .carouselSlide:nth-child(8) {
+    grid-column: span 3;
+    grid-row: span 2;
+  }
+  .carouselSlide:nth-child(7) {
+    animation-name: bentoFromUp;
+    animation-delay: -6.4s;
+  }
+  .carouselSlide:nth-child(8) {
+    animation-name: bentoFromDown;
+    animation-delay: -7.2s;
+  }
+  .carouselSlide .projectMedia {
+    height: 100%;
+  }
+  .carouselSlide video {
+    height: 100%;
+    width: 100%;
+  }
+  .carouselSlide:hover {
+    animation-play-state: paused;
+    z-index: 2;
+  }
+}
+@keyframes bentoFromLeft {
+  0%, 100% { transform: translate3d(-12px, 4px, 0); opacity: .82; }
+  42%, 72% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes bentoFromRight {
+  0%, 100% { transform: translate3d(12px, -4px, 0); opacity: .82; }
+  42%, 72% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes bentoFromUp {
+  0%, 100% { transform: translate3d(0, -12px, 0); opacity: .82; }
+  42%, 72% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes bentoFromDown {
+  0%, 100% { transform: translate3d(0, 12px, 0); opacity: .82; }
+  42%, 72% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
 .carouselTrack::-webkit-scrollbar {
   display: none;
 }
@@ -1205,6 +1297,9 @@
   .carouselControls {
     gap: 12px;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carouselSlide { animation: none; }
 }
 
 /* Small, deliberate motion studies carry the studio identity beyond the hero. */

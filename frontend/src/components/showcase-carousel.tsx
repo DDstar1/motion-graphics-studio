@@ -117,9 +117,10 @@ export default function ShowcaseCarousel() {
       const delta = previous ? Math.min(64, now - previous) : 0;
       previous = now;
       const viewport = track.current;
+      const desktopBento = window.matchMedia("(min-width: 701px)").matches;
       const focused = root.current?.contains(document.activeElement) && !(document.activeElement as HTMLElement)?.hasAttribute("data-auto-control");
       if (viewport && (pointerDown.current || now < manualUntil.current)) position.current = viewport.scrollLeft;
-      else if (viewport && !adjustment.current && !frameState.current.paused && !frameState.current.reduced
+      else if (viewport && !desktopBento && !adjustment.current && !frameState.current.paused && !frameState.current.reduced
           && visible.current && !document.hidden && !hovering.current && !focused
           && !videos.current.some(video => video && !video.paused && !video.ended)) {
         // Fractional accumulation keeps a consistent 40px/s on both low- and high-refresh screens.
