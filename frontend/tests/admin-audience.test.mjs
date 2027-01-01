@@ -130,7 +130,7 @@ test("activity rejects identity injection and deduplicates page changes into one
   assert.ok([...objects.keys()].every((key) => !key.includes(input.visitor)));
 });
 
-test("audience separates shared accounts from motion activity and excludes private project contents", async () => {
+test("audience returns only Weavemotion users and operations, including visit-only and planning-only users", async () => {
   const tableData = {
     comfyTR_custom_users: [
       {
@@ -140,6 +140,8 @@ test("audience separates shared accounts from motion activity and excludes priva
         created_at: "2026-01-01",
       },
       { id: "b", email: "two@example.com", created_at: "2026-02-01" },
+      { id: "c", email: "visitor@example.com", created_at: "2026-02-02" },
+      { id: "d", email: "planner@example.com", created_at: "2026-02-03" },
     ],
     comfyTR_projects: [
       {
@@ -172,6 +174,22 @@ test("audience separates shared accounts from motion activity and excludes priva
       {
         id: "u2",
         owner_id: "b",
+        project_id: "other",
+        action: "motion-plan",
+        status: "completed",
+        created_at: new Date().toISOString(),
+      },
+      {
+        id: "u3",
+        owner_id: "d",
+        project_id: null,
+        action: "motion-brief",
+        status: "completed",
+        created_at: new Date().toISOString(),
+      },
+      {
+        id: "u4",
+        owner_id: "a",
         project_id: "other",
         action: "trade-analysis",
         status: "completed",
@@ -223,7 +241,7 @@ test("audience separates shared accounts from motion activity and excludes priva
     "./admin.ts": { adminClient: () => db },
     "./site-activity.ts": {
       siteAudience: async () => ({
-        lastSeen: {},
+        lastSeen: { c: new Date().toISOString() },
         visitors: 0,
         visits: 0,
         daily: [],
@@ -234,11 +252,65 @@ test("audience separates shared accounts from motion activity and excludes priva
     },
   });
   const data = await mod.loadAdminAudience(30);
-  assert.equal(data.totals.accounts, 2);
-  assert.equal(data.totals.activeAccounts, 1);
+  assert.equal(data.totals.accounts, 3);
+  assert.equal(data.totals.activeAccounts, 3);
   assert.equal(data.totals.completed, 1);
-  assert.equal(data.generations.length, 2);
-  assert.equal(data.accounts.find((x) => x.id === "b").hasActivity, false);
+  assert.equal(data.generations.length, 3);
+  assert.equal(
+    data.accounts.find((x) => x.id === "b"),
+    undefined,
+  );
+  assert.deepEqual(data.accounts.map((x) => x.id).sort(), ["a", "c", "d"]);
+  assert.ok(data.generations.every((x) => !["u2", "u4"].includes(x.id)));
+  assert.equal(data.totals.creators, 2);
   assert.equal(data.accounts.find((x) => x.id === "a").balanceCents, 345);
   assert.equal(data.partial, false);
+});
+
+test("account details reject other-app users and never return shared sign-in activity", async () => {
+  const own = "10000000-0000-4000-8000-000000000001";
+  const other = "20000000-0000-4000-8000-000000000002";
+  let lookups = 0;
+  const mod = loadAudioModule("../../app/api/admin/accounts/[id]/route.ts", {
+    "@/lib/server/admin-access": {
+      isWeavemotionAdmin: async () => true,
+      privateAdminResponse: (body, status = 200) =>
+        Response.json(body, { status }),
+    },
+    "@/lib/server/admin-audience": {
+      adminAudience: async () => ({ accounts: [{ id: own }] }),
+    },
+    "@/lib/server/admin": {
+      adminClient: () => ({
+        auth: {
+          admin: {
+            getUserById: async (id) => {
+              lookups++;
+              assert.equal(id, own);
+              return {
+                data: {
+                  user: {
+                    email_confirmed_at: "today",
+                    last_sign_in_at: "other-app-signin",
+                  },
+                },
+                error: null,
+              };
+            },
+          },
+        },
+      }),
+    },
+  });
+  assert.equal(
+    (await mod.GET(request(), { params: Promise.resolve({ id: other }) }))
+      .status,
+    404,
+  );
+  assert.equal(lookups, 0);
+  const response = await mod.GET(request(), {
+    params: Promise.resolve({ id: own }),
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { confirmed: true });
 });

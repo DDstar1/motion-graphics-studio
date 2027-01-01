@@ -3,6 +3,7 @@ import {
   privateAdminResponse,
 } from "@/lib/server/admin-access";
 import { adminClient } from "@/lib/server/admin";
+import { adminAudience } from "@/lib/server/admin-audience";
 export const runtime = "nodejs";
 export async function GET(
   request: Request,
@@ -16,12 +17,14 @@ export async function GET(
   )
     return privateAdminResponse({ error: "Not found" }, 404);
   try {
+    const audience = await adminAudience(30);
+    if (!audience.accounts.some((account) => account.id === id))
+      return privateAdminResponse({ error: "Not found" }, 404);
     const { data, error } = await adminClient().auth.admin.getUserById(id);
     if (error || !data.user)
       return privateAdminResponse({ error: "Not found" }, 404);
     return privateAdminResponse({
       confirmed: Boolean(data.user.email_confirmed_at),
-      lastSignInAt: data.user.last_sign_in_at ?? null,
     });
   } catch {
     return privateAdminResponse(

@@ -93,7 +93,7 @@ export async function loadAdminAudience(days: number): Promise<AudienceData> {
   const motionUsage = usage.data.filter(
     (row) =>
       titles.has(str(row, "project_id")) ||
-      /^motion[_-]/.test(str(row, "action")),
+      (!str(row, "project_id") && /^motion[_-]/.test(str(row, "action"))),
   );
   const creators = new Set(
     [...versions.data, ...motionUsage].map((row) => str(row, "owner_id")),
@@ -127,6 +127,9 @@ export async function loadAdminAudience(days: number): Promise<AudienceData> {
           projectCount > 0 || creators.has(id) || Boolean(traffic.lastSeen[id]),
       };
     })
+    // Enforce application scope on the server, before returning any profiles
+    // or balances. Shared-auth registration alone is not Weavemotion membership.
+    .filter((account) => account.hasActivity)
     .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt));
   const cutoff = Date.now() - days * 86400000;
   const generations: AudienceGeneration[] = [

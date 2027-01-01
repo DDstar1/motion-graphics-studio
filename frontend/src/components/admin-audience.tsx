@@ -49,13 +49,11 @@ export function AdminAudience() {
     [error, setError] = useState("");
   const [tab, setTab] = useState<Tab>("overview");
   const [search, setSearch] = useState(""),
-    [scope, setScope] = useState("all"),
     [status, setStatus] = useState("all"),
     [page, setPage] = useState(0);
   const [selected, setSelected] = useState<AudienceAccount | null>(null);
   const [detail, setDetail] = useState<{
       confirmed: boolean;
-      lastSignInAt: string | null;
     } | null>(null),
     [detailError, setDetailError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -106,14 +104,12 @@ export function AdminAudience() {
     setTab(value);
     setPage(0);
     setSearch("");
-    setScope("all");
     setStatus("all");
   };
   const query = search.trim().toLowerCase();
   const accounts = (data?.accounts ?? []).filter(
     (row) =>
       (!query || `${row.name} ${row.email}`.toLowerCase().includes(query)) &&
-      (scope !== "motion" || row.hasActivity) &&
       (status === "all" ||
         (status === "generated" ? row.videos > 0 : row.videos === 0)),
   );
@@ -169,7 +165,7 @@ export function AdminAudience() {
         <div>
           <p className={styles.eyebrow}>Owner workspace</p>
           <h1>People & activity</h1>
-          <p>See who is joining, creating and coming back.</p>
+          <p>See who is using Weavemotion, creating and coming back.</p>
         </div>
         <div className={styles.actions}>
           <label>
@@ -253,9 +249,9 @@ export function AdminAudience() {
                 />
                 <Metric
                   icon={<Users size={19} />}
-                  label="Registered accounts"
+                  label="Weavemotion users"
                   value={data.totals.accounts}
-                  note={`${data.totals.activeAccounts} with known Weavemotion activity · all time`}
+                  note="With a recorded Weavemotion visit, project or generation · all time"
                 />
                 <Metric
                   icon={<Video size={19} />}
@@ -320,20 +316,19 @@ export function AdminAudience() {
                   </button>
                 </section>
                 <section className={styles.panel}>
-                  <h2>Account coverage</h2>
+                  <h2>Your Weavemotion audience</h2>
                   <p>
-                    Older accounts share a login system with other apps. Their
-                    original signup website was not recorded.
+                    Only people with a Weavemotion project, generation or
+                    verified website visit appear here.
                   </p>
                   <p className={styles.note}>
-                    Use “Weavemotion activity” in Accounts to see people with a
-                    motion project, generation or verified site visit. Account
-                    and video totals cover all recorded time.
+                    Anonymous visitors appear in website activity. Accounts with
+                    no recorded Weavemotion activity are excluded. User and
+                    video totals cover all recorded time.
                   </p>
                   <button
                     onClick={() => {
                       changeTab("accounts");
-                      setScope("motion");
                     }}
                   >
                     Explore Weavemotion accounts <ArrowUpRight size={15} />
@@ -364,17 +359,6 @@ export function AdminAudience() {
                 </label>
                 {tab === "accounts" && (
                   <>
-                    <select
-                      aria-label="Account scope"
-                      value={scope}
-                      onChange={(event) => {
-                        setScope(event.target.value);
-                        setPage(0);
-                      }}
-                    >
-                      <option value="all">All shared accounts</option>
-                      <option value="motion">Weavemotion activity</option>
-                    </select>
                     <select
                       aria-label="Account generation filter"
                       value={status}
@@ -412,15 +396,15 @@ export function AdminAudience() {
               {tab === "accounts" && (
                 <>
                   <p className={styles.note}>
-                    Shared account registrations, with Weavemotion project and
-                    video counts. Select an account for details.
+                    Weavemotion users and their project and video counts. Select
+                    an account for details.
                   </p>
                   <div className={styles.tableScroll}>
                     <table>
                       <thead>
                         <tr>
                           <th>Account</th>
-                          <th>Registered</th>
+                          <th>Account created</th>
                           <th>Provider</th>
                           <th>Projects / videos</th>
                           <th>Balance</th>
@@ -587,7 +571,7 @@ export function AdminAudience() {
               <dl>
                 <dt>Account ID</dt>
                 <dd>{selected.id}</dd>
-                <dt>Registered</dt>
+                <dt>Account created</dt>
                 <dd>{date(selected.registeredAt)}</dd>
                 <dt>Provider</dt>
                 <dd>{selected.provider}</dd>
@@ -595,8 +579,7 @@ export function AdminAudience() {
                 <dd>
                   {detail ? (detail.confirmed ? "Yes" : "No") : "Loading…"}
                 </dd>
-                <dt>Last account sign-in</dt>
-                <dd>{detail ? date(detail.lastSignInAt) : "Loading…"}</dd>
+
                 <dt>Wallet balance</dt>
                 <dd>{dollars(selected.balanceCents)}</dd>
                 <dt>Motion projects</dt>
@@ -610,8 +593,8 @@ export function AdminAudience() {
               </dl>
               {detailError && <p role="alert">{detailError}</p>}
               <p className={styles.note}>
-                Account sign-in history covers the shared login system. No
-                password or sign-in tokens are exposed here.
+                Activity shown here belongs to Weavemotion. Passwords and
+                sign-in tokens are never exposed here.
               </p>
             </dialog>
           )}

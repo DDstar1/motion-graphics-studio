@@ -9,15 +9,16 @@ Browser metadata, claimed roles and unverified JWT contents cannot grant access.
 Signed-out visitors and other accounts receive 404 responses. All admin JSON is private/no-store.
 
 The dashboard contains:
-- Overview: estimated website browsers/sessions, shared registrations, known Weavemotion accounts, creators and completed video counts.
-- Accounts: name/email search, Weavemotion activity and video filters, registration/provider, wallet balance, project/video counts, and account detail with confirmation and last sign-in.
+- Overview: estimated website browsers/sessions, Weavemotion users, creators and completed video counts.
+- Accounts: name/email search, video filters, account creation/provider, wallet balance, project/video counts, and account detail with confirmation and last Weavemotion visit.
 - Generations: motion video versions and recorded motion AI operations, with status, provider/model, project and time.
 - Visits: latest 50 sessions within the reporting period, including anonymous vs authenticated, page category, device category and referrer hostname.
 
 Account/project/video totals cover all recorded history. Traffic and generation tables use the selected 7/30/90-day period.
-The Supabase account system is shared with other applications: historical signup origin was not recorded.
-An account with a motion project/generation or verified site visit is marked as having known Weavemotion activity.
-Do not present all shared registrations as Weavemotion conversions.
+The dashboard is strictly scoped to Weavemotion. An account qualifies only through a motion project, a recorded Weavemotion generation, or a verified visit in this site's private activity store. Shared-auth registration alone does not qualify.
+The API filters profiles and balances before returning data; there is no all-app account mode in the UI. Account detail requests also verify membership and return 404 for unrelated accounts. Global Auth last-sign-in activity is not returned because it can originate in another app.
+Generation rows linked to a non-Weavemotion project are excluded even if their action name starts with `motion`. Unattached operations qualify only through the Weavemotion `motion_` / `motion-` action namespace.
+The “Account created” date is the underlying account's creation date, not an inferred Weavemotion signup date. Older accounts without recorded Weavemotion activity remain excluded; anonymous visitors are shown only in website traffic.
 Existing provider operation logs may be incomplete; version rows remain the source for completed video counts.
 Snapshots cache for 30 seconds. Query/listing limits are surfaced as partial coverage rather than silently reported as totals.
 
@@ -82,7 +83,7 @@ Adding comparison exports does not enable experimental 3D generation for users.
 ## Validation
 
 - Production build and targeted ESLint passed. The signed-out access regression suite passed all 16 desktop/mobile tests. Its header fixtures use an explicit string map because Next also type-checks E2E files during production builds.
-- Five unit tests cover verified-owner access, private response caching, session deduplication, payload/identity validation, shared-account scoping, safe OAuth returns and excluded analytics routes.
+- Six unit tests cover verified-owner access, private response caching, session deduplication, payload/identity validation, strict Weavemotion account and operation scoping, unrelated-account detail rejection, safe OAuth returns and excluded analytics routes.
 - Real service-side read confirmed existing account/project/version schema and counts without exposing private prompts or source code.
 - Local production API checks confirmed missing/invalid bearer tokens get 404 for every new admin endpoint; collector origin/schema validation and privacy opt-out passed.
 - A temporary collector record was written and removed. Both anonymous Storage download and public-object access were denied by the live private bucket.
