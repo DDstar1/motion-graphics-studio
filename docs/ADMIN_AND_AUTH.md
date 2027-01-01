@@ -81,7 +81,7 @@ Adding comparison exports does not enable experimental 3D generation for users.
 
 ## Validation
 
-- Production build and targeted ESLint passed.
+- Production build and targeted ESLint passed. The signed-out access regression suite passed all 16 desktop/mobile tests. Its header fixtures use an explicit string map because Next also type-checks E2E files during production builds.
 - Five unit tests cover verified-owner access, private response caching, session deduplication, payload/identity validation, shared-account scoping, safe OAuth returns and excluded analytics routes.
 - Real service-side read confirmed existing account/project/version schema and counts without exposing private prompts or source code.
 - Local production API checks confirmed missing/invalid bearer tokens get 404 for every new admin endpoint; collector origin/schema validation and privacy opt-out passed.
