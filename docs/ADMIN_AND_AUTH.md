@@ -1,0 +1,91 @@
+# Weavemotion owner dashboard, showcase and Google login
+
+## Owner dashboard
+
+Sign in to Weavemotion, then open `/admin` (also linked from the owner’s Studio account settings).
+The API verifies the current Supabase Auth user with `getUser` on every request.
+It permits only the confirmed owner email already used by `comfyTR_admin_records`.
+Browser metadata, claimed roles and unverified JWT contents cannot grant access.
+Signed-out visitors and other accounts receive 404 responses. All admin JSON is private/no-store.
+
+The dashboard contains:
+- Overview: estimated website browsers/sessions, shared registrations, known Weavemotion accounts, creators and completed video counts.
+- Accounts: name/email search, Weavemotion activity and video filters, registration/provider, wallet balance, project/video counts, and account detail with confirmation and last sign-in.
+- Generations: motion video versions and recorded motion AI operations, with status, provider/model, project and time.
+- Visits: latest 50 sessions within the reporting period, including anonymous vs authenticated, page category, device category and referrer hostname.
+
+Account/project/video totals cover all recorded history. Traffic and generation tables use the selected 7/30/90-day period.
+The Supabase account system is shared with other applications: historical signup origin was not recorded.
+An account with a motion project/generation or verified site visit is marked as having known Weavemotion activity.
+Do not present all shared registrations as Weavemotion conversions.
+Existing provider operation logs may be incomplete; version rows remain the source for completed video counts.
+Snapshots cache for 30 seconds. Query/listing limits are surfaced as partial coverage rather than silently reported as totals.
+
+### Visitor storage and privacy
+
+Anonymous visits cannot be reconstructed retroactively. First-party tracking begins with this deployment.
+A browser gets a random local visitor ID and a 30-minute idle session ID; daily storage keys deduplicate refreshes and route changes.
+Only a SHA-256 browser identifier, session timing, last page category, coarse device, referrer hostname and optional verified account ID are stored.
+No raw IP, full user agent, project URL/ID, query string, fragment, prompt, form values, passwords or tokens are retained in analytics.
+Do Not Track / Global Privacy Control and known crawlers are excluded. Blocking tracking or storage reduces coverage.
+These are browser estimates, not unique individual people. A session spanning midnight is counted on each day.
+
+**Never put visitor/account records in the public R2 media bucket.**
+Records use the dedicated **private** Supabase Storage bucket `weavemotion-site-activity`.
+This production bucket has already been provisioned. For another deployment, run:
+
+```sh
+cd frontend
+node scripts/setup-site-activity.mjs
+```
+
+Use the existing Supabase URL + server service-key variables. No additional environment secret, SQL migration or public bucket policy is needed.
+Only service-side admin/collector code reads or writes this bucket. Anonymous/authenticated browser clients have no storage policies for it.
+Public collector POSTs are same-origin, size/schema validated, bounded by an in-memory abuse limit, and accept account IDs only from verified authentication.
+Visitor failure is non-blocking for the website; the admin dashboard explicitly reports traffic unavailability.
+
+The dashboard is read-only: it does not expose credentials, impersonate users, alter balances or delete accounts.
+Advanced legacy admin screens lacked their API endpoints and are no longer advertised in the primary navigation.
+
+## Google login: shared Supabase redirect configuration
+
+Google now returns to `/auth/callback` using PKCE. The callback exchanges the one-time code, removes grants from browser history and returns to a validated internal Studio/admin path.
+Arbitrary destinations and query strings are discarded. Password-recovery/email-confirmation auto-detection remains enabled on their existing routes.
+
+The reported return to `www.stratvault.xyz` suggests the shared Auth deployment is falling back to its configured Site URL.
+An application callback cannot override a Supabase redirect allowlist rejection.
+In Supabase **Authentication → URL Configuration → Redirect URLs**, append:
+
+```
+https://weavemotion.xyz/**
+https://www.weavemotion.xyz/**
+```
+
+Preserve existing redirect entries and the Site URL for the other applications.
+The wildcard covers this app’s OAuth callback, signup confirmation and password-reset paths.
+Narrower exact per-route entries are possible if every existing email return path is included.
+Production code does not require a Supabase management token; this dashboard setting requires project-settings access.
+After updating the list, start a fresh Google sign-in from Weavemotion. Do not reuse or paste token-bearing callback links.
+Google’s own OAuth authorized callback remains the Supabase `/auth/v1/callback` address; it is separate from this app return URL.
+
+## Showcase
+
+The three latest owned exports were copied to public `videos/showcase/` objects:
+- `weavemotion-centre-stage.mp4` — Claude 3D comparison export.
+- `weavemotion-make-your-move.mp4` — Astra 6.3 3D comparison export.
+- `tailor-seasonal-offer.mp4` — seasonal tailor ad with MiniMax backgrounds.
+
+Posters live in `frontend/public/landing/motion/`. No new media was generated or billed.
+The existing continuous carousel, portrait layout, reduced-motion preference and single-video playback behavior are preserved.
+Adding comparison exports does not enable experimental 3D generation for users.
+
+## Validation
+
+- Production build and targeted ESLint passed.
+- Five unit tests cover verified-owner access, private response caching, session deduplication, payload/identity validation, shared-account scoping, safe OAuth returns and excluded analytics routes.
+- Real service-side read confirmed existing account/project/version schema and counts without exposing private prompts or source code.
+- Local production API checks confirmed missing/invalid bearer tokens get 404 for every new admin endpoint; collector origin/schema validation and privacy opt-out passed.
+- A temporary collector record was written and removed. Both anonymous Storage download and public-object access were denied by the live private bucket.
+- Browser fixtures exercised actual components at 1440px and 390px: filters, account details, activity, no page overflow, denied access without private-data requests, callback success/failure, eight showcase items, manual navigation and exclusive playback.
+- All three public showcase MP4s returned valid HTTP 206 byte ranges. Posters were extracted from their existing exports.
+- Full Google OAuth sign-in still requires the project redirect configuration above and a fresh user sign-in; a mocked callback is not an end-to-end Google login verification.

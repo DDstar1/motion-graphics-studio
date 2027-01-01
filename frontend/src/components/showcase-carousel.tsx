@@ -33,6 +33,9 @@ const projects = [
     category: "Bring your product to life",
     file: "aurasound",
   },
+  { name: "Weavemotion — Centre Stage", category: "Put your brand in the spotlight", file: "weavemotion-centre-stage" },
+  { name: "Weavemotion — Make Your Move", category: "Turn an idea into a campaign", file: "weavemotion-make-your-move" },
+  { name: "Seasonal Suit Offer", category: "Promote a seasonal offer", file: "tailor-seasonal-offer" },
 ];
 const motionQuery = "(prefers-reduced-motion: reduce)";
 function subscribeMotion(callback: () => void) {

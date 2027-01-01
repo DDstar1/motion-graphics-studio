@@ -15,6 +15,16 @@ test.describe('signed-out visitors', () => {
     expect((await request.get('/api/admin/access', { headers: { Authorization: 'Bearer invalid' } })).status()).toBe(404);
   });
 
+  for (const path of ['/api/admin/audience', '/api/admin/accounts/00000000-0000-4000-8000-000000000000']) {
+    test(`${path} does not disclose account data without owner authentication`, async ({ request }) => {
+      for (const headers of [{}, { Authorization: 'Bearer invalid' }]) {
+        const response = await request.get(path, { headers });
+        expect(response.status()).toBe(404);
+        expect(response.headers()['cache-control']).toContain('no-store');
+      }
+    });
+  }
+
   for (const path of ['/studio', '/studio/projects/00000000-0000-0000-0000-000000000000']) {
     test(`${path} redirects to the homepage`, async ({ page }) => {
       await page.goto(path);

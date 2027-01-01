@@ -1,8 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Activity, BarChart3, Menu, MicVocal, Server, ShieldCheck, X } from 'lucide-react';
+import { BarChart3, Menu, ShieldCheck, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import styles from './admin-shell.module.css';
 
@@ -22,13 +23,17 @@ export function AdminShell({ children, section }: { children: ReactNode; section
   const [access, setAccess] = useState<'checking' | 'allowed' | 'denied'>('checking');
   useEffect(() => {
     let active = true;
-    void (async () => {
+    let sequence = 0;
+    const check = async () => {
+      const run = ++sequence;
       const session = await supabase?.auth.getSession();
       const token = session?.data.session?.access_token;
       const response = token ? await fetch('/api/admin/access', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' }).catch(() => null) : null;
-      if (active) setAccess(response?.status === 204 ? 'allowed' : 'denied');
-    })();
-    return () => { active = false; };
+      if (active && run === sequence) setAccess(response?.status === 204 ? 'allowed' : 'denied');
+    };
+    void check();
+    const auth = supabase?.auth.onAuthStateChange(() => { window.setTimeout(() => { void check(); }, 0); });
+    return () => { active = false; auth?.data.subscription.unsubscribe(); };
   }, []);
   if (access === 'checking') return null;
   if (access === 'denied') return <NotFound />;
@@ -46,20 +51,16 @@ function AdminLayout({ children, section }: { children: ReactNode; section: 'ana
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open]);
   const navigation = <nav aria-label="Administration">
-    <a className={section === 'analytics' ? styles.active : ''} href="/admin" onClick={() => setOpen(false)}><BarChart3 size={17} /> Analytics</a>
-    <a className={section === 'operations' ? styles.active : ''} href="/admin/operations" onClick={() => setOpen(false)}><Activity size={17} /> Operational history</a>
-    <a className={section === 'vps' ? styles.active : ''} href="/admin/vps" onClick={() => setOpen(false)}><Server size={17} /> VPS overview</a>
-    <a className={section === 'environment' ? styles.active : ''} href="/admin/environment" onClick={() => setOpen(false)}><Server size={17} /> Environment</a>
-    <a className={section === 'voices' ? styles.active : ''} href="/admin/voices" onClick={() => setOpen(false)}><MicVocal size={17} /> Voice library</a>
+    <Link className={section === 'analytics' ? styles.active : ''} href="/admin" onClick={() => setOpen(false)}><BarChart3 size={17} /> People & activity</Link>
   </nav>;
   return <main className={styles.shell}>
-    <header className={styles.mobileBar}><button type="button" onClick={() => setOpen(true)} aria-label="Open administration navigation" aria-expanded={open}><Menu size={21} /></button><a href="/admin"><ShieldCheck size={18} /> Weavemotion Admin</a></header>
+    <header className={styles.mobileBar}><button type="button" onClick={() => setOpen(true)} aria-label="Open administration navigation" aria-expanded={open}><Menu size={21} /></button><Link href="/admin"><ShieldCheck size={18} /> Weavemotion Admin</Link></header>
     {open && <button type="button" className={styles.scrim} aria-label="Close administration navigation" onClick={() => setOpen(false)} />}
     <aside className={`${styles.sidebar}${open ? ` ${styles.open}` : ''}`} aria-label="Administration navigation">
-      <div className={styles.sidebarTop}><a className={styles.brand} href="/admin"><span className={styles.brandMark}><ShieldCheck size={19} /></span><span>Weavemotion <b>Admin</b></span></a><button ref={closeButton} className={styles.close} type="button" onClick={() => setOpen(false)} aria-label="Close navigation"><X size={19} /></button></div>
+      <div className={styles.sidebarTop}><Link className={styles.brand} href="/admin"><span className={styles.brandMark}><ShieldCheck size={19} /></span><span>Weavemotion <b>Admin</b></span></Link><button ref={closeButton} className={styles.close} type="button" onClick={() => setOpen(false)} aria-label="Close navigation"><X size={19} /></button></div>
       <p className={styles.workspace}>Workspace</p>
       {navigation}
-      <a className={styles.studio} href="/studio">Return to Studio</a>
+      <Link className={styles.studio} href="/studio">Return to Studio</Link>
     </aside>
     <div className={styles.content}>{children}</div>
   </main>;

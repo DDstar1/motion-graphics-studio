@@ -1,6 +1,6 @@
-import { AdminDashboard } from '@/components/admin-dashboard';
+import { AdminAudience } from '@/components/admin-audience';
 import { AdminShell } from '@/components/admin-shell';
 
 export default function AdminPage() {
-  return <AdminShell section="analytics"><AdminDashboard /></AdminShell>;
+  return <AdminShell section="analytics"><AdminAudience /></AdminShell>;
 }

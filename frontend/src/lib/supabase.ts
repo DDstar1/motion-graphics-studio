@@ -1,8 +1,9 @@
+import { authReturnPath } from "./auth-return";
 import { createClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-export const supabase = url && key ? createClient(url, key) : null;
+export const supabase = url && key ? createClient(url, key, { auth: { flowType: "pkce", detectSessionInUrl: typeof window === "undefined" || window.location.pathname !== "/auth/callback" } }) : null;
 export const REFERENCE_BUCKET = "comfytr-reference-images";
 export const VOICE_REFERENCE_BUCKET = "comfytr-voice-references";
 export const REFERENCE_TABLE = "comfyTR_reference_images";
@@ -17,7 +18,9 @@ export const VIDEO_ASSET_TABLE = "comfyTR_clip_video_assets";
 
 export async function signInWithGoogle() {
   if (!supabase) throw new Error("Account connection is not configured on this deployment.");
-  const redirectTo = `${window.location.origin}${window.location.pathname}${window.location.search}`;
+  const callback = new URL("/auth/callback", window.location.origin);
+  callback.searchParams.set("next", authReturnPath(window.location.pathname + window.location.search));
+  const redirectTo = callback.toString();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo, queryParams: { prompt: "select_account" } },

@@ -137,3 +137,7 @@ npx supabase db query --remote hjhvtnvffpppzpdzozbq --read-only "SELECT ..."
 Proprietary -- Weavemotion 2024
 
 Motion Studio provider migration, recovery and required analytics SQL: [Claude + Klein migration](docs/MOTION_FAL_MIGRATION.md).
+
+### Owner dashboard and Google login
+
+See [Admin, visitor tracking and auth setup](docs/ADMIN_AND_AUTH.md) for the `/admin` account/activity dashboard, private visitor storage, recent showcase additions and shared Supabase redirect configuration.

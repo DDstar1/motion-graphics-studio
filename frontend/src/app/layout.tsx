@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import SiteActivityTracker from "@/components/site-activity-tracker";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
@@ -40,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <AccountActions />
         <VersionReloader />
+        <Suspense fallback={null}><SiteActivityTracker /></Suspense>
         <a
           className="whatsapp-support-link"
           href="https://wa.me/2348151725194"
