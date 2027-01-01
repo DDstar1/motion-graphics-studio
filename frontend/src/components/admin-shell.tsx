@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { BarChart3, Menu, ShieldCheck, X } from 'lucide-react';
+import { BarChart3, KeyRound, Menu, ShieldCheck, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import styles from './admin-shell.module.css';
 
@@ -52,6 +52,7 @@ function AdminLayout({ children, section }: { children: ReactNode; section: 'ana
   }, [open]);
   const navigation = <nav aria-label="Administration">
     <Link className={section === 'analytics' ? styles.active : ''} href="/admin" onClick={() => setOpen(false)}><BarChart3 size={17} /> People & activity</Link>
+    <Link className={section === 'environment' ? styles.active : ''} href="/admin/environment" onClick={() => setOpen(false)}><KeyRound size={17} /> Website environment</Link>
   </nav>;
   return <main className={styles.shell}>
     <header className={styles.mobileBar}><button type="button" onClick={() => setOpen(true)} aria-label="Open administration navigation" aria-expanded={open}><Menu size={21} /></button><Link href="/admin"><ShieldCheck size={18} /> Weavemotion Admin</Link></header>
