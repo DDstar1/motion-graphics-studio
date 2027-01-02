@@ -1125,7 +1125,6 @@
   }
   .desktopShowcaseViewport {
     min-width: 0;
-    height: 60vh;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
@@ -1148,11 +1147,11 @@
   }
   .desktopShowcaseCard {
     flex: 0 0 clamp(190px, 16vw, 260px);
-    height: 60vh;
+    padding-bottom: 6px;
     width: auto;
   }
   .desktopShowcaseCard .projectMedia {
-    height: calc(60vh - 64px);
+    height: max(180px, calc(60vh - 64px));
     aspect-ratio: auto;
   }
   .desktopShowcaseCard video { width: 100%; height: 100%; }

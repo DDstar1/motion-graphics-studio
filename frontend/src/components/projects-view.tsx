@@ -122,9 +122,8 @@ export function ProjectsView({
         <div className="banner-art studio-banner-art" aria-hidden="true">
           <span>YOUR IDEA, AMPLIFIED.</span>
           <strong>
-            MAKE
-            <br />
-            IT MOVE
+            <span>MAKE</span>
+            <span>IT MOVE</span>
             <Sparkles size={30} />
           </strong>
           <small>BRIEF → PLAN → VIDEO</small>

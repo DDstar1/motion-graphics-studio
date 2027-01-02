@@ -280,6 +280,43 @@
   right: 3px;
   top: 6px;
 }
+.studio-banner-art strong > span {
+  display: block;
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-banner-art {
+    animation: poster-rock 3.6s ease-in-out infinite;
+  }
+  .studio-banner-art strong > span {
+    animation: poster-punch 3.6s ease-in-out infinite;
+  }
+  .studio-banner-art strong > span + span {
+    animation-delay: 180ms;
+  }
+  .studio-banner-art strong svg {
+    animation: poster-spark 1.8s ease-in-out infinite;
+  }
+}
+@keyframes poster-rock {
+  0%, 100% { transform: rotate(-5deg); }
+  25% { transform: translate(-7px, -10px) rotate(4deg); }
+  42% { transform: translateY(5px) rotate(-3deg); }
+  54% { transform: translateY(-3px) rotate(-6deg); }
+  75% { transform: translate(-5px, 3px) rotate(-2deg); }
+}
+@keyframes poster-punch {
+  0%, 16%, 100% { transform: none; }
+  24% { transform: translateX(-5px) scale(.9); }
+  34% { transform: translateX(10px) scale(1.06); }
+  43% { transform: translateX(-2px) scale(.98); }
+  50% { transform: none; }
+}
+@keyframes poster-spark {
+  0%, 100% { transform: rotate(-12deg); }
+  35% { transform: translateY(-7px) rotate(20deg) scale(1.35); }
+  65% { transform: rotate(-22deg) scale(.72); }
+}
 @media (max-width: 1100px) {
   .studio-banner-art {
     flex-basis: 220px;
