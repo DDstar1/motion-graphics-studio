@@ -70,6 +70,52 @@ export default function ShowcaseCarousel() {
     () => true,
   );
 
+  const renderProject = (projectIndex: number, duplicate = false) => {
+    const project = projects[projectIndex];
+    return (
+      <article
+        key={`${project.file}-${duplicate ? "duplicate" : "primary"}`}
+        className={`${styles.project} ${styles.carouselSlide} ${styles.desktopShowcaseCard}`}
+        role="group"
+        aria-hidden={duplicate ? true : undefined}
+        aria-roledescription="slide"
+        aria-label={`${projectIndex + 1} of ${projects.length}: ${project.name}`}
+      >
+        <div className={styles.projectMedia}>
+          <video
+            ref={(node) => {
+              if (!duplicate) videos.current[projectIndex] = node;
+            }}
+            controls={!duplicate}
+            playsInline
+            preload="none"
+            tabIndex={duplicate ? -1 : 0}
+            poster={`/landing/motion/${project.file}.jpg`}
+            aria-label={duplicate ? undefined : `Motion graphics showcase: ${project.name}`}
+            onPlay={(event) => {
+              videos.current.forEach((video) => {
+                if (video && video !== event.currentTarget) video.pause();
+              });
+            }}
+          >
+            <source
+              src={`https://pub-ce43d268a61b4f31bd2ede37d9f2e129.r2.dev/videos/showcase/${project.file}.mp4`}
+              type="video/mp4"
+            />
+            Your browser does not support HTML video.
+          </video>
+        </div>
+        <div className={styles.projectCaption}>
+          <div>
+            <span>{project.category}</span>
+            <h3>{project.name}</h3>
+          </div>
+          <span className={styles.projectNumber}>/0{projectIndex + 1}</span>
+        </div>
+      </article>
+    );
+  };
+
   const pauseVideos = useCallback(() => {
     videos.current.forEach((video) => video?.pause());
   }, []);
@@ -167,6 +213,7 @@ export default function ShowcaseCarousel() {
     <div
       ref={root}
       className={styles.carousel}
+      data-paused={paused || reduceMotion ? "true" : "false"}
       role="region"
       aria-roledescription="carousel"
       aria-label="Video showcase"
@@ -253,6 +300,16 @@ export default function ShowcaseCarousel() {
             </div>
           </article>
         ); })}
+      </div>
+      <div className={styles.desktopShowcase} aria-label="Continuous video showcase">
+        {[projects.slice(0, 4), projects.slice(4)].map((row, rowIndex) => (
+          <div className={styles.desktopShowcaseViewport} key={`showcase-row-${rowIndex}`}>
+            <div className={`${styles.desktopShowcaseTrack} ${rowIndex === 1 ? styles.desktopShowcaseTrackReverse : ""}`}>
+              {row.map((project) => renderProject(projects.indexOf(project)))}
+              {row.map((project) => renderProject(projects.indexOf(project), true))}
+            </div>
+          </div>
+        ))}
       </div>
       <div className={styles.carouselControls}>
         <div className={styles.carouselArrows}>

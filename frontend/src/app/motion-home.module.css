@@ -1113,97 +1113,48 @@
   scrollbar-width: none;
   padding: 5px 0 12px;
 }
+.desktopShowcase { display: none; }
 @media (min-width: 701px) {
-  .carouselTrack {
+  .carouselTrack { display: none; }
+  .desktopShowcase {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-auto-rows: 190px;
-    gap: 18px;
+    gap: 24px;
+    width: min(80vw, 1240px);
+    margin: 0 auto;
     overflow: hidden;
-    padding: 5px 0 18px;
   }
-  .carouselSlide {
-    width: auto;
+  .desktopShowcaseViewport {
     min-width: 0;
-    animation-duration: 8s;
-    animation-iteration-count: infinite;
-    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
   }
-  .carouselSlide:nth-child(1) {
-    grid-column: span 6;
-    grid-row: span 2;
-    animation-name: bentoFromLeft;
+  .desktopShowcaseTrack {
+    display: flex;
+    width: max-content;
+    gap: 18px;
+    animation: showcaseDrift 38s linear infinite;
+    will-change: transform;
   }
-  .carouselSlide:nth-child(2) {
-    grid-column: span 3;
-    grid-row: span 2;
-    animation-name: bentoFromUp;
-    animation-delay: -1.4s;
+  .desktopShowcaseTrackReverse {
+    animation-name: showcaseDriftReverse;
+    animation-duration: 44s;
   }
-  .carouselSlide:nth-child(3) {
-    grid-column: span 3;
-    grid-row: span 2;
-    animation-name: bentoFromRight;
-    animation-delay: -2.6s;
+  .desktopShowcaseCard {
+    flex: 0 0 clamp(190px, 16vw, 260px);
+    width: auto;
   }
-  .carouselSlide:nth-child(4) {
-    grid-column: span 3;
-    grid-row: span 2;
-    animation-name: bentoFromDown;
-    animation-delay: -3.8s;
-  }
-  .carouselSlide:nth-child(5) {
-    grid-column: span 3;
-    grid-row: span 2;
-    animation-name: bentoFromLeft;
-    animation-delay: -4.7s;
-  }
-  .carouselSlide:nth-child(6) {
-    grid-column: span 6;
-    grid-row: span 2;
-    animation-name: bentoFromRight;
-    animation-delay: -5.6s;
-  }
-  .carouselSlide:nth-child(7),
-  .carouselSlide:nth-child(8) {
-    grid-column: span 3;
-    grid-row: span 2;
-  }
-  .carouselSlide:nth-child(7) {
-    animation-name: bentoFromUp;
-    animation-delay: -6.4s;
-  }
-  .carouselSlide:nth-child(8) {
-    animation-name: bentoFromDown;
-    animation-delay: -7.2s;
-  }
-  .carouselSlide .projectMedia {
-    height: 100%;
-  }
-  .carouselSlide video {
-    height: 100%;
-    width: 100%;
-  }
-  .carouselSlide:hover {
-    animation-play-state: paused;
-    z-index: 2;
-  }
+  .desktopShowcaseCard .projectMedia { aspect-ratio: 9 / 16; }
+  .desktopShowcaseCard video { width: 100%; height: 100%; }
+  .carousel:hover .desktopShowcaseTrack { animation-play-state: paused; }
 }
-@keyframes bentoFromLeft {
-  0%, 100% { transform: translate3d(-12px, 4px, 0); opacity: .82; }
-  42%, 72% { transform: translate3d(0, 0, 0); opacity: 1; }
+.carousel[data-paused="true"] .desktopShowcaseTrack { animation-play-state: paused; }
+@keyframes showcaseDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(calc(-50% - 9px), 0, 0); }
 }
-@keyframes bentoFromRight {
-  0%, 100% { transform: translate3d(12px, -4px, 0); opacity: .82; }
-  42%, 72% { transform: translate3d(0, 0, 0); opacity: 1; }
-}
-@keyframes bentoFromUp {
-  0%, 100% { transform: translate3d(0, -12px, 0); opacity: .82; }
-  42%, 72% { transform: translate3d(0, 0, 0); opacity: 1; }
-}
-@keyframes bentoFromDown {
-  0%, 100% { transform: translate3d(0, 12px, 0); opacity: .82; }
-  42%, 72% { transform: translate3d(0, 0, 0); opacity: 1; }
+@keyframes showcaseDriftReverse {
+  from { transform: translate3d(calc(-50% - 9px), 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 .carouselTrack::-webkit-scrollbar {
   display: none;
@@ -1300,6 +1251,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .carouselSlide { animation: none; }
+  .desktopShowcaseTrack { animation: none; }
 }
 
 /* Small, deliberate motion studies carry the studio identity beyond the hero. */
