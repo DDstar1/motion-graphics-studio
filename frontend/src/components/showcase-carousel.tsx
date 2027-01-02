@@ -8,6 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import type { PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import styles from "@/app/motion-home.module.css";
 
@@ -61,6 +62,7 @@ export default function ShowcaseCarousel() {
   const position = useRef(0);
   const adjustment = useRef<{ reset: boolean; shift: number } | null>(null);
   const pointerDown = useRef(false);
+  const desktopDrag = useRef<{ row: number; startX: number; startScroll: number }>({ row: -1, startX: 0, startScroll: 0 });
   const manualUntil = useRef(0);
   const frameState = useRef({ paused: false, reduced: true });
   const [paused, setPaused] = useState(false);
@@ -69,6 +71,22 @@ export default function ShowcaseCarousel() {
     reducedMotion,
     () => true,
   );
+
+  const startDesktopDrag = (row: number, event: PointerEvent<HTMLDivElement>) => {
+    desktopDrag.current = { row, startX: event.clientX, startScroll: event.currentTarget.scrollLeft };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    root.current?.setAttribute("data-dragging", "true");
+  };
+  const moveDesktopDrag = (row: number, event: PointerEvent<HTMLDivElement>) => {
+    const drag = desktopDrag.current;
+    if (drag.row !== row) return;
+    event.currentTarget.scrollLeft = drag.startScroll - (event.clientX - drag.startX);
+  };
+  const endDesktopDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    desktopDrag.current.row = -1;
+    root.current?.removeAttribute("data-dragging");
+  };
 
   const renderProject = (projectIndex: number, duplicate = false) => {
     const project = projects[projectIndex];
@@ -303,7 +321,14 @@ export default function ShowcaseCarousel() {
       </div>
       <div className={styles.desktopShowcase} aria-label="Continuous video showcase">
         {[projects.slice(0, 4), projects.slice(4)].map((row, rowIndex) => (
-          <div className={styles.desktopShowcaseViewport} key={`showcase-row-${rowIndex}`}>
+          <div
+            className={styles.desktopShowcaseViewport}
+            key={`showcase-row-${rowIndex}`}
+            onPointerDown={(event) => startDesktopDrag(rowIndex, event)}
+            onPointerMove={(event) => moveDesktopDrag(rowIndex, event)}
+            onPointerUp={endDesktopDrag}
+            onPointerCancel={endDesktopDrag}
+          >
             <div className={`${styles.desktopShowcaseTrack} ${rowIndex === 1 ? styles.desktopShowcaseTrackReverse : ""}`}>
               {row.map((project) => renderProject(projects.indexOf(project)))}
               {row.map((project) => renderProject(projects.indexOf(project), true))}

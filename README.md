@@ -2,7 +2,7 @@
 
 **Motion graphics studio** at [weavemotion.xyz](https://weavemotion.xyz) -- a subset of ClipWeave, sharing the same Supabase backend but branded and deployed separately.
 
-Last updated: 2026-12-30
+Last updated: 2027-01-02
 
 ## Architecture
 
@@ -95,6 +95,18 @@ motion-graphics-studio/
 - Animated background videos must NOT be looped in Remotion templates (play once, freeze on last frame)
 - Scene planning includes `durationSeconds` so templates know scene lengths
 - Incremental render progress is reported (worker parses Remotion frame output)
+
+## Recent implementation notes
+
+- The landing page uses a bright editorial visual system: warm ivory surfaces, near-black type, orange primary actions and restrained blue accents.
+- The showcase includes the Charlie's Gym, Tradologie, GlowUp Skincare, SwiftHaul, AuraSound, Weavemotion and Seasonal Suit examples. Videos use portrait frames, single-video playback, reduced-motion support and continuous movement.
+- On desktop the showcase is full-viewport width with two stacked infinite rows moving in opposite directions. Each row is 60vh tall and can be dragged horizontally; dragging pauses automatic movement. Mobile keeps the single-row carousel.
+- Studio sections are separated into distinct cards with clearer headings, spacing and render controls. The project settings action is available in the top-right, and render options are selected before the narration/scene plan is created.
+- The landing copy sells outcomes (attention, recognition, engagement and customer action) rather than only listing tools. The prompt guide is a technical playbook for AI agents, covering the questions to ask and the structure of a reliable Weavemotion brief.
+- Users can upload recorded narration, including MP3, WAV, OGG, M4A and FLAC, instead of generating a voice-over. Uploaded audio is transcribed and used as the voice-over where the provider is available.
+- The owner admin area includes Weavemotion-only people/activity reporting and a protected Website environment editor. Existing secret values are never displayed; edits run through a restricted host controller and checked blue/green restart.
+- The environment controller uses the Weavemotion host paths (`/opt/motionweave-web`, ports `3004/3005`) and service names. This prevents the admin environment page from remaining unavailable after deployment.
+- GitHub pushes to `master` run the package publish and VPS blue/green deployment workflows. The VPS deployment has Docker image cleanup guidance because stale images can exhaust the host disk.
 
 ## Environment variables
 
