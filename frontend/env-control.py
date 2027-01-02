@@ -14,7 +14,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler
 from urllib.request import urlopen
 
-BASE = Path('/opt/clipweave-web')
+BASE = Path('/opt/motionweave-web')
 DIRECTORY = BASE / 'environment-control'
 SOCKET = DIRECTORY / 'control.sock'
 ENV = BASE / '.env'
@@ -88,7 +88,7 @@ def serving_version():
         slot = (BASE / 'active-slot').read_text().strip()
         if slot not in ('blue', 'green'):
             return None
-        port = 3002 if slot == 'blue' else 3003
+        port = 3004 if slot == 'blue' else 3005
         with urlopen(f'http://127.0.0.1:{port}/api/healthz', timeout=5) as response:
             return json.load(response).get('environmentRevision')
     except Exception:
@@ -103,7 +103,7 @@ def apply_job(data):
         try:
             if version(ENV.read_bytes()) != data['version']:
                 raise ValueError('The environment changed during restart; host review is required.')
-            subprocess.run(['/usr/local/sbin/clipweave-deploy-web', '--reuse-current'],
+            subprocess.run(['/usr/local/sbin/motionweave-deploy-web', '--reuse-current'],
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1200)
             if serving_version() != data['id']:
                 raise ValueError('The replacement container did not become active.')
