@@ -1141,17 +1141,13 @@
     animation: showcaseDrift 38s linear infinite;
     will-change: transform;
   }
-  .desktopShowcaseTrackReverse {
-    animation-name: showcaseDriftReverse;
-    animation-duration: 44s;
-  }
-  .desktopShowcaseCard {
-    flex: 0 0 clamp(190px, 16vw, 260px);
+  .desktopShowcaseTrack .desktopShowcaseCard {
+    flex: 0 0 max(190px, 39.375vh);
     padding-bottom: 6px;
     width: auto;
   }
   .desktopShowcaseCard .projectMedia {
-    height: max(180px, calc(60vh - 64px));
+    height: 70vh;
     aspect-ratio: auto;
   }
   .desktopShowcaseCard video { width: 100%; height: 100%; }
@@ -1162,10 +1158,6 @@
 @keyframes showcaseDrift {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(calc(-50% - 9px), 0, 0); }
-}
-@keyframes showcaseDriftReverse {
-  from { transform: translate3d(calc(-50% - 9px), 0, 0); }
-  to { transform: translate3d(0, 0, 0); }
 }
 .carouselTrack::-webkit-scrollbar {
   display: none;

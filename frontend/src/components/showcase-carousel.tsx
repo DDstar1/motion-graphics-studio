@@ -62,7 +62,7 @@ export default function ShowcaseCarousel() {
   const position = useRef(0);
   const adjustment = useRef<{ reset: boolean; shift: number } | null>(null);
   const pointerDown = useRef(false);
-  const desktopDrag = useRef<{ row: number; startX: number; startScroll: number }>({ row: -1, startX: 0, startScroll: 0 });
+  const desktopDrag = useRef<{ pointerId: number; startX: number; startScroll: number }>({ pointerId: -1, startX: 0, startScroll: 0 });
   const manualUntil = useRef(0);
   const frameState = useRef({ paused: false, reduced: true });
   const [paused, setPaused] = useState(false);
@@ -72,19 +72,19 @@ export default function ShowcaseCarousel() {
     () => true,
   );
 
-  const startDesktopDrag = (row: number, event: PointerEvent<HTMLDivElement>) => {
-    desktopDrag.current = { row, startX: event.clientX, startScroll: event.currentTarget.scrollLeft };
+  const startDesktopDrag = (event: PointerEvent<HTMLDivElement>) => {
+    desktopDrag.current = { pointerId: event.pointerId, startX: event.clientX, startScroll: event.currentTarget.scrollLeft };
     event.currentTarget.setPointerCapture(event.pointerId);
     root.current?.setAttribute("data-dragging", "true");
   };
-  const moveDesktopDrag = (row: number, event: PointerEvent<HTMLDivElement>) => {
+  const moveDesktopDrag = (event: PointerEvent<HTMLDivElement>) => {
     const drag = desktopDrag.current;
-    if (drag.row !== row) return;
+    if (drag.pointerId !== event.pointerId) return;
     event.currentTarget.scrollLeft = drag.startScroll - (event.clientX - drag.startX);
   };
   const endDesktopDrag = (event: PointerEvent<HTMLDivElement>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    desktopDrag.current.row = -1;
+    desktopDrag.current.pointerId = -1;
     root.current?.removeAttribute("data-dragging");
   };
 
@@ -320,21 +320,18 @@ export default function ShowcaseCarousel() {
         ); })}
       </div>
       <div className={styles.desktopShowcase} aria-label="Continuous video showcase">
-        {[projects.slice(0, 4), projects.slice(4)].map((row, rowIndex) => (
-          <div
-            className={styles.desktopShowcaseViewport}
-            key={`showcase-row-${rowIndex}`}
-            onPointerDown={(event) => startDesktopDrag(rowIndex, event)}
-            onPointerMove={(event) => moveDesktopDrag(rowIndex, event)}
-            onPointerUp={endDesktopDrag}
-            onPointerCancel={endDesktopDrag}
-          >
-            <div className={`${styles.desktopShowcaseTrack} ${rowIndex === 1 ? styles.desktopShowcaseTrackReverse : ""}`}>
-              {row.map((project) => renderProject(projects.indexOf(project)))}
-              {row.map((project) => renderProject(projects.indexOf(project), true))}
-            </div>
+        <div
+          className={styles.desktopShowcaseViewport}
+          onPointerDown={startDesktopDrag}
+          onPointerMove={moveDesktopDrag}
+          onPointerUp={endDesktopDrag}
+          onPointerCancel={endDesktopDrag}
+        >
+          <div className={styles.desktopShowcaseTrack}>
+            {projects.map((_, i) => renderProject(i))}
+            {projects.map((_, i) => renderProject(i, true))}
           </div>
-        ))}
+        </div>
       </div>
       <div className={styles.carouselControls}>
         <div className={styles.carouselArrows}>
